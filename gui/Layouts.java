@@ -156,7 +156,7 @@ final class Layouts {
   void menu(JMenu menu) {
     action(
         menu,
-        "Ajouter une vue ancrable",
+        Lang.t("oxygen.add"),
         () -> {
           for (int i = 1; i <= COUNT; i++)
             if (!host.workspace.isViewShowing(PREFIX + i)) {
@@ -165,25 +165,25 @@ final class Layouts {
             }
           if (ready() && host.reading.displayed.size() > COUNT) mosaic();
         });
-    var views = new JMenu("Vues individuelles");
+    var views = new JMenu(Lang.t("oxygen.views"));
     for (int i = 1; i <= COUNT; i += 8) {
       var group = new JMenu(i + " – " + (i + 7));
       for (int j = i; j < i + 8; j++) {
         int n = j;
-        action(group, "Afficher le panneau " + n, () -> individual(n));
+        action(group, Lang.t("oxygen.panel") + " " + n, () -> individual(n));
       }
       views.add(group);
     }
     menu.add(views);
     action(
         menu,
-        "Tous les témoins en mosaïque",
+        Lang.t("oxygen.tile"),
         () -> {
           if (ready()) mosaic();
         });
     action(
         menu,
-        "Afficher la mosaïque",
+        Lang.t("oxygen.show"),
         () -> {
           if (!ready()) return;
           if (dock.cells.isEmpty()) mosaic();
@@ -195,13 +195,13 @@ final class Layouts {
         });
     action(
         menu,
-        "Répartir sur les écrans",
+        Lang.t("oxygen.screens"),
         () -> {
           if (ready()) spread();
         });
-    action(menu, "Fermer les mosaïques flottantes", this::closeScreens);
-    action(menu, "Mémoriser la disposition", () -> profile(false));
-    action(menu, "Restaurer la disposition", () -> profile(true));
+    action(menu, Lang.t("oxygen.close"), this::closeScreens);
+    action(menu, Lang.t("oxygen.save"), () -> profile(false));
+    action(menu, Lang.t("oxygen.restore"), () -> profile(true));
   }
 
   static int columns(int mode, int count, int width, int height) {
@@ -241,7 +241,7 @@ final class Layouts {
     final JScrollPane scroll = new JScrollPane(grid);
     final ArrayList<WitnessPanel> cells = new ArrayList<>();
     final JComboBox<String> mode =
-        new JComboBox<>(new String[] {"Grille", "Horizontale", "Verticale"});
+        new JComboBox<>(new String[] {Lang.t("oxygen.grid"), Lang.t("workspace.horizontal"), Lang.t("workspace.vertical")});
     final JLabel count = new JLabel("0");
 
     Board() {
@@ -258,14 +258,14 @@ final class Layouts {
           });
       WitnessPanel.button(
           bar,
-          "Tous",
+          Lang.t("oxygen.all"),
           "Recréer les panneaux de tous les témoins",
           () -> {
             if (ready()) fill(host.reading.displayed);
           });
       WitnessPanel.button(
           bar,
-          "Largeurs auto",
+          Lang.t("oxygen.auto"),
           "Réinitialiser les largeurs de colonnes",
           () -> {
             widths.clear();

@@ -16,10 +16,10 @@ import javax.swing.*;
  */
 final class WitnessPanel extends JPanel {
   final JComboBox<String> witness = new JComboBox<>();
-  final JCheckBox follow = new JCheckBox("Suivre", true);
-  final JLabel status = new JLabel("Ouvrir une TEI depuis le menu Varians");
+  final JCheckBox follow = new JCheckBox(Lang.t("oxygen.follow"), true);
+  final JLabel status = new JLabel(Lang.t("oxygen.open"));
   final Picture picture = new Picture();
-  final JToggleButton lines = new JToggleButton("Lignes", true), page = new JToggleButton("Page");
+  final JToggleButton lines = new JToggleButton(Lang.t("oxygen.lines"), true), page = new JToggleButton(Lang.t("oxygen.page"));
 
   void modeButtons() {
     lines.setSelected(picture.automatic);
@@ -121,11 +121,11 @@ final class WitnessPanel extends JPanel {
         items.add(new Hint(e.getValue() + " · " + line.key(), positions.get(0), line.image()));
     }
     hints = List.copyOf(items);
-    review.setText("À vérifier (" + hints.size() + ")");
+    review.setText(Lang.t("oxygen.review") + " (" + hints.size() + ")");
     review.setVisible(!hints.isEmpty());
   }
 
-  final JButton retry = new JButton("Réessayer");
+  final JButton retry = new JButton(Lang.t("oxygen.retry"));
   final JButton alternate = new JButton();
 
   void save() {
@@ -195,12 +195,12 @@ final class WitnessPanel extends JPanel {
                 list, "".equals(value) ? "Sans sigle" : value, index, selected, focus);
           }
         });
-    witness.setPrototypeDisplayValue("Témoin");
-    witness.getAccessibleContext().setAccessibleName("Témoin");
+    witness.setPrototypeDisplayValue(Lang.t("diagnostics.column.witness"));
+    witness.getAccessibleContext().setAccessibleName(Lang.t("diagnostics.column.witness"));
     tools.add(witness);
     tools.add(follow);
-    button(tools, "−", "Réduire", () -> picture.zoom(.8));
-    button(tools, "+", "Agrandir", () -> picture.zoom(1.25));
+    button(tools, "−", Lang.t("oxygen.minus"), () -> picture.zoom(.8));
+    button(tools, "+", Lang.t("oxygen.plus"), () -> picture.zoom(1.25));
     picture.automatic = true;
     var modes = new ButtonGroup();
     modes.add(lines);
@@ -251,8 +251,8 @@ final class WitnessPanel extends JPanel {
     footer.add(status);
     footer.add(alternate, BorderLayout.EAST);
     var bar = new JPanel(new BorderLayout());
-    bind(back, "Jalon précédent (Alt + ↑)", -1, KeyEvent.VK_UP);
-    bind(nextStop, "Jalon suivant (Alt + ↓)", 1, KeyEvent.VK_DOWN);
+    bind(back, Lang.t("common.previous")+" (Alt + ↑)", -1, KeyEvent.VK_UP);
+    bind(nextStop, Lang.t("common.next")+" (Alt + ↓)", 1, KeyEvent.VK_DOWN);
     bar.add(back, BorderLayout.WEST);
     bar.add(counter);
     bar.add(nextStop, BorderLayout.EAST);
@@ -467,7 +467,7 @@ final class WitnessPanel extends JPanel {
     status.setText((reason.isEmpty() ? "" : reason + " · ") + frame.caption());
     status.setToolTipText(status.getText() + " · " + frame.url());
     if (frame.url().equals(url)) {
-      if (retry.isVisible()) status.setText("Image indisponible");
+      if (retry.isVisible()) status.setText(Lang.t("manuscript.image_failed").replace("{detail}", ""));
       picture.center();
       return;
     }
@@ -481,7 +481,7 @@ final class WitnessPanel extends JPanel {
           if (serial != request) return;
           if (decodedImage == null) {
             retry.setVisible(true);
-            status.setText("Image indisponible · " + error);
+            status.setText(Lang.t("manuscript.image_failed").replace("{detail}", " · "+error));
             return;
           }
           picture.showImage(decodedImage);

@@ -1,4 +1,4 @@
-# Varians for Oxygen 0.23.0 · Quick start
+# Varians for Oxygen 0.24.0 · Quick start
 
 This experimental plugin was written with generative AI assistance. It targets Oxygen XML Editor 29 desktop. The interface uses French labels. This release includes the Apache-2.0 license and synthetic examples.
 

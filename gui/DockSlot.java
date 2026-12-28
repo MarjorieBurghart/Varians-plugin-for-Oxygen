@@ -8,7 +8,7 @@ import javax.swing.*;
 /** Stable Oxygen view. Only the plugin-owned child moves between Swing containers. */
 final class DockSlot extends JPanel {
   final WitnessPanel panel;
-  final JButton toggle = new JButton("Détacher");
+  final JButton toggle = new JButton(Lang.t("oxygen.detach"));
   final int number;
   JDialog dialog;
   JPanel outside;
@@ -20,7 +20,7 @@ final class DockSlot extends JPanel {
     setMinimumSize(new Dimension(180, 160));
     add(toggle, BorderLayout.NORTH);
     add(panel);
-    toggle.setToolTipText("Détacher ce panneau ou le ramener à la vue Varians · " + number);
+    toggle.setToolTipText(Lang.t("workspace.detach.tip"));
     toggle.addActionListener(
         e -> {
           if (outside != null) attach();
@@ -36,8 +36,9 @@ final class DockSlot extends JPanel {
     if (outside != null || panel.getParent() != this)
       throw new IllegalStateException("Vue indisponible");
     outside = target;
-    toggle.setText("Rattacher le panneau " + number);
-    var back = new JButton("Rattacher à la vue " + number);
+    toggle.setToolTipText(Lang.t("workspace.attach.tip"));
+    toggle.setText(Lang.t("workspace.attach")+" "+number);
+    var back = new JButton(Lang.t("workspace.attach")+" "+number);
     back.addActionListener(e -> attach());
     target.add(back, BorderLayout.NORTH);
     target.add(panel, BorderLayout.CENTER);
@@ -87,7 +88,8 @@ final class DockSlot extends JPanel {
       outside.remove(panel);
       outside = null;
       add(panel, BorderLayout.CENTER);
-      toggle.setText("Détacher");
+      toggle.setToolTipText(Lang.t("workspace.detach.tip"));
+      toggle.setText(Lang.t("oxygen.detach"));
       revalidate();
       repaint();
     }

@@ -6,10 +6,11 @@ from hashlib import sha256
 from zipfile import ZipFile, ZIP_DEFLATED
 import subprocess, sys, re, tempfile, os
 
-PREFIX = "Varians-Oxygen-0.23.0-"
+PREFIX = "Varians-Oxygen-0.24.0-"
 PLUGIN = PREFIX + "plugin.zip"
 META = ("LICENSE", "NOTICE")
 DEMO = ("A1.png", "B1.png", "B2.png", "Deux-temoins.xml")
+CATALOGS = ["i18n/"+c+".xml" for c in "fr en de cs it ja ru".split()]
 INDEX = "public.sha256"
 
 def require(ok, name):
@@ -81,6 +82,7 @@ def check_plugin(raw, files, compiled):
     require(package == expected,"plugin")
     entries = {"META-INF/"+n:files[n] for n in META}
     entries.update({"varians/demo/"+n:files["demonstration/"+n] for n in DEMO})
+    entries.update({"varians/"+n:files[n] for n in CATALOGS})
     require("varians/OxygenExtension.class" in compiled, "entry point")
     for name,data in compiled.items():
         require(re.fullmatch(r"varians/[A-Za-z0-9_$]+\.class",name)
@@ -93,7 +95,7 @@ def publish(path, compiled):
     check_plugin(plugin, files, compiled)
     kit = {PLUGIN:plugin}
     for name,data in files.items():
-        if name.startswith(("Quarante/","demonstration/","Guide-","Quickstart-")) or name in (*META,"THIRD_PARTY_NOTICES.md"):
+        if name.startswith(("Quarante/","demonstration/","native/","Guide-","Quickstart-")) or name in (*META,"THIRD_PARTY_NOTICES.md"):
             kit[name] = data
         elif name.startswith("installer/"):
             kit[name.split("/",1)[1]] = data

@@ -1,17 +1,52 @@
-name: Distribution checks
+name: Varians checks
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: |
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check distribution and synthetic reports
+        run: |
           python3 guard.py --index
           python3 guard.py
           python3 -m unittest test_guard
           node tests/site07.cjs installer/Installer.html
           node tests/report14.cjs
+          node tests/native24.cjs
+      - name: Fetch and verify the external Oxygen 29 SDK
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install lxml
+          mkdir "$RUNNER_TEMP/sdk"
+          while read -r hash file; do
+            artifact="${file%.jar}"
+            if [ "$artifact" = api ]; then artifact=oxygen; fi
+            curl -fsSL --retry 3 --max-time 100 -o "$RUNNER_TEMP/sdk/$file" "https://www.oxygenxml.com/maven/com/oxygenxml/$artifact/29.0.0.0/$artifact-29.0.0.0.jar"
+          done < sdk.sha256
+          (cd "$RUNNER_TEMP/sdk" && sha256sum -c "$GITHUB_WORKSPACE/sdk.sha256")
+      - name: Compile and test with simulated host
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" build_plugin.py "$RUNNER_TEMP/sdk"
+          (cd dist && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: varians-oxygen-0.24.0
+          path: |
+            dist/Varians-Oxygen-0.24.0-plugin.zip
+            dist/Varians-Oxygen-0.24.0-installation.zip
+            dist/Varians-Oxygen-0.24.0-sources.zip
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14

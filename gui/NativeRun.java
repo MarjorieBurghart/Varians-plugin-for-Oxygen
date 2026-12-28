@@ -19,13 +19,14 @@ final class NativeRun {
   final OxygenExtension host;
   final javax.swing.Timer timer = new javax.swing.Timer(180, e -> tick());
   final StringBuilder log =
-      new StringBuilder("Varians pour Oxygen 0.23.0\n" + Instant.now() + "\n");
+      new StringBuilder("Varians pour Oxygen 0.24.0\n" + Instant.now() + "\n");
   final String[] modes = {PAGE_TEXT, PAGE_AUTHOR};
   WSEditor editor;
   GraphicsDevice[] devices;
 
   Window main;
   boolean requested;
+  boolean automatic;
   NativeDrag drag;
 
   /** Stable report codes are independent of declaration order and UI language. */
@@ -263,18 +264,23 @@ final class NativeRun {
             "Créer une copie de démonstration et le relevé dans Varians-Tests du dossier personnel.\n"
                 + "Mémoriser la disposition et rattacher les panneaux avant le test. Il remplace les mosaïques, détache puis rattache 32 panneaux. Ne pas intervenir.\n"
                 + "L’option HTTPS demande deux aperçus BnF et un IRHT sans les enregistrer.",
-            "Varians · 0.23.0",
+            "Varians · 0.24.0",
             JOptionPane.DEFAULT_OPTION,
             JOptionPane.QUESTION_MESSAGE,
             null,
             new String[] {
-              "Test local",
+              Lang.t("oxygen.local"),
               "Test local et HTTPS",
               "Test local et glisser-déposer",
               "Complet avec HTTPS et export…",
-              "Annuler"
+              Lang.t("common.cancel")
             },
-            "Test local");
+            Lang.t("oxygen.local"));
+    begin(choice);
+  }
+
+  void begin(int choice) {
+    if (automatic && choice != 0) throw new IllegalArgumentException();
     requested = choice == 2 || choice == 3;
     if (choice == 3) {
       var folder = new JFileChooser();
@@ -538,6 +544,7 @@ final class NativeRun {
         .append('\n');
     if (file == null) {
       host.test = null;
+      if (automatic) { AutoRun.fail(exportDir,"Demo preparation failed"); return; }
       JOptionPane.showMessageDialog(
           null,
           "Vérifier que tous les panneaux sont rattachés et le dossier personnel accessible.\n"
@@ -546,7 +553,7 @@ final class NativeRun {
     }
     try {
       Files.writeString(
-          file.resolveSibling("Mesures-Oxygen-0.23.0-" + Probe.id(file.getParent()) + ".csv"),
+          file.resolveSibling("Mesures-Oxygen-0.24.0-" + Probe.id(file.getParent()) + ".csv"),
           measurements,
           StandardOpenOption.CREATE_NEW);
     } catch (Exception e) {
@@ -630,6 +637,7 @@ final class NativeRun {
                     } catch (Exception ignored) {
                     }
                 } catch (Exception e) {
+                  if (automatic) AutoRun.fail(exportDir,"Report export failed");
                   text += "\nCopie non enregistrée · " + e.getClass().getSimpleName();
                 }
               }
@@ -640,7 +648,7 @@ final class NativeRun {
                 SwingUtilities.invokeLater(
                     () -> {
                       host.test = null;
-                      if (!host.closed) JOptionPane.showMessageDialog(main, text);
+                      if (!host.closed && !automatic) JOptionPane.showMessageDialog(main, text);
                     }));
   }
 
