@@ -6,6 +6,7 @@ import javax.swing.*;
 
 public class Localization {
   public static void main(String[] args) throws Exception {
+    if (!Lang.current.equals(args[0])) throw new AssertionError(Lang.current);
     var keys=Lang.catalogs.get("fr").keySet();
     for (String code : Lang.codes) {
       var map=Lang.catalogs.get(code);
@@ -34,6 +35,6 @@ public class Localization {
         for (Path p:stream.sorted(java.util.Comparator.reverseOrder()).toList()) Files.delete(p);
       }
     }
-    System.out.println("OK 7 catalogs x "+keys.size()+" keys, menu, panel, fallback, one-time request");
+    System.out.println("OK "+Lang.current+" 7 catalogs x "+keys.size()+" keys, menu, panel, fallback, one-time request");
   }
 }

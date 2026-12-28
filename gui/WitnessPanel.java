@@ -192,7 +192,7 @@ final class WitnessPanel extends JPanel {
           public Component getListCellRendererComponent(
               JList<?> list, Object value, int index, boolean selected, boolean focus) {
             return super.getListCellRendererComponent(
-                list, "".equals(value) ? "Sans sigle" : value, index, selected, focus);
+                list, "".equals(value) ? Lang.t("oxygen.noId") : value, index, selected, focus);
           }
         });
     witness.setPrototypeDisplayValue(Lang.t("diagnostics.column.witness"));
@@ -205,15 +205,15 @@ final class WitnessPanel extends JPanel {
     var modes = new ButtonGroup();
     modes.add(lines);
     modes.add(page);
-    lines.setToolTipText("Cadrer toutes les lignes sélectionnées à chaque déplacement");
-    page.setToolTipText("Revenir à la page entière");
+    lines.setToolTipText(Lang.t("oxygen.fitTip"));
+    page.setToolTipText(Lang.t("oxygen.pageTip"));
     lines.addActionListener(e -> picture.focusLines());
     page.addActionListener(e -> picture.fit());
     tools.add(lines);
     tools.add(page);
     status.setBorder(BorderFactory.createEmptyBorder(5, 8, 6, 6));
     alternate.setVisible(false);
-    alternate.setToolTipText("Passer à l’autre page liée à la même ligne");
+    alternate.setToolTipText(Lang.t("oxygen.alternate"));
     alternate.addActionListener(
         e -> {
           pageIndex++;
@@ -221,7 +221,7 @@ final class WitnessPanel extends JPanel {
         });
     var footer = new JPanel(new BorderLayout());
     review.setVisible(false);
-    review.setToolTipText("Parcourir les alignements suspects du témoin");
+    review.setToolTipText(Lang.t("oxygen.reviewTip"));
     review.addActionListener(
         e -> {
           if (hints.isEmpty()) return;
@@ -229,7 +229,7 @@ final class WitnessPanel extends JPanel {
               (Hint)
                   JOptionPane.showInputDialog(
                       this,
-                      "Choisir une zone à vérifier",
+                      Lang.t("oxygen.inspect"),
                       "Varians",
                       JOptionPane.PLAIN_MESSAGE,
                       null,
@@ -366,7 +366,7 @@ final class WitnessPanel extends JPanel {
       reading = next;
       filling = true;
       witness.removeAllItems();
-      clear("Aucun témoin");
+      clear(Lang.t("oxygen.noWitness"));
       prefs = managed || next == null ? null : new DisplayPrefs(next.edition, slot);
       if (next != null && !next.displayed.isEmpty()) {
         var state =
@@ -436,7 +436,7 @@ final class WitnessPanel extends JPanel {
     var id = (String) witness.getSelectedItem();
     if (id == null || reading == null) return;
     if (position < 0) {
-      clear("En attente d’un jalon");
+      clear(Lang.t("oxygen.wait"));
       return;
     }
     var choices = reading.urls(id, position);

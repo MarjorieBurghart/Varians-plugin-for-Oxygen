@@ -50,4 +50,24 @@
   <string key="oxygen.minus">縮小</string>
   <string key="oxygen.restart">Oxygenを再起動すると言語が変わります。</string>
   <string key="oxygen.local">ローカルテスト</string>
+  <string key="common.close">閉じる</string>
+  <string key="common.save">保存</string>
+  <string key="oxygen.mosaic">Varians · タイル表示</string>
+  <string key="oxygen.project">この校訂版のproject.xmlを選択</string>
+  <string key="oxygen.check">確認するproject.xmlを選択</string>
+  <string key="oxygen.noWitness">伝本なし</string>
+  <string key="oxygen.wait">区切り位置を待機中</string>
+  <string key="oxygen.noId">略号なし</string>
+  <string key="oxygen.inspect">確認する領域を選択</string>
+  <string key="oxygen.fitTip">移動するたびに選択した行全体を表示</string>
+  <string key="oxygen.pageTip">ページ全体の表示に戻す</string>
+  <string key="oxygen.alternate">同じ行に対応する別のページへ移動</string>
+  <string key="oxygen.reviewTip">この伝本で確認が必要な対応箇所を表示</string>
+  <string key="oxygen.addWitness">伝本を追加</string>
+  <string key="oxygen.rebuild">すべての伝本のパネルを再作成</string>
+  <string key="oxygen.autoTip">列幅をリセット</string>
+  <string key="oxygen.grip">ドラッグで列幅を調整・ダブルクリックでリセット</string>
+  <string key="oxygen.https">ローカルおよびHTTPSテスト</string>
+  <string key="oxygen.drag">ローカルおよびドラッグ＆ドロップテスト</string>
+  <string key="oxygen.full">HTTPSとエクスポートを含む全テスト…</string>
 </translations>

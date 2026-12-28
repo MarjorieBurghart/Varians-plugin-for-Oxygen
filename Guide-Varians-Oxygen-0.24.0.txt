@@ -1,6 +1,12 @@
 VARIANS POUR OXYGEN 0.24.0
 Guide d’installation et de vérification • 28 décembre 2026
 
+LANGUE ET RECETTE SUR POSTE
+
+Dans Varians → Langue, choisir Français, English, Čeština, Deutsch, Italiano, 日本語 ou Русский, puis redémarrer Oxygen. Les indications de ce guide utilisent les libellés français. La langue du projet édité ne change pas.
+
+Pour la recette locale assistée, consulter native/LISEZ-MOI.txt dans le kit extrait. Sous Windows, après installation du plugin, quitter Oxygen et lancer native/Test-Oxygen.cmd. Le parcours complet sur plusieurs écrans nécessite un bureau étendu. Les tests GitHub utilisent un éditeur simulé.
+
 Version expérimentale pour Oxygen XML Editor 29.0 de bureau, compilée avec Java 21. Les tests de l’interface utilisent le SDK avec un éditeur simulé. Le chargement sur poste, les fenêtres flottantes et le comportement de la version installée restent à confirmer.
 
 INSTALLATION PAR LE CATALOGUE LOCAL

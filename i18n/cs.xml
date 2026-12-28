@@ -50,4 +50,24 @@
   <string key="oxygen.minus">Oddálit</string>
   <string key="oxygen.restart">Jazyk se změní po restartování aplikace Oxygen.</string>
   <string key="oxygen.local">Místní test</string>
+  <string key="common.close">Zavřít</string>
+  <string key="common.save">Uložit</string>
+  <string key="oxygen.mosaic">Varians · Dlaždice</string>
+  <string key="oxygen.project">Vyberte soubor project.xml této edice</string>
+  <string key="oxygen.check">Vyberte soubor project.xml ke kontrole</string>
+  <string key="oxygen.noWitness">Žádný svědek</string>
+  <string key="oxygen.wait">Čeká se na značku</string>
+  <string key="oxygen.noId">Bez sigly</string>
+  <string key="oxygen.inspect">Vyberte oblast ke kontrole</string>
+  <string key="oxygen.fitTip">Při každém posunu zobrazit všechny vybrané řádky</string>
+  <string key="oxygen.pageTip">Znovu zobrazit celou stránku</string>
+  <string key="oxygen.alternate">Přejít na druhou stránku spojenou s tímto řádkem</string>
+  <string key="oxygen.reviewTip">Prohlédnout sporná zarovnání tohoto svědka</string>
+  <string key="oxygen.addWitness">Přidat svědka</string>
+  <string key="oxygen.rebuild">Znovu vytvořit panely všech svědků</string>
+  <string key="oxygen.autoTip">Obnovit šířky sloupců</string>
+  <string key="oxygen.grip">Tažením změňte šířku sloupce · dvojitým kliknutím ji obnovíte</string>
+  <string key="oxygen.https">Místní test a HTTPS</string>
+  <string key="oxygen.drag">Místní test a přetažení</string>
+  <string key="oxygen.full">Úplný test s HTTPS a exportem…</string>
 </translations>

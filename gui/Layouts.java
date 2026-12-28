@@ -252,21 +252,21 @@ final class Layouts {
       WitnessPanel.button(
           bar,
           "+",
-          "Ajouter un témoin",
+          Lang.t("oxygen.addWitness"),
           () -> {
             if (ready()) append(null);
           });
       WitnessPanel.button(
           bar,
           Lang.t("oxygen.all"),
-          "Recréer les panneaux de tous les témoins",
+          Lang.t("oxygen.rebuild"),
           () -> {
             if (ready()) fill(host.reading.displayed);
           });
       WitnessPanel.button(
           bar,
           Lang.t("oxygen.auto"),
-          "Réinitialiser les largeurs de colonnes",
+          Lang.t("oxygen.autoTip"),
           () -> {
             widths.clear();
             arrange();
@@ -374,7 +374,7 @@ final class Layouts {
       var grip = new JLabel("⋮", SwingConstants.CENTER);
       grip.setPreferredSize(new Dimension(12, 10));
       grip.setCursor(Cursor.getPredefinedCursor(Cursor.E_RESIZE_CURSOR));
-      grip.setToolTipText("Glisser pour régler la colonne · double-clic pour réinitialiser");
+      grip.setToolTipText(Lang.t("oxygen.grip"));
       var drag =
           new MouseAdapter() {
             int col, start, base;
@@ -450,7 +450,7 @@ final class Layouts {
   }
 
   Board floating(Rectangle bounds) {
-    var dialog = new JDialog((Frame) null, "Varians · Mosaïque", false);
+    var dialog = new JDialog((Frame) null, Lang.t("oxygen.mosaic"), false);
     var b = new Board();
     screens.put(dialog, b);
     dialog.setContentPane(b);

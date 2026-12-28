@@ -93,7 +93,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
         info -> {
           String id = info.getViewID();
           if (Layouts.ID.equals(id)) {
-            info.setTitle("Varians · Mosaïque");
+            info.setTitle(Lang.t("oxygen.mosaic"));
             info.setComponent(layouts.dock);
             return;
           }
@@ -116,7 +116,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
               Lang.t("oxygen.link"),
               () -> {
                 var picker = new JFileChooser();
-                picker.setDialogTitle("Choisir le project.xml de cette édition");
+                picker.setDialogTitle(Lang.t("oxygen.project"));
                 if (picker.showOpenDialog(bar) == JFileChooser.APPROVE_OPTION)
                   activate(picker.getSelectedFile().toPath());
               });
@@ -244,7 +244,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
     text.setLineWrap(true);
     text.setWrapStyleWord(true);
     text.setCaretPosition(0);
-    Object[] options = {"Enregistrer…", "Fermer"};
+    Object[] options = {Lang.t("common.save")+"…", Lang.t("common.close")};
     if (JOptionPane.showOptionDialog(
             bar,
             new JScrollPane(text),
@@ -268,7 +268,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
 
   void diagnose(JMenuBar bar) {
     var picker = new JFileChooser();
-    picker.setDialogTitle("Choisir le project.xml à contrôler");
+    picker.setDialogTitle(Lang.t("oxygen.check"));
     if (file != null && sessions.get(file) != null)
       picker.setSelectedFile(sessions.get(file).toFile());
     if (picker.showOpenDialog(bar) != JFileChooser.APPROVE_OPTION) return;

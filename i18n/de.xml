@@ -50,4 +50,24 @@
   <string key="oxygen.minus">Verkleinern</string>
   <string key="oxygen.restart">Die Sprache wird beim nächsten Start von Oxygen geändert.</string>
   <string key="oxygen.local">Lokaler Test</string>
+  <string key="common.close">Schließen</string>
+  <string key="common.save">Speichern</string>
+  <string key="oxygen.mosaic">Varians · Kacheln</string>
+  <string key="oxygen.project">project.xml dieser Edition auswählen</string>
+  <string key="oxygen.check">Zu prüfende project.xml auswählen</string>
+  <string key="oxygen.noWitness">Kein Textzeuge</string>
+  <string key="oxygen.wait">Warten auf einen Meilenstein</string>
+  <string key="oxygen.noId">Ohne Sigle</string>
+  <string key="oxygen.inspect">Zu prüfenden Bereich auswählen</string>
+  <string key="oxygen.fitTip">Bei jeder Bewegung alle ausgewählten Zeilen einpassen</string>
+  <string key="oxygen.pageTip">Wieder die ganze Seite anzeigen</string>
+  <string key="oxygen.alternate">Zur anderen mit dieser Zeile verknüpften Seite wechseln</string>
+  <string key="oxygen.reviewTip">Fragliche Zuordnungen dieses Textzeugen prüfen</string>
+  <string key="oxygen.addWitness">Textzeugen hinzufügen</string>
+  <string key="oxygen.rebuild">Bereiche für alle Textzeugen neu erstellen</string>
+  <string key="oxygen.autoTip">Spaltenbreiten zurücksetzen</string>
+  <string key="oxygen.grip">Spaltenbreite durch Ziehen ändern · Doppelklick zum Zurücksetzen</string>
+  <string key="oxygen.https">Lokaler Test und HTTPS-Test</string>
+  <string key="oxygen.drag">Lokaler Test und Drag-and-drop</string>
+  <string key="oxygen.full">Vollständiger Test mit HTTPS und Export…</string>
 </translations>

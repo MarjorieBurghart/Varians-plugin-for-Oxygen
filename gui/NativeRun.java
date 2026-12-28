@@ -270,9 +270,9 @@ final class NativeRun {
             null,
             new String[] {
               Lang.t("oxygen.local"),
-              "Test local et HTTPS",
-              "Test local et glisser-déposer",
-              "Complet avec HTTPS et export…",
+              Lang.t("oxygen.https"),
+              Lang.t("oxygen.drag"),
+              Lang.t("oxygen.full"),
               Lang.t("common.cancel")
             },
             Lang.t("oxygen.local"));

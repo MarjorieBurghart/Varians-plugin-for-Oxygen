@@ -50,4 +50,24 @@
   <string key="oxygen.minus">Zoom out</string>
   <string key="oxygen.restart">The language will change when Oxygen restarts.</string>
   <string key="oxygen.local">Local test</string>
+  <string key="common.close">Close</string>
+  <string key="common.save">Save</string>
+  <string key="oxygen.mosaic">Varians · Tiles</string>
+  <string key="oxygen.project">Select project.xml for this edition</string>
+  <string key="oxygen.check">Select project.xml to check</string>
+  <string key="oxygen.noWitness">No witness</string>
+  <string key="oxygen.wait">Waiting for a milestone</string>
+  <string key="oxygen.noId">No siglum</string>
+  <string key="oxygen.inspect">Select a region to review</string>
+  <string key="oxygen.fitTip">Fit all selected lines after each move</string>
+  <string key="oxygen.pageTip">Show the full page again</string>
+  <string key="oxygen.alternate">Go to the other page linked to this line</string>
+  <string key="oxygen.reviewTip">Review questionable alignments for this witness</string>
+  <string key="oxygen.addWitness">Add a witness</string>
+  <string key="oxygen.rebuild">Rebuild panels for all witnesses</string>
+  <string key="oxygen.autoTip">Reset column widths</string>
+  <string key="oxygen.grip">Drag to resize the column · double-click to reset</string>
+  <string key="oxygen.https">Local and HTTPS tests</string>
+  <string key="oxygen.drag">Local and drag-and-drop tests</string>
+  <string key="oxygen.full">Full test with HTTPS and export…</string>
 </translations>

@@ -50,4 +50,24 @@
   <string key="oxygen.minus">Уменьшить</string>
   <string key="oxygen.restart">Язык изменится после перезапуска Oxygen.</string>
   <string key="oxygen.local">Локальная проверка</string>
+  <string key="common.close">Закрыть</string>
+  <string key="common.save">Сохранить</string>
+  <string key="oxygen.mosaic">Varians · Мозаика</string>
+  <string key="oxygen.project">Выберите project.xml этого издания</string>
+  <string key="oxygen.check">Выберите project.xml для проверки</string>
+  <string key="oxygen.noWitness">Нет рукописей</string>
+  <string key="oxygen.wait">Ожидание метки</string>
+  <string key="oxygen.noId">Без сиглы</string>
+  <string key="oxygen.inspect">Выберите область для проверки</string>
+  <string key="oxygen.fitTip">При каждом переходе показывать все выделенные строки</string>
+  <string key="oxygen.pageTip">Снова показать всю страницу</string>
+  <string key="oxygen.alternate">Перейти на другую страницу, связанную с этой строкой</string>
+  <string key="oxygen.reviewTip">Проверить спорные соответствия этой рукописи</string>
+  <string key="oxygen.addWitness">Добавить рукопись</string>
+  <string key="oxygen.rebuild">Создать заново панели всех рукописей</string>
+  <string key="oxygen.autoTip">Сбросить ширину столбцов</string>
+  <string key="oxygen.grip">Перетащите для изменения ширины столбца · двойной щелчок для сброса</string>
+  <string key="oxygen.https">Локальная проверка и HTTPS</string>
+  <string key="oxygen.drag">Локальная проверка и перетаскивание</string>
+  <string key="oxygen.full">Полная проверка с HTTPS и экспортом…</string>
 </translations>

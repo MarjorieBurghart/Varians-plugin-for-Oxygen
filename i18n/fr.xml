@@ -50,4 +50,24 @@
   <string key="oxygen.minus">Réduire</string>
   <string key="oxygen.restart">La langue changera au prochain démarrage d’Oxygen.</string>
   <string key="oxygen.local">Test local</string>
+  <string key="common.close">Fermer</string>
+  <string key="common.save">Enregistrer</string>
+  <string key="oxygen.mosaic">Varians · Mosaïque</string>
+  <string key="oxygen.project">Choisir le project.xml de cette édition</string>
+  <string key="oxygen.check">Choisir le project.xml à contrôler</string>
+  <string key="oxygen.noWitness">Aucun témoin</string>
+  <string key="oxygen.wait">En attente d’un jalon</string>
+  <string key="oxygen.noId">Sans sigle</string>
+  <string key="oxygen.inspect">Choisir une zone à vérifier</string>
+  <string key="oxygen.fitTip">Cadrer toutes les lignes sélectionnées à chaque déplacement</string>
+  <string key="oxygen.pageTip">Revenir à la page entière</string>
+  <string key="oxygen.alternate">Passer à l’autre page liée à la même ligne</string>
+  <string key="oxygen.reviewTip">Parcourir les alignements suspects du témoin</string>
+  <string key="oxygen.addWitness">Ajouter un témoin</string>
+  <string key="oxygen.rebuild">Recréer les panneaux de tous les témoins</string>
+  <string key="oxygen.autoTip">Réinitialiser les largeurs de colonnes</string>
+  <string key="oxygen.grip">Glisser pour régler la colonne · double-clic pour réinitialiser</string>
+  <string key="oxygen.https">Test local et HTTPS</string>
+  <string key="oxygen.drag">Test local et glisser-déposer</string>
+  <string key="oxygen.full">Complet avec HTTPS et export…</string>
 </translations>

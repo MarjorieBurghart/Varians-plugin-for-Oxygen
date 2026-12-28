@@ -75,3 +75,5 @@ console.log('OK lecture 0.16, 2 bilans partiels isolés et 5 configurations inva
 assert(bundle(raw).summary.includes('42 dessins contrôlés'));
 for(const controls of [undefined,v.controls.replace('vue 3 fermeture','vue 3 vue'),v.controls.replace('groupe Author 3','groupe Author 2'),v.controls.replace('Etroit 440','Etroit 540'),v.controls.replace('Retour 520','Retour 521'),v.controls.replace('Text 1 Page','Text 1 Lignes'),v.controls+'intrus'])assert.throws(()=>result({controls}));
 console.log('OK 7 traces de contrôle absentes ou altérées refusées');
+assert(bundle(raw.replaceAll("0.24.0","0.23.0")).rows.length===15);
+console.log("OK compatibilité 0.23.0");

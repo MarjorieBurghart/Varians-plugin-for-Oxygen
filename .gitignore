@@ -96,3 +96,5 @@
 !/native/Oxygen.cjs
 !/native/Test-Oxygen.cmd
 !/tests/native24.cjs
+!/sync_i18n.py
+!/native/LISEZ-MOI.txt

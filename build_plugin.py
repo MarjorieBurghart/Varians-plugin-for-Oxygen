@@ -57,7 +57,9 @@ with tempfile.TemporaryDirectory() as temp:
     print('OK relecture ZIP et JAR sans SDK embarqué',flush=True)
     runtime=os.pathsep.join([str(jar),cp])
     compile_to(checks,runtime,'tests/Host.java','tests/Visual.java','tests/Advanced.java','tests/GallicaTest.java','tests/Navigation.java','tests/Stability.java','tests/Localization.java')
-    for test in ('Host','Visual','Advanced','GallicaTest','Navigation','Stability','Localization'):
+    for test in ('Host','Visual','Advanced','GallicaTest','Navigation','Stability'):
         run('java','-Djava.awt.headless=true','-Djava.util.prefs.userRoot='+str(tmp/test),'-cp',str(checks)+os.pathsep+runtime,'varians.'+test)
 
+    for code in ('fr','en','de','it','ja','cs','ru'):
+        run('java','-Djava.awt.headless=true','-Duser.language='+code,'-Djava.util.prefs.userRoot='+str(tmp/code),'-cp',str(checks)+os.pathsep+runtime,'varians.Localization',code)
     guard.publish(package,compiled)
