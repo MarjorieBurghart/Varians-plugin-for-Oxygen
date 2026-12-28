@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+<teiHeader><fileDesc>
+<titleStmt><title>Le voyageur</title></titleStmt>
+<publicationStmt><p>Essai local, version 0.3.0</p></publicationStmt>
+<sourceDesc><listWit><witness xml:id="A">Exercice A</witness><witness xml:id="B">Exercice B</witness></listWit></sourceDesc>
+</fileDesc></teiHeader>
+<facsimile><surface xml:id="A1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="AL0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="AL1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="AL2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="AL3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="AL4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="AL5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="B1" ulx="0" uly="0" lrx="900" lry="700"><graphic url="B1.png"/>
+<zone xml:id="BL0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="BL1" ulx="100" uly="321" lrx="840" lry="388"/>
+<zone xml:id="BL2" ulx="100" uly="471" lrx="840" lry="538"/>
+</surface>
+<surface xml:id="B2" ulx="0" uly="0" lrx="900" lry="700"><graphic url="B2.png"/>
+<zone xml:id="BL3" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="BL4" ulx="100" uly="321" lrx="840" lry="388"/>
+<zone xml:id="BL5" ulx="100" uly="471" lrx="840" lry="538"/>
+</surface>
+</facsimile>
+<text><body><p><pb edRef="#A" facs="#A1"/><pb edRef="#B" facs="#B1"/><lb edRef="#A" facs="#AL0"/><lb edRef="#B" facs="#BL0"/>À l’aube, la cloche sonna.
+<lb edRef="#A" facs="#AL1"/><lb edRef="#B" facs="#BL1"/>Le gardien ouvrit la porte.
+<lb edRef="#A" facs="#AL2"/><lb edRef="#B" facs="#BL2"/>Un voyageur entra dans la cour.
+<pb edRef="#B" facs="#B2"/><lb edRef="#A" facs="#AL3"/><lb edRef="#B" facs="#BL3"/>Sur la table reposait un livre.
+<lb edRef="#A" facs="#AL4"/><lb edRef="#B" facs="#BL4"/>Il en tourna la première page.
+<lb edRef="#A" facs="#AL5"/><lb edRef="#B" facs="#BL5"/>Le récit commençait ici.
+</p></body></text></TEI>

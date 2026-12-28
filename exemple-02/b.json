@@ -1,0 +1,1 @@
+{"meta": {"format": "tei-manuscript-alignment", "format_version": 1, "witness": "B", "base_witness": "A", "role": "secondary"}, "pages": [{"id": "q", "image": {"canvas": "https://example.org/c3"}, "lines": [{"line": 8, "alto_id": "L", "base_keys": ["p::1", "p::2", "p::3"]}]}]}

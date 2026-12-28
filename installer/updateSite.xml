@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extensions xmlns="http://www.oxygenxml.com/ns/extension">
+  <extension id="org.varians.oxygen.viewer">
+    <location href="Varians-Oxygen-0.23.0-plugin.zip"/>
+    <version>0.23.0</version>
+    <oxy_version>29.0+</oxy_version>
+    <type>plugin</type>
+    <author>Varians pour Oxygen</author>
+    <name>Varians pour Oxygen</name>
+    <description>Navigation synchronisée entre les jalons TEI et les images des témoins dans les modes Text et Author. Version expérimentale pour Oxygen de bureau.</description>
+  </extension>
+</extensions>

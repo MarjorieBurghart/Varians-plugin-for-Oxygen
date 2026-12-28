@@ -1,0 +1,28 @@
+{
+  "_format": "varians-iiif-manifest-cache",
+  "source": "https://example.org/m",
+  "manifest": {
+    "type": "Manifest",
+    "items": [
+      {
+        "id": "https://example.org/c3",
+        "type": "Canvas",
+        "items": [
+          {
+            "items": [
+              {
+                "motivation": "painting",
+                "body": {
+                  "type": "Image",
+                  "id": "https://example.org/b.jpg",
+                  "width": 300,
+                  "height": 400
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

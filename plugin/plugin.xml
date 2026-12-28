@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plugin SYSTEM "../plugin.dtd">
+<plugin id="org.varians.oxygen.viewer" name="Varians pour Oxygen"
+ description="Visualisation synchronisée des témoins TEI" version="0.23.0"
+ vendor="Varians pour Oxygen" class="ro.sync.exml.plugin.Plugin">
+ <runtime><librariesFolder name="lib"/></runtime>
+ <extension type="WorkspaceAccess" class="varians.OxygenExtension"/>
+ <view id="VariansWitness1" initialSide="EAST" initialRow="0" initialState="hidden"/>
+ <view id="VariansWitness2" initialSide="EAST" initialRow="1" initialState="hidden"/>
+ <view id="VariansWitness3" initialSide="WEST" initialRow="0" initialState="hidden"/>
+ <view id="VariansWitness4" initialSide="WEST" initialRow="1" initialState="hidden"/>
+ <view id="VariansWitness5" initialSide="EAST" initialRow="0" initialState="hidden"/>
+ <view id="VariansWitness6" initialSide="WEST" initialRow="1" initialState="hidden"/>
+ <view id="VariansWitness7" initialSide="EAST" initialRow="1" initialState="hidden"/>
+ <view id="VariansWitness8" initialSide="WEST" initialRow="0" initialState="hidden"/>
+ <view id="VariansWitness9" initialSide="EAST" initialRow="0" initialState="hidden"/>
+ <view id="VariansWitness10" initialSide="WEST" initialRow="1" initialState="hidden"/>
+ <view id="VariansWitness11" initialSide="EAST" initialRow="1" initialState="hidden"/>
+ <view id="VariansWitness12" initialSide="WEST" initialRow="0" initialState="hidden"/>
+ <view id="VariansWitness13" initialSide="EAST" initialRow="0" initialState="hidden"/>
+ <view id="VariansWitness14" initialSide="WEST" initialRow="1" initialState="hidden"/>
+ <view id="VariansWitness15" initialSide="EAST" initialRow="1" initialState="hidden"/>
+ <view id="VariansWitness16" initialSide="WEST" initialRow="0" initialState="hidden"/>
+ <view id="VariansWitness17" initialSide="EAST" initialRow="0" initialState="hidden"/>
+ <view id="VariansWitness18" initialSide="WEST" initialRow="1" initialState="hidden"/>
+ <view id="VariansWitness19" initialSide="EAST" initialRow="1" initialState="hidden"/>
+ <view id="VariansWitness20" initialSide="WEST" initialRow="0" initialState="hidden"/>
+ <view id="VariansWitness21" initialSide="EAST" initialRow="0" initialState="hidden"/>
+ <view id="VariansWitness22" initialSide="WEST" initialRow="1" initialState="hidden"/>
+ <view id="VariansWitness23" initialSide="EAST" initialRow="1" initialState="hidden"/>
+ <view id="VariansWitness24" initialSide="WEST" initialRow="0" initialState="hidden"/>
+ <view id="VariansWitness25" initialSide="EAST" initialRow="0" initialState="hidden"/>
+ <view id="VariansWitness26" initialSide="WEST" initialRow="1" initialState="hidden"/>
+ <view id="VariansWitness27" initialSide="EAST" initialRow="1" initialState="hidden"/>
+ <view id="VariansWitness28" initialSide="WEST" initialRow="0" initialState="hidden"/>
+ <view id="VariansWitness29" initialSide="EAST" initialRow="0" initialState="hidden"/>
+ <view id="VariansWitness30" initialSide="WEST" initialRow="1" initialState="hidden"/>
+ <view id="VariansWitness31" initialSide="EAST" initialRow="1" initialState="hidden"/>
+ <view id="VariansWitness32" initialSide="WEST" initialRow="0" initialState="hidden"/>
+ <view id="VariansMosaic" initialSide="SOUTH" initialState="hidden"/>
+</plugin>

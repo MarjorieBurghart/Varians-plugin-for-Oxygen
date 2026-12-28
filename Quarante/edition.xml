@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+<teiHeader><fileDesc>
+<titleStmt><title>Exercice à 40 témoins</title></titleStmt>
+<publicationStmt><p>Essai local, version 0.23.0</p></publicationStmt>
+<sourceDesc><listWit><witness xml:id="T01">T01</witness><witness xml:id="T02">T02</witness><witness xml:id="T03">T03</witness><witness xml:id="T04">T04</witness><witness xml:id="T05">T05</witness><witness xml:id="T06">T06</witness><witness xml:id="T07">T07</witness><witness xml:id="T08">T08</witness><witness xml:id="T09">T09</witness><witness xml:id="T10">T10</witness><witness xml:id="T11">T11</witness><witness xml:id="T12">T12</witness><witness xml:id="T13">T13</witness><witness xml:id="T14">T14</witness><witness xml:id="T15">T15</witness><witness xml:id="T16">T16</witness><witness xml:id="T17">T17</witness><witness xml:id="T18">T18</witness><witness xml:id="T19">T19</witness><witness xml:id="T20">T20</witness><witness xml:id="T21">T21</witness><witness xml:id="T22">T22</witness><witness xml:id="T23">T23</witness><witness xml:id="T24">T24</witness><witness xml:id="T25">T25</witness><witness xml:id="T26">T26</witness><witness xml:id="T27">T27</witness><witness xml:id="T28">T28</witness><witness xml:id="T29">T29</witness><witness xml:id="T30">T30</witness><witness xml:id="T31">T31</witness><witness xml:id="T32">T32</witness><witness xml:id="T33">T33</witness><witness xml:id="T34">T34</witness><witness xml:id="T35">T35</witness><witness xml:id="T36">T36</witness><witness xml:id="T37">T37</witness><witness xml:id="T38">T38</witness><witness xml:id="T39">T39</witness><witness xml:id="T40">T40</witness></listWit></sourceDesc></fileDesc></teiHeader>
+<facsimile><surface xml:id="T01_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T01_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T01_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T01_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T01_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T01_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T01_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T02_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T02_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T02_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T02_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T02_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T02_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T02_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T03_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T03_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T03_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T03_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T03_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T03_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T03_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T04_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T04_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T04_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T04_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T04_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T04_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T04_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T05_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T05_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T05_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T05_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T05_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T05_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T05_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T06_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T06_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T06_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T06_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T06_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T06_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T06_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T07_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T07_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T07_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T07_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T07_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T07_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T07_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T08_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T08_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T08_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T08_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T08_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T08_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T08_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T09_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T09_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T09_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T09_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T09_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T09_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T09_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T10_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T10_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T10_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T10_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T10_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T10_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T10_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T11_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T11_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T11_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T11_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T11_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T11_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T11_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T12_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T12_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T12_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T12_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T12_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T12_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T12_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T13_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T13_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T13_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T13_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T13_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T13_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T13_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T14_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T14_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T14_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T14_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T14_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T14_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T14_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T15_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T15_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T15_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T15_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T15_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T15_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T15_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T16_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T16_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T16_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T16_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T16_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T16_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T16_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T17_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T17_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T17_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T17_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T17_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T17_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T17_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T18_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T18_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T18_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T18_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T18_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T18_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T18_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T19_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T19_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T19_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T19_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T19_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T19_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T19_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T20_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T20_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T20_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T20_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T20_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T20_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T20_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T21_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T21_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T21_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T21_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T21_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T21_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T21_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T22_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T22_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T22_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T22_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T22_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T22_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T22_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T23_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T23_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T23_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T23_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T23_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T23_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T23_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T24_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T24_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T24_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T24_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T24_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T24_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T24_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T25_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T25_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T25_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T25_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T25_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T25_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T25_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T26_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T26_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T26_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T26_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T26_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T26_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T26_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T27_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T27_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T27_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T27_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T27_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T27_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T27_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T28_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T28_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T28_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T28_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T28_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T28_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T28_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T29_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T29_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T29_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T29_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T29_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T29_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T29_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T30_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T30_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T30_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T30_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T30_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T30_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T30_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T31_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T31_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T31_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T31_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T31_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T31_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T31_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T32_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T32_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T32_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T32_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T32_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T32_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T32_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T33_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T33_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T33_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T33_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T33_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T33_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T33_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T34_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T34_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T34_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T34_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T34_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T34_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T34_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T35_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T35_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T35_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T35_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T35_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T35_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T35_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T36_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T36_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T36_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T36_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T36_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T36_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T36_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T37_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T37_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T37_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T37_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T37_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T37_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T37_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T38_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T38_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T38_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T38_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T38_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T38_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T38_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T39_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T39_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T39_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T39_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T39_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T39_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T39_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface>
+<surface xml:id="T40_1" ulx="0" uly="0" lrx="900" lry="1040"><graphic url="A1.png"/>
+<zone xml:id="T40_L0" ulx="100" uly="171" lrx="840" lry="238"/>
+<zone xml:id="T40_L1" ulx="100" uly="299" lrx="840" lry="366"/>
+<zone xml:id="T40_L2" ulx="100" uly="427" lrx="840" lry="494"/>
+<zone xml:id="T40_L3" ulx="100" uly="555" lrx="840" lry="622"/>
+<zone xml:id="T40_L4" ulx="100" uly="683" lrx="840" lry="750"/>
+<zone xml:id="T40_L5" ulx="100" uly="811" lrx="840" lry="878"/>
+</surface></facsimile><text><body><p><pb edRef="#T01" facs="#T01_1"/><pb edRef="#T02" facs="#T02_1"/><pb edRef="#T03" facs="#T03_1"/><pb edRef="#T04" facs="#T04_1"/><pb edRef="#T05" facs="#T05_1"/><pb edRef="#T06" facs="#T06_1"/><pb edRef="#T07" facs="#T07_1"/><pb edRef="#T08" facs="#T08_1"/><pb edRef="#T09" facs="#T09_1"/><pb edRef="#T10" facs="#T10_1"/><pb edRef="#T11" facs="#T11_1"/><pb edRef="#T12" facs="#T12_1"/><pb edRef="#T13" facs="#T13_1"/><pb edRef="#T14" facs="#T14_1"/><pb edRef="#T15" facs="#T15_1"/><pb edRef="#T16" facs="#T16_1"/><pb edRef="#T17" facs="#T17_1"/><pb edRef="#T18" facs="#T18_1"/><pb edRef="#T19" facs="#T19_1"/><pb edRef="#T20" facs="#T20_1"/><pb edRef="#T21" facs="#T21_1"/><pb edRef="#T22" facs="#T22_1"/><pb edRef="#T23" facs="#T23_1"/><pb edRef="#T24" facs="#T24_1"/><pb edRef="#T25" facs="#T25_1"/><pb edRef="#T26" facs="#T26_1"/><pb edRef="#T27" facs="#T27_1"/><pb edRef="#T28" facs="#T28_1"/><pb edRef="#T29" facs="#T29_1"/><pb edRef="#T30" facs="#T30_1"/><pb edRef="#T31" facs="#T31_1"/><pb edRef="#T32" facs="#T32_1"/><pb edRef="#T33" facs="#T33_1"/><pb edRef="#T34" facs="#T34_1"/><pb edRef="#T35" facs="#T35_1"/><pb edRef="#T36" facs="#T36_1"/><pb edRef="#T37" facs="#T37_1"/><pb edRef="#T38" facs="#T38_1"/><pb edRef="#T39" facs="#T39_1"/><pb edRef="#T40" facs="#T40_1"/>
+<lb edRef="#T01" facs="#T01_L0"/><lb edRef="#T02" facs="#T02_L0"/><lb edRef="#T03" facs="#T03_L0"/><lb edRef="#T04" facs="#T04_L0"/><lb edRef="#T05" facs="#T05_L0"/><lb edRef="#T06" facs="#T06_L0"/><lb edRef="#T07" facs="#T07_L0"/><lb edRef="#T08" facs="#T08_L0"/><lb edRef="#T09" facs="#T09_L0"/><lb edRef="#T10" facs="#T10_L0"/><lb edRef="#T11" facs="#T11_L0"/><lb edRef="#T12" facs="#T12_L0"/><lb edRef="#T13" facs="#T13_L0"/><lb edRef="#T14" facs="#T14_L0"/><lb edRef="#T15" facs="#T15_L0"/><lb edRef="#T16" facs="#T16_L0"/><lb edRef="#T17" facs="#T17_L0"/><lb edRef="#T18" facs="#T18_L0"/><lb edRef="#T19" facs="#T19_L0"/><lb edRef="#T20" facs="#T20_L0"/><lb edRef="#T21" facs="#T21_L0"/><lb edRef="#T22" facs="#T22_L0"/><lb edRef="#T23" facs="#T23_L0"/><lb edRef="#T24" facs="#T24_L0"/><lb edRef="#T25" facs="#T25_L0"/><lb edRef="#T26" facs="#T26_L0"/><lb edRef="#T27" facs="#T27_L0"/><lb edRef="#T28" facs="#T28_L0"/><lb edRef="#T29" facs="#T29_L0"/><lb edRef="#T30" facs="#T30_L0"/><lb edRef="#T31" facs="#T31_L0"/><lb edRef="#T32" facs="#T32_L0"/><lb edRef="#T33" facs="#T33_L0"/><lb edRef="#T34" facs="#T34_L0"/><lb edRef="#T35" facs="#T35_L0"/><lb edRef="#T36" facs="#T36_L0"/><lb edRef="#T37" facs="#T37_L0"/><lb edRef="#T38" facs="#T38_L0"/><lb edRef="#T39" facs="#T39_L0"/><lb edRef="#T40" facs="#T40_L0"/>À l’aube, la cloche sonna.
+
+<lb edRef="#T01" facs="#T01_L1"/><lb edRef="#T02" facs="#T02_L1"/><lb edRef="#T03" facs="#T03_L1"/><lb edRef="#T04" facs="#T04_L1"/><lb edRef="#T05" facs="#T05_L1"/><lb edRef="#T06" facs="#T06_L1"/><lb edRef="#T07" facs="#T07_L1"/><lb edRef="#T08" facs="#T08_L1"/><lb edRef="#T09" facs="#T09_L1"/><lb edRef="#T10" facs="#T10_L1"/><lb edRef="#T11" facs="#T11_L1"/><lb edRef="#T12" facs="#T12_L1"/><lb edRef="#T13" facs="#T13_L1"/><lb edRef="#T14" facs="#T14_L1"/><lb edRef="#T15" facs="#T15_L1"/><lb edRef="#T16" facs="#T16_L1"/><lb edRef="#T17" facs="#T17_L1"/><lb edRef="#T18" facs="#T18_L1"/><lb edRef="#T19" facs="#T19_L1"/><lb edRef="#T20" facs="#T20_L1"/><lb edRef="#T21" facs="#T21_L1"/><lb edRef="#T22" facs="#T22_L1"/><lb edRef="#T23" facs="#T23_L1"/><lb edRef="#T24" facs="#T24_L1"/><lb edRef="#T25" facs="#T25_L1"/><lb edRef="#T26" facs="#T26_L1"/><lb edRef="#T27" facs="#T27_L1"/><lb edRef="#T28" facs="#T28_L1"/><lb edRef="#T29" facs="#T29_L1"/><lb edRef="#T30" facs="#T30_L1"/><lb edRef="#T31" facs="#T31_L1"/><lb edRef="#T32" facs="#T32_L1"/><lb edRef="#T33" facs="#T33_L1"/><lb edRef="#T34" facs="#T34_L1"/><lb edRef="#T35" facs="#T35_L1"/><lb edRef="#T36" facs="#T36_L1"/><lb edRef="#T37" facs="#T37_L1"/><lb edRef="#T38" facs="#T38_L1"/><lb edRef="#T39" facs="#T39_L1"/><lb edRef="#T40" facs="#T40_L1"/>Le gardien ouvrit la porte.
+
+<lb edRef="#T01" facs="#T01_L2"/><lb edRef="#T02" facs="#T02_L2"/><lb edRef="#T03" facs="#T03_L2"/><lb edRef="#T04" facs="#T04_L2"/><lb edRef="#T05" facs="#T05_L2"/><lb edRef="#T06" facs="#T06_L2"/><lb edRef="#T07" facs="#T07_L2"/><lb edRef="#T08" facs="#T08_L2"/><lb edRef="#T09" facs="#T09_L2"/><lb edRef="#T10" facs="#T10_L2"/><lb edRef="#T11" facs="#T11_L2"/><lb edRef="#T12" facs="#T12_L2"/><lb edRef="#T13" facs="#T13_L2"/><lb edRef="#T14" facs="#T14_L2"/><lb edRef="#T15" facs="#T15_L2"/><lb edRef="#T16" facs="#T16_L2"/><lb edRef="#T17" facs="#T17_L2"/><lb edRef="#T18" facs="#T18_L2"/><lb edRef="#T19" facs="#T19_L2"/><lb edRef="#T20" facs="#T20_L2"/><lb edRef="#T21" facs="#T21_L2"/><lb edRef="#T22" facs="#T22_L2"/><lb edRef="#T23" facs="#T23_L2"/><lb edRef="#T24" facs="#T24_L2"/><lb edRef="#T25" facs="#T25_L2"/><lb edRef="#T26" facs="#T26_L2"/><lb edRef="#T27" facs="#T27_L2"/><lb edRef="#T28" facs="#T28_L2"/><lb edRef="#T29" facs="#T29_L2"/><lb edRef="#T30" facs="#T30_L2"/><lb edRef="#T31" facs="#T31_L2"/><lb edRef="#T32" facs="#T32_L2"/><lb edRef="#T33" facs="#T33_L2"/><lb edRef="#T34" facs="#T34_L2"/><lb edRef="#T35" facs="#T35_L2"/><lb edRef="#T36" facs="#T36_L2"/><lb edRef="#T37" facs="#T37_L2"/><lb edRef="#T38" facs="#T38_L2"/><lb edRef="#T39" facs="#T39_L2"/><lb edRef="#T40" facs="#T40_L2"/>Un voyageur entra dans la cour.
+
+<lb edRef="#T01" facs="#T01_L3"/><lb edRef="#T02" facs="#T02_L3"/><lb edRef="#T03" facs="#T03_L3"/><lb edRef="#T04" facs="#T04_L3"/><lb edRef="#T05" facs="#T05_L3"/><lb edRef="#T06" facs="#T06_L3"/><lb edRef="#T07" facs="#T07_L3"/><lb edRef="#T08" facs="#T08_L3"/><lb edRef="#T09" facs="#T09_L3"/><lb edRef="#T10" facs="#T10_L3"/><lb edRef="#T11" facs="#T11_L3"/><lb edRef="#T12" facs="#T12_L3"/><lb edRef="#T13" facs="#T13_L3"/><lb edRef="#T14" facs="#T14_L3"/><lb edRef="#T15" facs="#T15_L3"/><lb edRef="#T16" facs="#T16_L3"/><lb edRef="#T17" facs="#T17_L3"/><lb edRef="#T18" facs="#T18_L3"/><lb edRef="#T19" facs="#T19_L3"/><lb edRef="#T20" facs="#T20_L3"/><lb edRef="#T21" facs="#T21_L3"/><lb edRef="#T22" facs="#T22_L3"/><lb edRef="#T23" facs="#T23_L3"/><lb edRef="#T24" facs="#T24_L3"/><lb edRef="#T25" facs="#T25_L3"/><lb edRef="#T26" facs="#T26_L3"/><lb edRef="#T27" facs="#T27_L3"/><lb edRef="#T28" facs="#T28_L3"/><lb edRef="#T29" facs="#T29_L3"/><lb edRef="#T30" facs="#T30_L3"/><lb edRef="#T31" facs="#T31_L3"/><lb edRef="#T32" facs="#T32_L3"/><lb edRef="#T33" facs="#T33_L3"/><lb edRef="#T34" facs="#T34_L3"/><lb edRef="#T35" facs="#T35_L3"/><lb edRef="#T36" facs="#T36_L3"/><lb edRef="#T37" facs="#T37_L3"/><lb edRef="#T38" facs="#T38_L3"/><lb edRef="#T39" facs="#T39_L3"/><lb edRef="#T40" facs="#T40_L3"/>Sur la table reposait un livre.
+
+<lb edRef="#T01" facs="#T01_L4"/><lb edRef="#T02" facs="#T02_L4"/><lb edRef="#T03" facs="#T03_L4"/><lb edRef="#T04" facs="#T04_L4"/><lb edRef="#T05" facs="#T05_L4"/><lb edRef="#T06" facs="#T06_L4"/><lb edRef="#T07" facs="#T07_L4"/><lb edRef="#T08" facs="#T08_L4"/><lb edRef="#T09" facs="#T09_L4"/><lb edRef="#T10" facs="#T10_L4"/><lb edRef="#T11" facs="#T11_L4"/><lb edRef="#T12" facs="#T12_L4"/><lb edRef="#T13" facs="#T13_L4"/><lb edRef="#T14" facs="#T14_L4"/><lb edRef="#T15" facs="#T15_L4"/><lb edRef="#T16" facs="#T16_L4"/><lb edRef="#T17" facs="#T17_L4"/><lb edRef="#T18" facs="#T18_L4"/><lb edRef="#T19" facs="#T19_L4"/><lb edRef="#T20" facs="#T20_L4"/><lb edRef="#T21" facs="#T21_L4"/><lb edRef="#T22" facs="#T22_L4"/><lb edRef="#T23" facs="#T23_L4"/><lb edRef="#T24" facs="#T24_L4"/><lb edRef="#T25" facs="#T25_L4"/><lb edRef="#T26" facs="#T26_L4"/><lb edRef="#T27" facs="#T27_L4"/><lb edRef="#T28" facs="#T28_L4"/><lb edRef="#T29" facs="#T29_L4"/><lb edRef="#T30" facs="#T30_L4"/><lb edRef="#T31" facs="#T31_L4"/><lb edRef="#T32" facs="#T32_L4"/><lb edRef="#T33" facs="#T33_L4"/><lb edRef="#T34" facs="#T34_L4"/><lb edRef="#T35" facs="#T35_L4"/><lb edRef="#T36" facs="#T36_L4"/><lb edRef="#T37" facs="#T37_L4"/><lb edRef="#T38" facs="#T38_L4"/><lb edRef="#T39" facs="#T39_L4"/><lb edRef="#T40" facs="#T40_L4"/>Il en tourna la première page.
+
+<lb edRef="#T01" facs="#T01_L5"/><lb edRef="#T02" facs="#T02_L5"/><lb edRef="#T03" facs="#T03_L5"/><lb edRef="#T04" facs="#T04_L5"/><lb edRef="#T05" facs="#T05_L5"/><lb edRef="#T06" facs="#T06_L5"/><lb edRef="#T07" facs="#T07_L5"/><lb edRef="#T08" facs="#T08_L5"/><lb edRef="#T09" facs="#T09_L5"/><lb edRef="#T10" facs="#T10_L5"/><lb edRef="#T11" facs="#T11_L5"/><lb edRef="#T12" facs="#T12_L5"/><lb edRef="#T13" facs="#T13_L5"/><lb edRef="#T14" facs="#T14_L5"/><lb edRef="#T15" facs="#T15_L5"/><lb edRef="#T16" facs="#T16_L5"/><lb edRef="#T17" facs="#T17_L5"/><lb edRef="#T18" facs="#T18_L5"/><lb edRef="#T19" facs="#T19_L5"/><lb edRef="#T20" facs="#T20_L5"/><lb edRef="#T21" facs="#T21_L5"/><lb edRef="#T22" facs="#T22_L5"/><lb edRef="#T23" facs="#T23_L5"/><lb edRef="#T24" facs="#T24_L5"/><lb edRef="#T25" facs="#T25_L5"/><lb edRef="#T26" facs="#T26_L5"/><lb edRef="#T27" facs="#T27_L5"/><lb edRef="#T28" facs="#T28_L5"/><lb edRef="#T29" facs="#T29_L5"/><lb edRef="#T30" facs="#T30_L5"/><lb edRef="#T31" facs="#T31_L5"/><lb edRef="#T32" facs="#T32_L5"/><lb edRef="#T33" facs="#T33_L5"/><lb edRef="#T34" facs="#T34_L5"/><lb edRef="#T35" facs="#T35_L5"/><lb edRef="#T36" facs="#T36_L5"/><lb edRef="#T37" facs="#T37_L5"/><lb edRef="#T38" facs="#T38_L5"/><lb edRef="#T39" facs="#T39_L5"/><lb edRef="#T40" facs="#T40_L5"/>Le récit commençait ici.
+</p></body></text></TEI>

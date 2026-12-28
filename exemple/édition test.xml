@@ -1,0 +1,11 @@
+<TEI xmlns="http://www.tei-c.org/ns/1.0"><teiHeader><fileDesc>
+<titleStmt><title>Essai</title></titleStmt><publicationStmt><p>Test</p></publicationStmt>
+<sourceDesc><listWit><witness xml:id="A">Paris</witness><witness xml:id="B">Lyon</witness></listWit></sourceDesc>
+</fileDesc></teiHeader><facsimile>
+<surface xml:id="A1"><graphic url="page.png"/><zone xml:id="z" ulx="10" uly="1" lrx="100" lry="9"/></surface>
+<surface xml:id="B1"><graphic url="https://example.org/1.jpg"/></surface>
+<surface xml:id="B2"><graphic url="https://example.org/2.jpg"/></surface>
+</facsimile><text><body><p>𝔄<!-- <lb/> --><![CDATA[<fake/>]]>
+<pb edRef="#A" facs="#A1"/><pb edRef="#B" facs="#B1"/>
+<lb edRef="#A" facs="#z"/>alpha <lb edRef="#A"/>beta
+<pb edRef="#B" facs="#B2"/><lb edRef="#A"/>gamma</p></body></text></TEI>

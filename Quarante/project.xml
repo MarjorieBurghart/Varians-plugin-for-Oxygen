@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<teiManuscriptProject version="1">
+  <title>Exercice à 40 témoins</title>
+  <edition file="edition.xml" />
+  <schema type="relaxng" source="xml-model" />
+  <interface language="fr" translationsDir="i18n" fallbackLanguage="en" />
+  <rendering xsltMode="builtin" css="custom.css" customElements="custom.xml" />
+  <webViewer outputDir="web" filename="viewer.html" />
+  <witnesses base="T01">
+    <witness id="T01" label="T01" role="base" />
+    <witness id="T02" label="T02" />
+    <witness id="T03" label="T03" />
+    <witness id="T04" label="T04" />
+    <witness id="T05" label="T05" />
+    <witness id="T06" label="T06" />
+    <witness id="T07" label="T07" />
+    <witness id="T08" label="T08" />
+    <witness id="T09" label="T09" />
+    <witness id="T10" label="T10" />
+    <witness id="T11" label="T11" />
+    <witness id="T12" label="T12" />
+    <witness id="T13" label="T13" />
+    <witness id="T14" label="T14" />
+    <witness id="T15" label="T15" />
+    <witness id="T16" label="T16" />
+    <witness id="T17" label="T17" />
+    <witness id="T18" label="T18" />
+    <witness id="T19" label="T19" />
+    <witness id="T20" label="T20" />
+    <witness id="T21" label="T21" />
+    <witness id="T22" label="T22" />
+    <witness id="T23" label="T23" />
+    <witness id="T24" label="T24" />
+    <witness id="T25" label="T25" />
+    <witness id="T26" label="T26" />
+    <witness id="T27" label="T27" />
+    <witness id="T28" label="T28" />
+    <witness id="T29" label="T29" />
+    <witness id="T30" label="T30" />
+    <witness id="T31" label="T31" />
+    <witness id="T32" label="T32" />
+    <witness id="T33" label="T33" />
+    <witness id="T34" label="T34" />
+    <witness id="T35" label="T35" />
+    <witness id="T36" label="T36" />
+    <witness id="T37" label="T37" />
+    <witness id="T38" label="T38" />
+    <witness id="T39" label="T39" />
+    <witness id="T40" label="T40" />
+  </witnesses>
+</teiManuscriptProject>

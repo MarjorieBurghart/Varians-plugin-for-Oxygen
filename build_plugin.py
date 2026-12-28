@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Build from an existing, local Oxygen 29 SDK directory. No SDK code is bundled."""
+import sys,os,zipfile,subprocess,io,tempfile,shutil,hashlib
+from pathlib import Path
+from lxml import etree
+import guard
+guard.sources()
+sdk=Path(sys.argv[1]).resolve()
+os.chdir(Path(__file__).resolve().parent)
+api=sdk/'api.jar'
+# Lock the build classpath to the reviewed SDK. Ignore unrelated JARs in the directory.
+artifacts = []
+for row in Path('sdk.sha256').read_text().splitlines():
+    digest, name = row.split()
+    artifact = sdk / name
+    if hashlib.sha256(artifact.read_bytes()).hexdigest() != digest:
+        raise ValueError(f'Unreviewed Oxygen SDK artifact {name}')
+    artifacts.append(artifact)
+version = etree.parse('plugin/plugin.xml').getroot().get('version')
+if version != '0.23.0' or f'VERSION = "{version}"' not in Path('src/Safety.java').read_text():
+    raise ValueError('Inconsistent release version')
+print('OK reviewed SDK digests and release metadata', flush=True)
+cp=os.pathsep.join(map(str,sorted(artifacts)))
+def run(*a):subprocess.run(a,check=True)
+def compile_to(folder,classpath,*sources):
+    run('java','-m','jdk.compiler/com.sun.tools.javac.Main','-encoding','UTF-8','-cp',classpath,'-d',str(folder),*sources)
+def archive(folder,dest,prefix=''):
+    with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as z:
+        for path in sorted(folder.rglob('*')):
+            if path.is_file():z.write(path,prefix+path.relative_to(folder).as_posix())
+with zipfile.ZipFile(api) as z:
+    dtd=etree.DTD(io.BytesIO(z.read('builtin/plugin.dtd')))
+dtd.assertValid(etree.parse('plugin/plugin.xml',etree.XMLParser(no_network=True)))
+print('OK plugin.xml conforme à la DTD du SDK 29',flush=True)
+with tempfile.TemporaryDirectory() as temp:
+    tmp=Path(temp);classes=tmp/'classes';checks=tmp/'checks'
+    compile_to(classes,cp,*sorted(Path('src').glob('*.java')),*sorted(Path('gui').glob('*.java')))
+    print('OK compilation Java des classes du plugin',flush=True)
+    lib=tmp/'VariansOxygen'/'lib';lib.mkdir(parents=True)
+    shutil.copy('plugin/plugin.xml',lib.parent)
+    for name in ('LICENSE','NOTICE'):
+        shutil.copy(name,lib.parent/name)
+    compiled={p.relative_to(classes).as_posix():p.read_bytes() for p in classes.rglob("*") if p.is_file()}
+    archive(classes,lib/'varians-oxygen.jar')
+    with zipfile.ZipFile(lib/"varians-oxygen.jar","a",8) as z:
+        for name in ("LICENSE","NOTICE"):z.write(name,"META-INF/"+name)
+        for f in ("Deux-temoins.xml","A1.png","B1.png","B2.png"):z.write(Path("demonstration")/f,"varians/demo/"+f)
+    package=tmp/Path('Varians-Oxygen-0.23.0-plugin.zip')
+    archive(lib.parent,package,'VariansOxygen/')
+    with zipfile.ZipFile(package) as z:
+        if z.testzip() or len(z.namelist())!=4:raise ValueError('ZIP')
+        z.extractall(tmp/'test')
+    jar=tmp/'test/VariansOxygen/lib/varians-oxygen.jar'
+    with zipfile.ZipFile(jar) as z:
+        if z.testzip() or 'varians/OxygenExtension.class' not in z.namelist() or not all(n.startswith('varians/') or n in ('META-INF/LICENSE','META-INF/NOTICE') for n in z.namelist()):raise ValueError('JAR')
+    print('OK relecture ZIP et JAR sans SDK embarqué',flush=True)
+    runtime=os.pathsep.join([str(jar),cp])
+    compile_to(checks,runtime,'tests/Host.java','tests/Visual.java','tests/Advanced.java','tests/GallicaTest.java','tests/Navigation.java','tests/Stability.java')
+    for test in ('Host','Visual','Advanced','GallicaTest','Navigation','Stability'):
+        run('java','-Djava.awt.headless=true','-Djava.util.prefs.userRoot='+str(tmp/test),'-cp',str(checks)+os.pathsep+runtime,'varians.'+test)
+
+    guard.publish(package,compiled)

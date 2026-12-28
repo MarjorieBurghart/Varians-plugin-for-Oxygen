@@ -1,0 +1,726 @@
+// SPDX-License-Identifier: Apache-2.0
+package varians;
+
+import java.awt.event.*;
+import java.awt.image.BufferedImage;
+import java.io.*;
+import java.net.URI;
+import java.nio.file.*;
+import java.util.*;
+import java.util.List;
+import java.util.concurrent.*;
+import java.util.function.*;
+import javax.swing.*;
+import javax.swing.event.*;
+import ro.sync.ecss.extensions.api.*;
+import ro.sync.ecss.extensions.api.node.*;
+import ro.sync.exml.plugin.workspace.WorkspaceAccessPluginExtension;
+import ro.sync.exml.workspace.api.PluginWorkspace;
+import ro.sync.exml.workspace.api.editor.WSEditor;
+import ro.sync.exml.workspace.api.editor.page.WSTextBasedEditorPage;
+import ro.sync.exml.workspace.api.editor.page.author.WSAuthorEditorPage;
+import ro.sync.exml.workspace.api.editor.page.text.WSTextEditorPage;
+import ro.sync.exml.workspace.api.standalone.*;
+
+/**
+ * Oxygen workspace entry point. Tracks active documents on the Swing event thread and delegates
+ * parsing and image decoding to workers. Start at poll() to follow a caret change.
+ */
+public final class OxygenExtension implements WorkspaceAccessPluginExtension {
+  static final int COUNT = 32;
+  final Layouts layouts = new Layouts(this);
+  static final String PREFIX = "VariansWitness";
+  final Map<String, WitnessPanel> views = new LinkedHashMap<>();
+  final Map<JDialog, WitnessPanel> windows = new LinkedHashMap<>();
+  final Map<Path, Path> sessions = new HashMap<>();
+  final SessionSafety policy = new SessionSafety();
+  final Set<Path> folders = policy.folders;
+  final ExecutorService worker = Executors.newSingleThreadExecutor(r -> daemon(r, "Varians XML"));
+  final ExecutorService images =
+      new ThreadPoolExecutor(
+          2,
+          2,
+          0L,
+          TimeUnit.MILLISECONDS,
+          new ArrayBlockingQueue<>(Safety.IMAGE_QUEUE),
+          r -> daemon(r, "Varians images"),
+          new ThreadPoolExecutor.AbortPolicy());
+
+  static Thread daemon(Runnable r, String name) {
+    var t = new Thread(r, name);
+    t.setDaemon(true);
+    return t;
+  }
+
+  volatile int width = 2048;
+  final TileStore store =
+      new TileStore(
+          Safety.IMAGE_CACHE,
+          images,
+          uri -> {
+            int w = width;
+            return Gallica.api(uri)
+                ? Gallica.load(uri, Resources::image)
+                : w == 0 ? Resources.image(uri) : Resources.optimized(uri, w);
+          });
+  volatile boolean economical = true;
+  final TileStore thumbnails =
+      new TileStore(Safety.TILE_CACHE, images, uri -> Resources.sampled(uri, 520));
+  final TileStore originals = new TileStore(0, images, Resources::image);
+  final javax.swing.Timer timer = new javax.swing.Timer(130, e -> poll());
+  StandalonePluginWorkspace workspace;
+  final Map<String, DockSlot> slots = new LinkedHashMap<>();
+  NativeRun test;
+  WSTextBasedEditorPage page;
+  Path file;
+  Reading reading, baseline;
+  Runnable detach = () -> {};
+  int ticket, last = -2;
+  long due;
+  boolean closed;
+
+  Future<?> pending;
+
+  public void applicationStarted(StandalonePluginWorkspace ws) {
+    workspace = ws;
+    try {
+      int value =
+          java.util.prefs.Preferences.userRoot().node(DisplayPrefs.ROOT).getInt("width", 2048);
+      if (Set.of(0, 1024, 2048, 4096).contains(value)) width = value;
+    } catch (RuntimeException ignored) {
+    }
+    ws.addViewComponentCustomizer(
+        info -> {
+          String id = info.getViewID();
+          if (Layouts.ID.equals(id)) {
+            info.setTitle("Varians · Mosaïque");
+            info.setComponent(layouts.dock);
+            return;
+          }
+          if (id == null || !id.matches(PREFIX + "[1-9][0-9]?")) return;
+          int n = Integer.parseInt(id.substring(PREFIX.length()));
+          if (n > COUNT) return;
+          var panel = views.computeIfAbsent(id, k -> make(n - 1));
+          info.setTitle("Varians · " + n);
+          info.setComponent(slots.computeIfAbsent(id, key -> new DockSlot(panel, n)));
+        });
+    ws.addMenuBarCustomizer(
+        bar -> {
+          for (int i = 0; i < bar.getMenuCount(); i++)
+            if (bar.getMenu(i) != null && "varians.menu".equals(bar.getMenu(i).getName())) return;
+          var menu = new JMenu("Varians");
+          menu.setName("varians.menu");
+          action(menu, "Suivre la TEI active", () -> activate(null));
+          action(
+              menu,
+              "Associer un projet Varians…",
+              () -> {
+                var picker = new JFileChooser();
+                picker.setDialogTitle("Choisir le project.xml de cette édition");
+                if (picker.showOpenDialog(bar) == JFileChooser.APPROVE_OPTION)
+                  activate(picker.getSelectedFile().toPath());
+              });
+          action(menu, "Diagnostiquer un projet…", () -> diagnose(bar));
+          action(
+              menu,
+              "État de la synchronisation",
+              () -> {
+                var current = reading;
+                if (current == null) {
+                  displayReport(
+                      bar,
+                      "Aucune indexation active. Utiliser Diagnostiquer un projet pour vérifier les fichiers sur disque.");
+                  return;
+                }
+                var rows = current.sync.report();
+                displayReport(
+                    bar,
+                    (current.incremental ? "Indexation incrémentale" : "Indexation complète")
+                        + " · "
+                        + current.displayed.size()
+                        + " témoin(s)\n"
+                        + (rows.isEmpty()
+                            ? "Aucun avertissement de lecture."
+                            : String.join("\n", rows)));
+              });
+          action(
+              menu, "Journal de sécurité de la session", () -> displayReport(bar, policy.report()));
+          action(
+              menu,
+              "Actualiser les ressources",
+              () -> {
+                store.clear();
+                originals.clear();
+                thumbnails.clear();
+                if (file != null) {
+                  policy.retry();
+                  dirty();
+                  baseline = null;
+                }
+              });
+          var sizes = new JMenu("Largeur des images IIIF");
+          var group = new ButtonGroup();
+          for (int w : new int[] {1024, 2048, 4096, 0}) {
+            var item = new JRadioButtonMenuItem(w == 0 ? "Original" : w + " px", width == w);
+            item.addActionListener(
+                e -> {
+                  width = w;
+                  store.clear();
+                  originals.clear();
+                  thumbnails.clear();
+                  try {
+                    java.util.prefs.Preferences.userRoot()
+                        .node(DisplayPrefs.ROOT)
+                        .putInt("width", w);
+                  } catch (RuntimeException ignored) {
+                  }
+                  if (file != null) dirty();
+                });
+            group.add(item);
+            sizes.add(item);
+          }
+          menu.add(sizes);
+          var low = new JCheckBoxMenuItem("Mosaïques · aperçus locaux 520 px", economical);
+          low.addActionListener(
+              e -> {
+                economical = low.isSelected();
+                thumbnails.clear();
+                if (file != null) {
+                  dirty();
+                  baseline = null;
+                }
+              });
+          menu.add(low);
+          action(
+              menu,
+              "Cadrer les lignes dans tous les panneaux",
+              () -> panels().forEach(p -> p.picture.focusLines()));
+          action(
+              menu,
+              "Rattacher les panneaux Varians à leurs vues",
+              () -> {
+                if (test != null) return;
+                reattach(List.copyOf(slots.values()));
+              });
+          action(
+              menu, "Réinitialiser les panneaux", () -> panels().forEach(WitnessPanel::defaults));
+          menu.addSeparator();
+          layouts.menu(menu);
+          action(menu, "Nouvelle fenêtre indépendante", this::floating);
+          action(menu, "Retrouver un retour local…", () -> RunJournal.choose(bar));
+          action(
+              menu,
+              "Lancer la recette automatique…",
+              () -> {
+                if (test == null) {
+                  test = new NativeRun(this);
+                  test.main = SwingUtilities.getWindowAncestor(bar);
+                  test.start();
+                }
+              });
+          menu.addSeparator();
+          action(
+              menu,
+              "Arrêter le suivi",
+              () -> {
+                store.clear();
+                originals.clear();
+                thumbnails.clear();
+                sessions.clear();
+                policy.reset();
+                reset("Suivi arrêté");
+              });
+          bar.add(menu);
+        });
+    timer.start();
+  }
+
+  void displayReport(JMenuBar bar, String report) {
+    if (closed) return;
+    var text = new JTextArea(report, 18, 62);
+    text.setEditable(false);
+    text.setLineWrap(true);
+    text.setWrapStyleWord(true);
+    text.setCaretPosition(0);
+    Object[] options = {"Enregistrer…", "Fermer"};
+    if (JOptionPane.showOptionDialog(
+            bar,
+            new JScrollPane(text),
+            "Diagnostic Varians",
+            JOptionPane.DEFAULT_OPTION,
+            JOptionPane.INFORMATION_MESSAGE,
+            null,
+            options,
+            options[1])
+        != 0) return;
+    var save = new JFileChooser();
+    save.setSelectedFile(new File("Diagnostic-Varians-" + System.currentTimeMillis() + ".txt"));
+    if (save.showSaveDialog(bar) == JFileChooser.APPROVE_OPTION)
+      try {
+        Files.writeString(save.getSelectedFile().toPath(), report, StandardOpenOption.CREATE_NEW);
+      } catch (IOException failure) {
+        JOptionPane.showMessageDialog(
+            bar, "Enregistrement impossible · choisir un nouveau fichier.");
+      }
+  }
+
+  void diagnose(JMenuBar bar) {
+    var picker = new JFileChooser();
+    picker.setDialogTitle("Choisir le project.xml à contrôler");
+    if (file != null && sessions.get(file) != null)
+      picker.setSelectedFile(sessions.get(file).toFile());
+    if (picker.showOpenDialog(bar) != JFileChooser.APPROVE_OPTION) return;
+    var path = picker.getSelectedFile().toPath();
+    worker.submit(
+        () -> {
+          String report = Diagnostics.inspect(path);
+          SwingUtilities.invokeLater(() -> displayReport(bar, report));
+        });
+  }
+
+  static void action(JMenu menu, String label, Runnable task) {
+    var item = new JMenuItem(label);
+    item.addActionListener(e -> task.run());
+    menu.add(item);
+  }
+
+  WitnessPanel make(int index) {
+    var p = new WitnessPanel(index, this::load, this::navigate);
+    if (!java.awt.GraphicsEnvironment.isHeadless()) p.defer();
+    if (reading != null) p.update(reading, last);
+    return p;
+  }
+
+  boolean openDefaults;
+
+  /**
+   * Return plugin-owned children to their original slots and ask Oxygen to reveal the corresponding
+   * views.
+   */
+  void reattach(List<DockSlot> targets) {
+    for (var slot : targets)
+      if (!slot.attached()) {
+        slot.attach();
+        workspace.showView(PREFIX + slot.number, true);
+      }
+  }
+
+  void floating() {
+    if (reading == null || layouts.live().size() >= reading.displayed.size()) {
+      JOptionPane.showMessageDialog(
+          null, "Aucun témoin supplémentaire. Utiliser Détacher dans la vue voulue.");
+      return;
+    }
+    floatingRaw();
+  }
+
+  void floatingRaw() {
+    JDialog dialog = new JDialog((java.awt.Frame) null, "Varians · témoin", false);
+    int slot = COUNT;
+    var used = new HashSet<Integer>();
+    for (var other : windows.values()) used.add(other.slot);
+    while (used.contains(slot)) slot++;
+    var p = make(slot);
+    windows.put(dialog, p);
+    dialog.setContentPane(p);
+    dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+    dialog.addWindowListener(
+        new WindowAdapter() {
+          public void windowClosed(WindowEvent e) {
+            windows.remove(dialog);
+            p.clear("");
+          }
+        });
+    dialog.setSize(520, 700);
+    dialog.setLocationByPlatform(true);
+    dialog.setVisible(true);
+  }
+
+  List<WitnessPanel> panels() {
+    var list = new ArrayList<>(views.values());
+    list.addAll(windows.values());
+    layouts.collect(list);
+    return list;
+  }
+
+  WSEditor active() {
+    return workspace.getCurrentEditorAccess(PluginWorkspace.MAIN_EDITING_AREA);
+  }
+
+  static Path location(WSEditor editor) throws Exception {
+    if (editor == null
+        || editor.getEditorLocation() == null
+        || !"file".equals(editor.getEditorLocation().getProtocol())) return null;
+    return Path.of(editor.getEditorLocation().toURI()).toRealPath();
+  }
+
+  /** Begin following the current edition with the requested project configuration. */
+  void activate(Path config) {
+    try {
+      var editor = active();
+      var path = location(editor);
+      if (path == null || !(editor.getCurrentPage() instanceof WSTextBasedEditorPage))
+        throw new IOException("Ouvrir une TEI locale enregistrée en Text ou Author.");
+      if (config != null) {
+        config = config.toRealPath();
+        String status = SaveGuard.status(config);
+        if (!status.isEmpty()) {
+          policy.record(SessionSafety.Event.SAVE_MARKER);
+          if (!java.awt.GraphicsEnvironment.isHeadless())
+            JOptionPane.showMessageDialog(null, status, "Varians", JOptionPane.WARNING_MESSAGE);
+        }
+        if (!Assembly.open(Project.read(config).edition()).files().contains(path))
+          throw new IOException("La TEI active ne fait pas partie de cette édition.");
+      }
+      sessions.put(path, config);
+      folders.add(path.getParent());
+      if (config != null) folders.add(config.getParent());
+      openDefaults = true;
+      reset("Indexation…");
+      poll();
+    } catch (Exception failure) {
+      JOptionPane.showMessageDialog(
+          null, failure.getMessage(), "Varians", JOptionPane.WARNING_MESSAGE);
+    }
+  }
+
+  void reset(String message) {
+    detach.run();
+    detach = () -> {};
+    page = null;
+    file = null;
+    reading = null;
+    baseline = null;
+    ticket++;
+    last = -2;
+    due = 0;
+    if (pending != null) pending.cancel(true);
+    for (var p : panels()) {
+      p.update(null, -1);
+      p.clear(message);
+    }
+  }
+
+  /** Invalidate obsolete work and defer rebuilding while the user is typing. */
+  void dirty() {
+    if (!SwingUtilities.isEventDispatchThread()) {
+      SwingUtilities.invokeLater(this::dirty);
+      return;
+    }
+    if (reading != null) baseline = reading;
+    ticket++;
+    due = System.currentTimeMillis() + 260;
+    reading = null;
+    last = -2;
+    if (pending != null) pending.cancel(true);
+  }
+
+  /** Subscribe to edits using the event API appropriate to the active editor mode. */
+  void watch(WSTextBasedEditorPage p) {
+    if (p instanceof WSTextEditorPage t) {
+      var document = t.getDocument();
+      var listener =
+          new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) {
+              dirty();
+            }
+
+            public void removeUpdate(DocumentEvent e) {
+              dirty();
+            }
+
+            public void changedUpdate(DocumentEvent e) {}
+          };
+      document.addDocumentListener(listener);
+      detach = () -> document.removeDocumentListener(listener);
+    } else if (p instanceof WSAuthorEditorPage a) {
+      var doc = a.getDocumentController();
+      var listener =
+          new AuthorListenerAdapter() {
+            public void attributeChanged(AttributeChangedEvent e) {
+              dirty();
+            }
+
+            public void authorNodeNameChanged(AuthorNode n) {
+              dirty();
+            }
+
+            public void authorNodeStructureChanged(AuthorNode n) {
+              dirty();
+            }
+
+            public void documentChanged(AuthorDocument a, AuthorDocument b) {
+              dirty();
+            }
+
+            public void contentDeleted(DocumentContentDeletedEvent e) {
+              dirty();
+            }
+
+            public void contentInserted(DocumentContentInsertedEvent e) {
+              dirty();
+            }
+          };
+      doc.addAuthorListener(listener);
+      detach = () -> doc.removeAuthorListener(listener);
+    }
+  }
+
+  static String attr(AuthorElement el, String key) {
+    var v = el.getAttribute(key);
+    return v == null ? "" : v.getValue();
+  }
+
+  static List<Reading.Anchor> author(WSAuthorEditorPage p) throws Exception {
+    var out = new ArrayList<Reading.Anchor>();
+    var nodes =
+        p.getDocumentController()
+            .findNodesByXPath(
+                "//*[namespace-uri()='http://www.tei-c.org/ns/1.0' and (local-name()='lb' or local-name()='pb' or local-name()='lacunaStart' or local-name()='lacunaEnd')]",
+                true,
+                true,
+                true);
+    for (var node : nodes) {
+      var el = (AuthorElement) node;
+      out.add(
+          new Reading.Anchor(
+              new Reading.Mark(
+                  el.getLocalName(),
+                  attr(el, "edRef"),
+                  attr(el, "facs"),
+                  attr(el, "n"),
+                  attr(el, "wit")),
+              el.getStartOffset(),
+              el.getEndOffset() + 1));
+    }
+    return out;
+  }
+
+  static String content(WSEditor editor, WSTextBasedEditorPage p) throws Exception {
+    if (p instanceof WSTextEditorPage t)
+      return t.getDocument().getText(0, t.getDocument().getLength());
+    try (var reader = editor.createContentReader();
+        var writer = new StringWriter()) {
+      reader.transferTo(writer);
+      return writer.toString();
+    }
+  }
+
+  /**
+   * React to document changes, pending indexing work and cursor motion on the Swing event thread.
+   */
+  void poll() {
+    if (closed || sessions.isEmpty()) return;
+    try {
+      var ed = active();
+      var next = ed == null ? null : ed.getCurrentPage();
+      if (next != page || page == null || !file.toUri().equals(ed.getEditorLocation().toURI())) {
+        var path = location(ed);
+        if (!sessions.containsKey(path)
+            || !(next instanceof WSTextEditorPage || next instanceof WSAuthorEditorPage)) {
+          if (page != null) reset("Sélectionner une TEI suivie");
+          return;
+        }
+        if (page != next || !path.equals(file)) {
+          reset("Indexation…");
+          page = (WSTextBasedEditorPage) next;
+          file = path;
+          watch(page);
+          due = 1;
+        }
+      }
+      if (due != 0 && System.currentTimeMillis() >= due) {
+        scheduleIndex(ed);
+      }
+      if (reading != null) {
+        int position = reading.toXml(page.getCaretOffset());
+        layouts.edition(reading);
+        if (position != last) {
+          last = position;
+          for (var p : panels()) p.update(reading, position);
+        }
+        if (test == null) {
+          if (openDefaults) {
+            openDefaults = false;
+            layouts.initial();
+          }
+          layouts.reconcile();
+        } else openDefaults = false;
+      }
+    } catch (Exception failure) {
+      problem(failure);
+    }
+  }
+
+  void problem(Exception failure) {
+    policy.record(SessionSafety.Event.READ_FAILED);
+    reading = null;
+    due = 0;
+    last = -2;
+    for (var p : panels()) {
+      p.update(null, -1);
+      p.clear("Suivi suspendu · " + Diagnostics.message(failure));
+    }
+  }
+
+  /** Move the caret using the current reading and its editor coordinate mapping. */
+  void navigate(int position) {
+    try {
+      if (reading == null || page == null || active() == null || page != active().getCurrentPage())
+        return;
+      int offset = reading.toEditor(position);
+      if (offset < 0) {
+        var origin = reading.assembly.origin(position);
+        if (origin.file().equals(file)) return;
+        sessions.put(origin.file(), sessions.get(file));
+        if (!workspace.open(origin.file().toUri().toURL())) return;
+        poll();
+        int[] remaining = {40};
+        var retry = new javax.swing.Timer(125, null);
+        retry.addActionListener(
+            e -> {
+              if (closed || --remaining[0] == 0 || !origin.file().equals(file)) {
+                retry.stop();
+                return;
+              }
+              if (reading != null) {
+                retry.stop();
+                var matches = reading.assembly.assembled(origin);
+                if (matches.size() == 1 && reading.toEditor(matches.get(0)) >= 0)
+                  navigate(matches.get(0));
+              }
+            });
+        retry.start();
+        return;
+      }
+      page.requestFocus();
+      page.setCaretPosition(offset);
+      page.scrollCaretToVisible();
+    } catch (Exception failure) {
+      problem(failure);
+    }
+  }
+
+  void load(String url, BiConsumer<BufferedImage, String> reply) {
+    load(url, reply, false);
+  }
+
+  void loadCell(String url, BiConsumer<BufferedImage, String> reply) {
+    load(url, reply, true);
+  }
+
+  private boolean confirmImages(String source) {
+    return !java.awt.GraphicsEnvironment.isHeadless()
+        && JOptionPane.showConfirmDialog(
+                null,
+                "Autoriser les images de " + source + " pour cette session ?",
+                "Varians",
+                JOptionPane.YES_NO_OPTION)
+            == JOptionPane.YES_OPTION;
+  }
+
+  void load(String url, BiConsumer<BufferedImage, String> reply, boolean cell) {
+    try {
+      var original = URI.create(url);
+      var uri = Gallica.resolve(original, width);
+      boolean unscaled =
+          reading != null
+              && reading.hits.values().stream()
+                  .flatMap(m -> m.getOrDefault(url, List.of()).stream())
+                  .anyMatch(region -> region.scale() == null);
+      if (unscaled && !uri.equals(original))
+        throw new IOException("Dimensions source requises pour Gallica");
+      if ("https".equals(uri.getScheme()) && uri.getHost() != null) {
+        String authority = uri.getAuthority();
+        if (!policy.remote(uri, () -> confirmImages(authority))) {
+          reply.accept(null, "accès refusé");
+          return;
+        }
+      } else if ("file".equals(uri.getScheme()) && uri.getAuthority() == null) {
+        var local = Path.of(uri).toRealPath();
+        if (!policy.local(local, () -> confirmImages(local.getParent().toString()))) {
+          reply.accept(null, "accès refusé");
+          return;
+        }
+        // Decode the canonical path that the operator actually authorized.
+        uri = local.toUri();
+      } else throw new IOException("Fichier local ou HTTPS requis");
+      boolean reduce =
+          cell
+              && economical
+              && reading != null
+              && !unscaled
+              && "file".equals(uri.getScheme())
+              && reading.hits.values().stream()
+                  .anyMatch(m -> !m.getOrDefault(url, List.of()).isEmpty());
+      (unscaled ? originals : reduce ? thumbnails : store)
+          .image(uri)
+          .whenComplete(
+              (image, error) ->
+                  SwingUtilities.invokeLater(
+                      () -> {
+                        if (!closed) {
+                          if (error != null) policy.record(SessionSafety.Event.IMAGE_FAILED);
+                          reply.accept(image, error == null ? "" : error.getMessage());
+                        }
+                      }));
+    } catch (Exception failure) {
+      policy.record(SessionSafety.Event.IMAGE_FAILED);
+      reply.accept(null, failure.getMessage());
+    }
+  }
+
+  /** Release the editor session and its background resources on shutdown. */
+  public boolean applicationClosing() {
+    if (test != null) {
+      test.timer.stop();
+      if (test.drag != null) test.drag.close();
+    }
+    slots.values().forEach(DockSlot::attach);
+    layouts.closeScreens();
+    closed = true;
+    timer.stop();
+    store.clear();
+    originals.clear();
+    thumbnails.clear();
+    reset("");
+    worker.shutdownNow();
+    images.shutdownNow();
+    for (var dialog : List.copyOf(windows.keySet())) dialog.dispose();
+    return true;
+  }
+
+  /**
+   * Snapshot Oxygen state on the event thread. Only the current ticket may publish a result or
+   * report an error after the worker finishes.
+   */
+  private void scheduleIndex(WSEditor ed) throws Exception {
+    due = 0;
+    var xml = content(ed, page);
+    var markers = page instanceof WSAuthorEditorPage a ? author(a) : null;
+    int id = ticket;
+    Path path = file, config = sessions.get(path);
+    Reading previous = baseline;
+    pending =
+        worker.submit(
+            () -> {
+              try {
+                var result = new Reading(path, config, xml, markers, previous);
+                SwingUtilities.invokeLater(
+                    () -> {
+                      if (ticket == id && !closed) {
+                        reading = result;
+                        baseline = null;
+                        last = -2;
+                        poll();
+                      }
+                    });
+              } catch (Exception failure) {
+                SwingUtilities.invokeLater(
+                    () -> {
+                      if (ticket == id) problem(failure);
+                    });
+              }
+            });
+  }
+}

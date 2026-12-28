@@ -1,0 +1,5 @@
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xmlns:xi="http://www.w3.org/2001/XInclude">
+    <facsimile><surface xml:id="A1"><graphic url="page.png"/>
+    <zone xml:id="left" n="1r" ulx="0" uly="0" lrx="100" lry="240"/>
+    <zone xml:id="right" n="1v" ulx="100" uly="0" lrx="200" lry="240"/></surface></facsimile>
+    <text><body><xi:include href="intro.xml"/><xi:include href="part.xml" xpointer="element(chap)"/></body></text></TEI>

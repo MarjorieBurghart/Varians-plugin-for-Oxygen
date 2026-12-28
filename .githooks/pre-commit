@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+git show :guard.py | python3 - --index

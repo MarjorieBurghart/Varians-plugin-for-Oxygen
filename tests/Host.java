@@ -1,0 +1,295 @@
+// SPDX-License-Identifier: Apache-2.0
+package varians;
+
+import java.awt.event.*;
+import java.awt.image.BufferedImage;
+import java.io.*;
+import java.lang.reflect.Proxy;
+import java.nio.file.*;
+import java.util.*;
+import java.util.function.*;
+import javax.swing.*;
+import javax.swing.text.PlainDocument;
+import ro.sync.ecss.extensions.api.AuthorDocumentController;
+import ro.sync.ecss.extensions.api.node.*;
+import ro.sync.exml.workspace.api.editor.WSEditor;
+import ro.sync.exml.workspace.api.editor.page.author.WSAuthorEditorPage;
+import ro.sync.exml.workspace.api.editor.page.text.WSTextEditorPage;
+import ro.sync.exml.workspace.api.standalone.*;
+
+/** Exercises the extension against a simulated host. Native docking requires a desktop run. */
+public class Host {
+  static <T> T mock(Class<T> type, BiFunction<String, Object[], Object> callback) {
+    return type.cast(
+        Proxy.newProxyInstance(
+            type.getClassLoader(),
+            new Class[] {type},
+            (p, m, a) -> {
+              Object v = callback.apply(m.getName(), a);
+              if (v == null && m.getReturnType() == boolean.class) return false;
+              if (v == null && m.getReturnType() == int.class) return 0;
+              return v;
+            }));
+  }
+
+  static void ok(boolean b, String name) {
+    if (!b) throw new AssertionError(name);
+    System.out.println("OK " + name);
+  }
+
+  static ViewComponentCustomizer vc;
+  static MenuBarCustomizer mc;
+  static Object current;
+  static int caret;
+  static OxygenExtension ext;
+  static Path file;
+  static String xml;
+  static PlainDocument document;
+  static WSEditor editor;
+  static WSAuthorEditorPage author;
+  static WSTextEditorPage text;
+
+  static Object pageCall(String key, Object[] args) {
+    return switch (key) {
+      case "getCaretOffset" -> caret;
+      case "setCaretPosition" -> {
+        caret = (int) args[0];
+        yield null;
+      }
+      case "getDocument" -> document;
+      default -> null;
+    };
+  }
+
+  static void setup() throws Exception {
+    file = Path.of("exemple/édition test.xml").toRealPath();
+    xml = Files.readString(file);
+    document = new PlainDocument();
+    document.insertString(0, xml, null);
+    var url = file.toUri().toURL();
+    text = mock(WSTextEditorPage.class, Host::pageCall);
+    var nodes = new ArrayList<AuthorNode>();
+    for (var a : Reading.anchors(xml)) {
+      int start = 10 + nodes.size() * 5;
+      nodes.add(
+          mock(
+              AuthorElement.class,
+              (key, args) ->
+                  switch (key) {
+                    case "getStartOffset" -> start;
+                    case "getEndOffset" -> start + 1;
+                    case "getLocalName" -> a.tag().name();
+                    case "getAttribute" -> {
+                      String v =
+                          switch ((String) args[0]) {
+                            case "edRef" -> a.tag().ed();
+                            case "facs" -> a.tag().facs();
+                            case "n" -> a.tag().n();
+                            default -> "";
+                          };
+                      yield v.isEmpty() ? null : new AttrValue(v);
+                    }
+                    default -> null;
+                  }));
+    }
+    var controller =
+        mock(
+            AuthorDocumentController.class,
+            (k, a) -> k.equals("findNodesByXPath") ? nodes.toArray(AuthorNode[]::new) : null);
+    author =
+        mock(
+            WSAuthorEditorPage.class,
+            (k, a) -> k.equals("getDocumentController") ? controller : pageCall(k, a));
+    current = text;
+    caret = xml.indexOf("alpha");
+    editor =
+        mock(
+            WSEditor.class,
+            (k, a) ->
+                switch (k) {
+                  case "getCurrentPage" -> current;
+                  case "getEditorLocation" -> url;
+                  case "createContentReader" -> new StringReader(xml);
+                  default -> null;
+                });
+    var ws =
+        mock(
+            StandalonePluginWorkspace.class,
+            (k, a) ->
+                switch (k) {
+                  case "addMenuBarCustomizer" -> {
+                    mc = (MenuBarCustomizer) a[0];
+                    yield null;
+                  }
+                  case "addViewComponentCustomizer" -> {
+                    vc = (ViewComponentCustomizer) a[0];
+                    yield null;
+                  }
+                  case "getCurrentEditorAccess" -> editor;
+                  default -> null;
+                });
+    ext = new OxygenExtension();
+    ext.applicationStarted(ws);
+    var bar = new JMenuBar();
+    mc.customizeMainMenu(bar);
+    mc.customizeMainMenu(bar);
+    ok(bar.getMenuCount() == 1, "menu sans doublon");
+    for (int i = 1; i <= 32; i++) {
+      var info = new ViewInfo("VariansWitness" + i, null, "", null);
+      vc.customizeView(info);
+      var component = info.getComponent();
+      vc.customizeView(info);
+      ok(
+          component instanceof DockSlot slot
+              && slot.attached()
+              && slot.panel == ext.views.get("VariansWitness" + i)
+              && component == info.getComponent(),
+          "vue réutilisée " + i);
+    }
+    var mosaic = new ViewInfo("VariansMosaic", null, "", null);
+    vc.customizeView(mosaic);
+    ok(mosaic.getComponent() == ext.layouts.dock, "vue ancrable de mosaïque");
+    ext.activate(file.resolveSibling("project.xml"));
+  }
+
+  static void await() throws Exception {
+    for (int i = 0; i < 80; i++) {
+      Thread.sleep(60);
+      boolean[] ready = {false};
+      SwingUtilities.invokeAndWait(
+          () -> {
+            ext.poll();
+            ready[0] = ext.reading != null;
+          });
+      if (ready[0]) return;
+    }
+    throw new AssertionError(ext.panels().get(0).status.getText());
+  }
+
+  static void graphical() {
+    var view = new WitnessPanel.Picture();
+    view.setSize(400, 200);
+    var im = new BufferedImage(200, 100, BufferedImage.TYPE_INT_RGB);
+    var r =
+        new Reading.Region(new Sync.Box(10, 20, 20, 20), new Sync.Scale(0, 0, 100, 100), 70, "a");
+    view.regions = List.of(r);
+    view.hits = List.of(r);
+    view.showImage(im);
+    var canvas = new BufferedImage(400, 200, BufferedImage.TYPE_INT_RGB);
+    var g = canvas.createGraphics();
+    view.paint(g);
+    g.dispose();
+    ok(canvas.getRGB(60, 55) != canvas.getRGB(10, 10), "surlignage hors écran");
+    int[] clicked = {-1};
+    view.hit =
+        positions -> {
+          if (!positions.isEmpty()) clicked[0] = positions.get(0);
+        };
+    view.dispatchEvent(new MouseEvent(view, MouseEvent.MOUSE_CLICKED, 1, 0, 60, 55, 1, false));
+    ok(clicked[0] == 70, "clic image avec conversion des coordonnées");
+    view.zoom(2);
+    ok(view.rectangle(r).width == 160, "zoom et redimensionnement");
+    view.center();
+    ok(view.rectangle(r).getCenterX() == 200, "centrage de la ligne");
+    view.fit();
+    ok(view.factor == 1 && view.dx == 0, "ajustement");
+  }
+
+  public static void main(String[] args) throws Exception {
+    try {
+      SwingUtilities.invokeAndWait(
+          () -> {
+            try {
+              setup();
+            } catch (Exception e) {
+              throw new RuntimeException(e);
+            }
+          });
+      await();
+      SwingUtilities.invokeAndWait(
+          () -> {
+            ok(ext.reading.frame("A", ext.last).label().equals("p::1"), "Text vers pivot");
+            var panel = ext.panels().get(0);
+            panel.follow.doClick();
+            String previous = panel.status.getText();
+            caret = xml.indexOf("gamma");
+            ext.poll();
+            ok(
+                previous.equals(panel.status.getText())
+                    && ext.reading.frame("A", ext.last).label().equals("p::3"),
+                "gel indépendant");
+            panel.follow.doClick();
+            ok(panel.status.getText().equals("p::3"), "reprise du suivi");
+            ext.navigate(xml.indexOf("<lb edRef"));
+            ok(caret == xml.indexOf("<lb edRef"), "image vers Text");
+            current = author;
+            caret = 22;
+            ext.poll();
+          });
+      await();
+      SwingUtilities.invokeAndWait(
+          () -> {
+            ok(
+                ext.reading.author && ext.reading.frame("A", ext.last).label().equals("p::1"),
+                "Author vers pivot");
+            ext.navigate(xml.lastIndexOf("<lb edRef"));
+            ok(caret == 37, "image vers Author");
+            ext.poll();
+            ok(
+                ext.reading.frame("B", ext.last).label().equals("B2"),
+                "Author changement de folio B");
+            current = text;
+            caret = xml.indexOf("beta");
+            ext.poll();
+          });
+      await();
+      SwingUtilities.invokeAndWait(
+          () -> {
+            ok(
+                !ext.reading.author && ext.reading.frame("A", ext.last).label().equals("p::2"),
+                "retour Text");
+            try {
+              document.insertString(0, "<!-- modifié -->", null);
+            } catch (Exception e) {
+              throw new RuntimeException(e);
+            }
+            caret += 16;
+          });
+      await();
+      SwingUtilities.invokeAndWait(
+          () -> {
+            ok(ext.reading.source.startsWith("<!-- modifié -->"), "modification en mémoire");
+            ok(!ext.reading.incremental, "reconstruction après changement structurel");
+            try {
+              document.insertString(ext.reading.source.indexOf("beta") + 1, "ajout", null);
+            } catch (Exception e) {
+              throw new RuntimeException(e);
+            }
+          });
+      await();
+      SwingUtilities.invokeAndWait(
+          () -> {
+            ok(
+                ext.reading.incremental && ext.reading.source.contains("bajouteta"),
+                "modification textuelle incrémentale");
+            graphical();
+          });
+      ok(Files.readString(file).equals(xml), "aucune écriture TEI");
+      var part = Path.of("exemple-02/part.xml").toRealPath();
+      var live = Files.readString(part).replace("beta", "motInséré");
+      var read = new Reading(part, part.resolveSibling("project.xml"), live, null);
+      int b = read.toXml(live.indexOf("motInséré"));
+      ok(read.frame("B", b).gap(), "lacune dans une partie active");
+      ok(read.toEditor(b) == live.indexOf("motInséré"), "position dans la partie modifiée");
+      boolean refused = false;
+      try {
+        new Reading(file, null, xml, List.of());
+      } catch (IllegalArgumentException ex) {
+        refused = true;
+      }
+      ok(refused, "jalons Author incohérents refusés");
+    } finally {
+      if (ext != null) SwingUtilities.invokeAndWait(() -> ext.applicationClosing());
+    }
+  }
+}

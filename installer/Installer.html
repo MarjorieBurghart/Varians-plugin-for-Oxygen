@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installer Varians pour Oxygen</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f2eb;color:#172e35;font:17px/1.5 system-ui;margin:0;padding:4vw}main{max-width:740px;margin:auto;background:white;border-top:6px solid #00665c;padding:clamp(18px,4vw,48px)}
+h1{font:normal clamp(30px,5vw,44px) Georgia;margin:12px 0 24px}b,small{color:#00665c}small{font-weight:bold;letter-spacing:1px}li{margin:12px 0}ol{padding-left:22px}input,button{padding:12px;border:1px solid #708682;border-radius:4px;font-size:16px}input{width:100%;margin:12px 0;background:#f5f9f8}button{background:#00665c;color:white;cursor:pointer}footer{margin-top:24px;padding-top:16px;border-top:1px solid #c0ceca;font-size:15px}a{color:#005a55}code{overflow-wrap:anywhere}
+</style>
+<main><small>OXYGEN XML EDITOR 29.0 · VERSION EXPÉRIMENTALE 0.23.0</small>
+<h1>Installer Varians pour Oxygen</h1>
+<p>Extrais tout le kit avant de commencer. Garde le ZIP interne intact, à côté de cette page et du fichier <code>updateSite.xml</code>.</p>
+<p>Si la version précédente a été installée manuellement, ferme Oxygen et déplace son dossier <code>VariansOxygen</code> hors de <code>plugins</code> avant de rouvrir le logiciel.</p>
+<ol><li><label for="url"><b>Copie l’adresse du catalogue local.</b></label>
+<input id="url" readonly><button id="copy">Copier l’adresse</button> <span role="status" id="msg"></span>
+<noscript>Active JavaScript ou sélectionne directement le fichier updateSite.xml dans Oxygen.</noscript></li>
+<li>Dans Oxygen, ouvre <b>Help → Install new add-ons</b>. Colle l’adresse dans <b>Show add-ons from</b> et valide.</li>
+<li>Sélectionne <b>Varians pour Oxygen 0.23.0</b>. Le paquet n’a pas de certificat éditeur Oxygen. Comparer les empreintes SHA-256 avant installation. Vérifie sa provenance et termine l’assistant si tu lui fais confiance. Redémarre Oxygen et repère le menu <b>Varians</b>.</li></ol>
+<p><b>Cadrage automatique</b> · Le bouton Lignes adapte la sélection au panneau. Page affiche le folio entier. Pour retrouver toutes les vues initiales après utilisation de Détacher, choisis Varians → Rattacher les panneaux Varians à leurs vues.</p><p><b>Largeur des panneaux</b> · Dans Varians → Tous les témoins en mosaïque, choisis Horizontale puis fais glisser la poignée ⋮ à droite de chaque colonne. Double-clique pour revenir à la largeur automatique.</p><p><b>Tester le zoom et les rattachements</b> · Dans Varians → Lancer la recette automatique…, choisis Test local. Laisse la démonstration se terminer. Ouvre ensuite le JSON Retour dans <a href="Resultats.html">Resultats.html</a>. Sur un seul écran, ces contrôles restent disponibles même si le bilan multiécran est partiel.</p><p><b>Test complet avec export</b> · Dans Oxygen, choisis <b>Varians → Lancer la recette automatique…</b> puis <b>Complet avec HTTPS et export…</b>. Choisis le dossier synchronisé de la 0.23.0 sur ton disque pour y copier le retour JSON. Ancre la vue Varians · 1 et dégage le second écran avant de confirmer le pilotage de la souris. Échap dans Oxygen interrompt le glissement. Le test local simple et l’option HTTPS restent disponibles. La démonstration et les relevés sont créés dans <code>Varians-Tests</code> dans ton dossier personnel.</p>
+<p><b>Essai à 40 témoins</b> · Ouvre <code>Quarante/edition.xml</code>, associe <code>Quarante/project.xml</code> et choisis <b>Tous les témoins en mosaïque</b>.</p><p><b>Essai HD facultatif</b> · Extrais les deux ZIP Exercice-HD dans le même dossier. Ouvre <code>QuaranteHD/edition.xml</code>, associe son <code>project.xml</code> et conserve les aperçus locaux de 520 px.</p><p>Après le test, ouvrir <a href="Resultats.html">le lecteur de résultats</a> et sélectionner le fichier Retour-Varians-Oxygen-0.23.0-….json seul.</p><p><b>Essai interrompu ou ancien retour</b> · Dans Oxygen, ouvre <b>Varians → Retrouver un retour local…</b>. Le lecteur accepte les retours JSON 0.16.0 à 0.23.0 et affiche la dernière étape enregistrée en cas d’interruption. La synchronisation du dossier dépend de Drive.</p><footer>Si le catalogue local est refusé, suis la procédure manuelle du <a href="Guide-Varians-Oxygen-0.23.0.txt">guide</a>. Utilise une seule méthode d’installation. Cette page ne contacte aucun serveur.</footer></main>
+<script>
+const input=document.querySelector('#url'),msg=document.querySelector('#msg'),button=document.querySelector('#copy');
+if(location.protocol==='file:'){
+ input.value=new URL('updateSite.xml',location.href).href;
+ button.onclick=async()=>{input.select();try{await navigator.clipboard.writeText(input.value);msg.textContent='Adresse copiée.'}catch{msg.textContent='Utilise Ctrl+C ou ⌘C.'}};
+}else{button.disabled=true;msg.textContent='Ouvre cette page depuis le dossier extrait sur ton ordinateur.'}
+</script></html>

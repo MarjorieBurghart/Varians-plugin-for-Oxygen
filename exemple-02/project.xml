@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?><teiManuscriptProject version="1">
+  <title>Épreuve</title>
+  <edition file="master.xml"/>
+  <schema source="xml-model" type="relaxng"/>
+  <interface fallbackLanguage="en" language="fr" translationsDir="i18n"/>
+  <rendering css="custom.css" customElements="custom.xml" xsltMode="builtin"/>
+  <webViewer filename="viewer.html" outputDir="web"/>
+  <witnesses base="A">
+    <witness alignment="a.json" id="A" label="A" role="base"><images type="files"><image file="page.png" label="1r–1v" surface="A1"/></images><alto type="files"><file file="alto.xml" label="alto"/></alto></witness>
+    <witness alignment="b.json" id="B" label="B"><alto type="files"><file file="page.xml" label="page"/></alto><images manifest="https://example.org/m" type="iiif"/></witness>
+  </witnesses>
+<!-- préserver --><inconnu mode="test"/></teiManuscriptProject>

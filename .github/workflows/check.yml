@@ -1,0 +1,17 @@
+name: Distribution checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 guard.py --index
+          python3 guard.py
+          python3 -m unittest test_guard
+          node tests/site07.cjs installer/Installer.html
+          node tests/report14.cjs

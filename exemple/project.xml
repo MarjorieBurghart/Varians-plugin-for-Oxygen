@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<teiManuscriptProject version="1">
+    <title>Édition &amp; témoins</title>
+    <edition file="édition test.xml"/>
+    <rendering xsltMode="builtin"/>
+    <witnesses base="A">
+        <witness alignment="a.json" id="A" label="Paris" role="base">
+            <images type="files">
+                <image file="page.png" label="1r" surface="A1"/>
+            </images>
+        </witness>
+        <witness alignment="b.json" id="B" label="Lyon">
+            <images manifest="https://example.org/manifest" type="iiif"/>
+        </witness>
+    </witnesses>
+</teiManuscriptProject>
