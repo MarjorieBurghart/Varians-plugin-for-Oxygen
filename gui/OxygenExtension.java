@@ -93,7 +93,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
         info -> {
           String id = info.getViewID();
           if (Layouts.ID.equals(id)) {
-            info.setTitle("Varians · Mosaïque");
+            info.setTitle(Lang.t("oxygen.mosaic"));
             info.setComponent(layouts.dock);
             return;
           }
@@ -110,20 +110,20 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
             if (bar.getMenu(i) != null && "varians.menu".equals(bar.getMenu(i).getName())) return;
           var menu = new JMenu("Varians");
           menu.setName("varians.menu");
-          action(menu, "Suivre la TEI active", () -> activate(null));
+          action(menu, Lang.t("oxygen.active"), () -> activate(null));
           action(
               menu,
-              "Associer un projet Varians…",
+              Lang.t("oxygen.link"),
               () -> {
                 var picker = new JFileChooser();
-                picker.setDialogTitle("Choisir le project.xml de cette édition");
+                picker.setDialogTitle(Lang.t("oxygen.project"));
                 if (picker.showOpenDialog(bar) == JFileChooser.APPROVE_OPTION)
                   activate(picker.getSelectedFile().toPath());
               });
-          action(menu, "Diagnostiquer un projet…", () -> diagnose(bar));
+          action(menu, Lang.t("oxygen.diagnose"), () -> diagnose(bar));
           action(
               menu,
-              "État de la synchronisation",
+              Lang.t("oxygen.status"),
               () -> {
                 var current = reading;
                 if (current == null) {
@@ -144,10 +144,10 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
                             : String.join("\n", rows)));
               });
           action(
-              menu, "Journal de sécurité de la session", () -> displayReport(bar, policy.report()));
+              menu, Lang.t("oxygen.log"), () -> displayReport(bar, policy.report()));
           action(
               menu,
-              "Actualiser les ressources",
+              Lang.t("oxygen.refresh"),
               () -> {
                 store.clear();
                 originals.clear();
@@ -158,10 +158,10 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
                   baseline = null;
                 }
               });
-          var sizes = new JMenu("Largeur des images IIIF");
+          var sizes = new JMenu(Lang.t("oxygen.width"));
           var group = new ButtonGroup();
           for (int w : new int[] {1024, 2048, 4096, 0}) {
-            var item = new JRadioButtonMenuItem(w == 0 ? "Original" : w + " px", width == w);
+            var item = new JRadioButtonMenuItem(w == 0 ? Lang.t("oxygen.original") : w + " px", width == w);
             item.addActionListener(
                 e -> {
                   width = w;
@@ -180,7 +180,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
             sizes.add(item);
           }
           menu.add(sizes);
-          var low = new JCheckBoxMenuItem("Mosaïques · aperçus locaux 520 px", economical);
+          var low = new JCheckBoxMenuItem(Lang.t("oxygen.thumb"), economical);
           low.addActionListener(
               e -> {
                 economical = low.isSelected();
@@ -193,24 +193,24 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
           menu.add(low);
           action(
               menu,
-              "Cadrer les lignes dans tous les panneaux",
+              Lang.t("oxygen.fit"),
               () -> panels().forEach(p -> p.picture.focusLines()));
           action(
               menu,
-              "Rattacher les panneaux Varians à leurs vues",
+              Lang.t("workspace.attach_all"),
               () -> {
                 if (test != null) return;
                 reattach(List.copyOf(slots.values()));
               });
           action(
-              menu, "Réinitialiser les panneaux", () -> panels().forEach(WitnessPanel::defaults));
+              menu, Lang.t("oxygen.reset"), () -> panels().forEach(WitnessPanel::defaults));
           menu.addSeparator();
           layouts.menu(menu);
-          action(menu, "Nouvelle fenêtre indépendante", this::floating);
-          action(menu, "Retrouver un retour local…", () -> RunJournal.choose(bar));
+          action(menu, Lang.t("oxygen.window"), this::floating);
+          action(menu, Lang.t("oxygen.report"), () -> RunJournal.choose(bar));
           action(
               menu,
-              "Lancer la recette automatique…",
+              Lang.t("oxygen.test"),
               () -> {
                 if (test == null) {
                   test = new NativeRun(this);
@@ -221,7 +221,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
           menu.addSeparator();
           action(
               menu,
-              "Arrêter le suivi",
+              Lang.t("oxygen.stop"),
               () -> {
                 store.clear();
                 originals.clear();
@@ -230,7 +230,9 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
                 policy.reset();
                 reset("Suivi arrêté");
               });
+          Lang.menu(menu);
           bar.add(menu);
+          AutoRun.schedule(this, bar);
         });
     timer.start();
   }
@@ -242,7 +244,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
     text.setLineWrap(true);
     text.setWrapStyleWord(true);
     text.setCaretPosition(0);
-    Object[] options = {"Enregistrer…", "Fermer"};
+    Object[] options = {Lang.t("common.save")+"…", Lang.t("common.close")};
     if (JOptionPane.showOptionDialog(
             bar,
             new JScrollPane(text),
@@ -266,7 +268,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
 
   void diagnose(JMenuBar bar) {
     var picker = new JFileChooser();
-    picker.setDialogTitle("Choisir le project.xml à contrôler");
+    picker.setDialogTitle(Lang.t("oxygen.check"));
     if (file != null && sessions.get(file) != null)
       picker.setSelectedFile(sessions.get(file).toFile());
     if (picker.showOpenDialog(bar) != JFileChooser.APPROVE_OPTION) return;

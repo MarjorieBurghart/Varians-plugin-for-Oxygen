@@ -1,4 +1,4 @@
-# Varians for Oxygen 0.23.0
+# Varians for Oxygen 0.24.0
 
 Extension pour Oxygen XML Editor 29 de bureau, sous licence [Apache 2.0](LICENSE).
 Elle synchronise les passages TEI avec les images de plusieurs témoins, en modes Text et Author.
@@ -8,7 +8,7 @@ Le développement a bénéficié d’une assistance par IA générative.
 
 Extraire le kit d’installation, ouvrir Installer.html et suivre les indications.
 Pour un premier essai hors ligne, ouvrir demonstration/Deux-temoins.xml et choisir
-**Varians → Suivre la TEI active**. Voir le [guide](Guide-Varians-Oxygen-0.23.0.txt).
+**Varians → Suivre la TEI active**. Voir le [guide](Guide-Varians-Oxygen-0.24.0.txt).
 Le paquet est expérimental et sans certificat éditeur Oxygen.
 
 ## Développement
@@ -49,3 +49,17 @@ Les archives sont assemblées à partir de la liste contrôlée. Les ressources 
 classes du JAR doivent correspondre octet par octet aux fichiers attendus.
 Un contrôle d’intégrité ne remplace pas la relecture des modifications du manifeste.
 Voir aussi [les mentions de tiers](THIRD_PARTY_NOTICES.md).
+
+## Interface multilingue
+
+**Varians → Langue** propose les sept langues de Varians. Le premier lancement utilise la langue d’affichage de Java si elle est prise en charge, sinon le français. Une sélection manuelle s’applique au redémarrage d’Oxygen. Elle est locale au profil Java. Les menus, la barre de navigation, la mosaïque et les principales commandes des panneaux sont traduits. Des messages détaillés, les confirmations de la recette et les journaux techniques restent en français.
+
+Chaque catalogue XML regroupe 14 chaînes partagées avec Varians et 56 chaînes propres à Oxygen. Pour contrôler les libellés communs, exécuter `python3 sync_i18n.py /chemin/vers/Varians/i18n`. L’option `--apply` met à jour les seules clés partagées après examen des différences. Relire le diff et actualiser les empreintes des fichiers approuvés. Aucun accès au projet de l’utilisateur n’est nécessaire.
+
+## Validation
+
+Le [workflow GitHub Actions](https://github.com/MarjorieBurghart/Varians-plugin-for-Oxygen/actions/workflows/check.yml) vérifie les sources, les rapports simulés et les empreintes des sept JAR du SDK. Il compile avec Java 21 et exécute les tests Swing hors écran. Il produit les archives du plugin, de l’installation et des sources. Les JAR Oxygen restent extérieurs aux livrables.
+
+Pour le test distinct dans l’application installée, suivre la [procédure sur poste](native/LISEZ-MOI.txt). Sur Windows, lancer native/Test-Oxygen.cmd depuis le kit extrait. Le lanceur emploie Node.js et appelle uniquement la recette locale. Les rapports ne sont jamais transmis automatiquement.
+
+Pour exécuter aussi le contrôle du lecteur natif en local, lancer `node tests/native24.cjs`.

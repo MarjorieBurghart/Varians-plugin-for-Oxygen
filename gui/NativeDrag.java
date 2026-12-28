@@ -11,7 +11,7 @@ import javax.swing.*;
 final class NativeDrag {
   final NativeRun run;
   final Window main;
-  final StringBuilder trace = new StringBuilder("Varians 0.23.0 · glisser\n");
+  final StringBuilder trace = new StringBuilder("Varians 0.24.0 · glisser\n");
   DockSlot slot;
   Window floating;
   Point home, from, to;
@@ -316,7 +316,7 @@ final class NativeDrag {
 
   void save(String status) throws Exception {
     Files.writeString(
-        run.file.resolveSibling("Geste-Oxygen-0.23.0-" + Probe.id(run.file.getParent()) + ".txt"),
+        run.file.resolveSibling("Geste-Oxygen-0.24.0-" + Probe.id(run.file.getParent()) + ".txt"),
         trace.toString() + status + "\n",
         StandardOpenOption.CREATE_NEW);
   }

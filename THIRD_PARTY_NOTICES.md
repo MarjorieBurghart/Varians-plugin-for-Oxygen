@@ -11,3 +11,11 @@ The separate [Varians application](https://github.com/MarjorieBurghart/Varians)
 is under GPLv3. No Python module from that application is shipped.
 The optional HTTPS diagnostic requests public IIIF images only when invoked.
 Remote images and user editions retain their own rights.
+
+## Shared interface text
+
+The seven XML catalogs reuse 14 short interface labels each from
+[Varians 0.9.4.8](https://github.com/MarjorieBurghart/Varians/tree/1ead2195ed66d64d750d95ae33ec8ee6a825999f/i18n)
+by Marjorie Burghart, at the rights holder’s request. Plugin-specific keys begin with
+`oxygen.`. This distribution contains neither the editor’s Python implementation
+nor its complete translation catalogs.

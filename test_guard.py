@@ -19,7 +19,7 @@ class Gate(unittest.TestCase):
 
     def test_nested(self):
         classes = {"varians/OxygenExtension.class":bytes.fromhex("cafebabe")}
-        jar = {**classes,**{"META-INF/"+n:self.src[n] for n in g.META},
+        jar = {**classes,**{"varians/"+n:self.src[n] for n in g.CATALOGS},**{"META-INF/"+n:self.src[n] for n in g.META},
                **{"varians/demo/"+n:self.src["demonstration/"+n] for n in g.DEMO}}
         def package(contents):
             return {"VariansOxygen/lib/varians-oxygen.jar":g.packed(contents),

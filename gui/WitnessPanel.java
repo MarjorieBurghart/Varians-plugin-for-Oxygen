@@ -16,10 +16,10 @@ import javax.swing.*;
  */
 final class WitnessPanel extends JPanel {
   final JComboBox<String> witness = new JComboBox<>();
-  final JCheckBox follow = new JCheckBox("Suivre", true);
-  final JLabel status = new JLabel("Ouvrir une TEI depuis le menu Varians");
+  final JCheckBox follow = new JCheckBox(Lang.t("oxygen.follow"), true);
+  final JLabel status = new JLabel(Lang.t("oxygen.open"));
   final Picture picture = new Picture();
-  final JToggleButton lines = new JToggleButton("Lignes", true), page = new JToggleButton("Page");
+  final JToggleButton lines = new JToggleButton(Lang.t("oxygen.lines"), true), page = new JToggleButton(Lang.t("oxygen.page"));
 
   void modeButtons() {
     lines.setSelected(picture.automatic);
@@ -121,11 +121,11 @@ final class WitnessPanel extends JPanel {
         items.add(new Hint(e.getValue() + " · " + line.key(), positions.get(0), line.image()));
     }
     hints = List.copyOf(items);
-    review.setText("À vérifier (" + hints.size() + ")");
+    review.setText(Lang.t("oxygen.review") + " (" + hints.size() + ")");
     review.setVisible(!hints.isEmpty());
   }
 
-  final JButton retry = new JButton("Réessayer");
+  final JButton retry = new JButton(Lang.t("oxygen.retry"));
   final JButton alternate = new JButton();
 
   void save() {
@@ -192,28 +192,28 @@ final class WitnessPanel extends JPanel {
           public Component getListCellRendererComponent(
               JList<?> list, Object value, int index, boolean selected, boolean focus) {
             return super.getListCellRendererComponent(
-                list, "".equals(value) ? "Sans sigle" : value, index, selected, focus);
+                list, "".equals(value) ? Lang.t("oxygen.noId") : value, index, selected, focus);
           }
         });
-    witness.setPrototypeDisplayValue("Témoin");
-    witness.getAccessibleContext().setAccessibleName("Témoin");
+    witness.setPrototypeDisplayValue(Lang.t("diagnostics.column.witness"));
+    witness.getAccessibleContext().setAccessibleName(Lang.t("diagnostics.column.witness"));
     tools.add(witness);
     tools.add(follow);
-    button(tools, "−", "Réduire", () -> picture.zoom(.8));
-    button(tools, "+", "Agrandir", () -> picture.zoom(1.25));
+    button(tools, "−", Lang.t("oxygen.minus"), () -> picture.zoom(.8));
+    button(tools, "+", Lang.t("oxygen.plus"), () -> picture.zoom(1.25));
     picture.automatic = true;
     var modes = new ButtonGroup();
     modes.add(lines);
     modes.add(page);
-    lines.setToolTipText("Cadrer toutes les lignes sélectionnées à chaque déplacement");
-    page.setToolTipText("Revenir à la page entière");
+    lines.setToolTipText(Lang.t("oxygen.fitTip"));
+    page.setToolTipText(Lang.t("oxygen.pageTip"));
     lines.addActionListener(e -> picture.focusLines());
     page.addActionListener(e -> picture.fit());
     tools.add(lines);
     tools.add(page);
     status.setBorder(BorderFactory.createEmptyBorder(5, 8, 6, 6));
     alternate.setVisible(false);
-    alternate.setToolTipText("Passer à l’autre page liée à la même ligne");
+    alternate.setToolTipText(Lang.t("oxygen.alternate"));
     alternate.addActionListener(
         e -> {
           pageIndex++;
@@ -221,7 +221,7 @@ final class WitnessPanel extends JPanel {
         });
     var footer = new JPanel(new BorderLayout());
     review.setVisible(false);
-    review.setToolTipText("Parcourir les alignements suspects du témoin");
+    review.setToolTipText(Lang.t("oxygen.reviewTip"));
     review.addActionListener(
         e -> {
           if (hints.isEmpty()) return;
@@ -229,7 +229,7 @@ final class WitnessPanel extends JPanel {
               (Hint)
                   JOptionPane.showInputDialog(
                       this,
-                      "Choisir une zone à vérifier",
+                      Lang.t("oxygen.inspect"),
                       "Varians",
                       JOptionPane.PLAIN_MESSAGE,
                       null,
@@ -251,8 +251,8 @@ final class WitnessPanel extends JPanel {
     footer.add(status);
     footer.add(alternate, BorderLayout.EAST);
     var bar = new JPanel(new BorderLayout());
-    bind(back, "Jalon précédent (Alt + ↑)", -1, KeyEvent.VK_UP);
-    bind(nextStop, "Jalon suivant (Alt + ↓)", 1, KeyEvent.VK_DOWN);
+    bind(back, Lang.t("common.previous")+" (Alt + ↑)", -1, KeyEvent.VK_UP);
+    bind(nextStop, Lang.t("common.next")+" (Alt + ↓)", 1, KeyEvent.VK_DOWN);
     bar.add(back, BorderLayout.WEST);
     bar.add(counter);
     bar.add(nextStop, BorderLayout.EAST);
@@ -366,7 +366,7 @@ final class WitnessPanel extends JPanel {
       reading = next;
       filling = true;
       witness.removeAllItems();
-      clear("Aucun témoin");
+      clear(Lang.t("oxygen.noWitness"));
       prefs = managed || next == null ? null : new DisplayPrefs(next.edition, slot);
       if (next != null && !next.displayed.isEmpty()) {
         var state =
@@ -436,7 +436,7 @@ final class WitnessPanel extends JPanel {
     var id = (String) witness.getSelectedItem();
     if (id == null || reading == null) return;
     if (position < 0) {
-      clear("En attente d’un jalon");
+      clear(Lang.t("oxygen.wait"));
       return;
     }
     var choices = reading.urls(id, position);
@@ -467,7 +467,7 @@ final class WitnessPanel extends JPanel {
     status.setText((reason.isEmpty() ? "" : reason + " · ") + frame.caption());
     status.setToolTipText(status.getText() + " · " + frame.url());
     if (frame.url().equals(url)) {
-      if (retry.isVisible()) status.setText("Image indisponible");
+      if (retry.isVisible()) status.setText(Lang.t("manuscript.image_failed").replace("{detail}", ""));
       picture.center();
       return;
     }
@@ -481,7 +481,7 @@ final class WitnessPanel extends JPanel {
           if (serial != request) return;
           if (decodedImage == null) {
             retry.setVisible(true);
-            status.setText("Image indisponible · " + error);
+            status.setText(Lang.t("manuscript.image_failed").replace("{detail}", " · "+error));
             return;
           }
           picture.showImage(decodedImage);
