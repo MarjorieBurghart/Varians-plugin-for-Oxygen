@@ -47,18 +47,18 @@ final class Bindings {
           for (var file : children(alto, "file")) {
             var path = dir.resolve(or(a(file, "file"), a(file, "path")));
             if (!Files.isRegularFile(path)) {
-              warnings.add("OCR absent " + path);
+              warnings.add(Lang.t("oxygen.detail.ocr") + " " + path);
               continue;
             }
             for (var line : layout(path))
               require(
                   layouts.put(key(id, line.page(), line.id()), line) == null,
-                  "Identifiant OCR ambigu " + line.id());
+                  Lang.t("oxygen.detail.ocrId") + " " + line.id());
           }
       } catch (Exception failure) {
         if (!tolerant) throw failure;
         layouts.keySet().removeIf(k -> k.startsWith(key(id, "")));
-        warnings.add("OCR suspendu " + id + " · " + Diagnostics.message(failure));
+        warnings.add(Lang.t("oxygen.detail.ocrStop") + " " + id + " · " + Diagnostics.message(failure));
       }
       var rule = new ImagePolicy(dir,id,warnings);
       policies.put(id,rule);
@@ -77,7 +77,7 @@ final class Bindings {
         rule.blocked=true;
         surfaces.keySet().removeIf(k -> id.equals(owners.get(k)));
         owners.values().removeIf(id::equals);
-        warnings.add("Manifeste suspendu " + id + " · " + Diagnostics.message(failure));
+        warnings.add(Lang.t("oxygen.detail.manifestStop") + " " + id + " · " + Diagnostics.message(failure));
       }
     }
   }

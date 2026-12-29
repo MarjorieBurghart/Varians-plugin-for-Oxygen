@@ -64,7 +64,7 @@ public final class Assembly {
       else if (offset >= piece.end) left = mid + 1;
       else return new Position(piece.source.file, piece.source.offset + offset - piece.start);
     }
-    throw new IllegalArgumentException("Hors document");
+    throw new IllegalArgumentException(Lang.t("oxygen.detail.outside"));
   }
 
   /** Return all uses of a source position. The same file can occur more than once in an edition. */
@@ -87,7 +87,7 @@ public final class Assembly {
       } else if (c == 39 || c == 34) quote = c;
       else if (c == '>') return i + 1;
     }
-    throw new IllegalArgumentException("Balise incomplète");
+    throw new IllegalArgumentException(Lang.t("oxygen.detail.xmlTag"));
   }
 
   private static Element select(Document document, String pointer) {
@@ -103,11 +103,11 @@ public final class Assembly {
       for (int i = 0; i < all.getLength(); i++) {
         var elem = (Element) all.item(i);
         if (parts[0].equals(elem.getAttribute("xml:id"))) {
-          require(current == document, "Identifiant ambigu");
+          require(current == document, Lang.t("oxygen.detail.ambiguous"));
           current = elem;
         }
       }
-      require(current != document, "XPointer absent " + path);
+      require(current != document, Lang.t("oxygen.detail.pointer") + " " + path);
     }
     for (int i = 1; i < parts.length; i++) {
       int index = Integer.parseInt(parts[i]);
@@ -116,14 +116,14 @@ public final class Assembly {
         if (next instanceof Element && --index == 0) break;
         next = next.getNextSibling();
       }
-      require(next != null, "XPointer invalide");
+      require(next != null, Lang.t("oxygen.detail.badPointer"));
       current = next;
     }
     return (Element) current;
   }
 
   private void append(Path file, String s, int from, int to) {
-    require((long) text.length() + to - from <= Safety.XML_CHARS, "Assemblage trop grand");
+    require((long) text.length() + to - from <= Safety.XML_CHARS, Lang.t("oxygen.detail.assembled"));
     var piece = new Piece(text.length(), text.length() + to - from, new Position(file, from));
     pieces.add(piece);
     byFile.computeIfAbsent(file, k -> new ArrayList<>()).add(piece);
@@ -141,7 +141,7 @@ public final class Assembly {
             && stack.add(file)
             && ++count <= Safety.MAX_INCLUDES,
         Lang.t("oxygen.multi.cycle"));
-    require((bytes += Files.size(file)) <= Safety.XML_BYTES, "Partie trop volumineuse");
+    require((bytes += Files.size(file)) <= Safety.XML_BYTES, Lang.t("oxygen.detail.partLarge"));
     String s = live.containsKey(file) ? live.get(file) : Safety.text(file, Safety.XML_BYTES);
     if (stack.size() == 1 && !s.contains(XI) && !s.contains("&#")) {
       append(file, s, 0, s.length());
@@ -163,7 +163,7 @@ public final class Assembly {
         ranges.get(element)[1] = tagEnd(s, i);
       } else {
         var element = (Element) all.item(j);
-        require(starts.get(j++) == i, "Position XML incohérente");
+        require(starts.get(j++) == i, Lang.t("oxygen.detail.xmlPos"));
         int end = tagEnd(s, i);
         ranges.put(element, new int[] {i, end});
         if (s.charAt(end - 2) != '/') open.push(element);

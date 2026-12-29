@@ -6,7 +6,11 @@ from hashlib import sha256
 from zipfile import ZipFile, ZIP_DEFLATED
 import subprocess, sys, re, tempfile, os
 
-PREFIX = "Varians-Oxygen-0.38.0-"
+from xml.etree import ElementTree as ET
+VERSION = ET.parse(Path(__file__).parent/"plugin/plugin.xml").getroot().get("version","")
+if not re.fullmatch(r"[0-9]+[.][0-9]+[.][0-9]+",VERSION):
+    raise ValueError("Invalid plugin version")
+PREFIX = f"Varians-Oxygen-{VERSION}-"
 PLUGIN = PREFIX + "plugin.zip"
 META = ("LICENSE", "NOTICE")
 DEMO = ("A1.png", "B1.png", "B2.png", "Deux-temoins.xml")

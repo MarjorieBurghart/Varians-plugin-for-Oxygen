@@ -21,7 +21,7 @@ final class Probe {
 
   static Path prepare(Path root) throws Exception {
     Files.createDirectories(root);
-    Path dir = Files.createTempDirectory(root, "Recette-0.38.0-");
+    Path dir = Files.createTempDirectory(root, "Recette-0.39.0-");
     for (String name : hashes.keySet()) {
       try (var in = Probe.class.getResourceAsStream("/varians/demo/" + name)) {
         if (in == null) throw new IOException("Démonstration absente du JAR");
@@ -109,6 +109,21 @@ final class Probe {
     return config;
   }
 
+  // Generated only in the new QA directory, never in the current edition.
+  static Path large(Path demo,int mib)throws IOException {
+    if(mib!=5 && mib!=10)throw new IllegalArgumentException();
+    Path file=demo.resolveSibling("author-"+mib+".xml");
+    try(var writer=Files.newBufferedWriter(file,StandardOpenOption.CREATE_NEW)){
+      writer.write("<TEI xmlns='http://www.tei-c.org/ns/1.0'><teiHeader><fileDesc>"+
+          "<titleStmt><title>QA</title></titleStmt><publicationStmt><p>QA</p></publicationStmt>"+
+          "<sourceDesc><p>QA</p></sourceDesc></fileDesc></teiHeader><text><body>");
+      String row="<p><lb edRef='#A'/>"+"x".repeat(233)+"</p>";
+      for(int i=0;i<4096*mib;i++)writer.write(row);
+      writer.write("</body></text></TEI>");
+    }
+    return file;
+  }
+
   static void segmentPair(Reading r,int offset,int line) throws Exception {
     boolean separate=line>=3;
     String base=separate?"B":"A";
@@ -150,14 +165,14 @@ final class Probe {
 
   static String id(Path dir) {
     String name = dir.getFileName().toString();
-    return name.startsWith("Recette-0.38.0-")
-        ? name.substring("Recette-0.38.0-".length())
+    return name.startsWith("Recette-0.39.0-")
+        ? name.substring("Recette-0.39.0-".length())
         : Long.toString(System.currentTimeMillis());
   }
 
   static Path write(Path dir, String type, String data) throws IOException {
     return Files.writeString(
-        dir.resolve(type + "-0.38.0-" + id(dir) + ".txt"), data, StandardOpenOption.CREATE_NEW);
+        dir.resolve(type + "-0.39.0-" + id(dir) + ".txt"), data, StandardOpenOption.CREATE_NEW);
   }
 
   interface Fetch {
@@ -165,7 +180,7 @@ final class Probe {
   }
 
   static String network(Fetch fetch) {
-    StringBuilder out = new StringBuilder("Varians pour Oxygen 0.38.0 · HTTPS\n");
+    StringBuilder out = new StringBuilder("Varians pour Oxygen 0.39.0 · HTTPS\n");
     String[] names = {"BnF-T2", "BnF-P", "IRHT"};
     String[] urls = {
       "https://gallica.bnf.fr/iiif/ark:/12148/btv1b10510386g/f493/full/full/0/native.jpg",

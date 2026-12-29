@@ -68,7 +68,7 @@ public final class Resources {
   public static List<Canvas> manifest(String json, String source) {
     var m = map(Json.parse(json.replaceFirst("^\uFEFF", "")));
     if ("varians-iiif-manifest-cache".equals(m.get("_format"))) {
-      require(source.isEmpty() || str(m.get("source")).isBlank() || source.equals(m.get("source")), "Cache IIIF périmé");
+      require(source.isEmpty() || str(m.get("source")).isBlank() || source.equals(m.get("source")), Lang.t("oxygen.detail.stale"));
       m = map(m.get("manifest"));
     }
     boolean v2 = m.get("sequences") instanceof List;
@@ -114,14 +114,14 @@ public final class Resources {
               dim(b, c, "width"),
               dim(b, c, "height"), ImagePolicy.labelText(c.get("label")), "iiif-%04d".formatted(i)));
     }
-    require(!result.isEmpty(), "Manifeste sans image");
+    require(!result.isEmpty(), Lang.t("oxygen.detail.empty"));
     return List.copyOf(result);
   }
 
   // Only explicit user actions may invoke these methods. Never fetch while parsing XML.
   /** Derive a width-limited request when the source URI permits it. */
   public static URI preview(URI original, int width) {
-    require(width >= 256 && width <= 8192, "Largeur IIIF invalide");
+    require(width >= 256 && width <= 8192, Lang.t("oxygen.detail.width"));
     if (!"https".equals(original.getScheme())
         || original.getRawQuery() != null
         || original.getFragment() != null) return original;
@@ -177,7 +177,7 @@ public final class Resources {
         && (conn.getContentType() == null
             || !conn.getContentType().toLowerCase(Locale.ROOT).startsWith("image/"))) {
       conn.disconnect();
-      throw new IOException("Réponse BnF sans image");
+      throw new IOException(Lang.t("oxygen.detail.bnf"));
     }
     return conn.getInputStream();
   }
@@ -213,13 +213,13 @@ public final class Resources {
                 : Gallica.api(uri) ? Gallica.read(uri) : get(uri);
         var stream = ImageIO.createImageInputStream(in)) {
       var readers = ImageIO.getImageReaders(stream);
-      require(readers.hasNext(), "Image illisible");
+      require(readers.hasNext(), Lang.t("oxygen.detail.decode"));
       var reader = readers.next();
       try {
         reader.setInput(stream);
         require(
             (long) reader.getWidth(0) * reader.getHeight(0) <= Safety.MAX_PIXELS,
-            "Image trop grande");
+            Lang.t("oxygen.detail.oversize"));
         long limit=Math.min(40_000_000L,Runtime.getRuntime().maxMemory()/48);
         int stride=stride(reader.getWidth(0),reader.getHeight(0),maxEdge,limit);
         if(stride==1)return reader.read(0);
@@ -250,7 +250,7 @@ public final class Resources {
   private static Sync.Box polygon(String points) {
     double[] xy =
         Arrays.stream(points.strip().split("[,\\s]+")).mapToDouble(Double::parseDouble).toArray();
-    require(xy.length >= 4 && xy.length % 2 == 0, "Polygone incomplet");
+    require(xy.length >= 4 && xy.length % 2 == 0, Lang.t("oxygen.detail.polygon"));
     double x = xy[0], y = xy[1], right = x, bottom = y;
     for (int i = 2; i < xy.length; i += 2) {
       x = Math.min(x, xy[i]);
@@ -266,7 +266,7 @@ public final class Resources {
     var document = parse(Safety.text(path, Safety.XML_BYTES));
     var root = document.getDocumentElement().getLocalName();
     boolean page = root.equals("PcGts");
-    require(page || root.equals("alto"), "Format de segmentation inconnu");
+    require(page || root.equals("alto"), Lang.t("oxygen.detail.layout"));
     var pages = document.getElementsByTagNameNS("*", "Page");
     var result = new ArrayList<Layout>();
     for (int i = 0; i < pages.getLength(); i++) {

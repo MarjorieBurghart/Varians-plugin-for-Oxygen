@@ -228,8 +228,9 @@ public class Host {
       var opened=new ArrayList<String>();
       var closed=new ArrayList<String>();
       WSEditor[] active={null};
-      for(String name:List.of("first.xml","second.xml","Deux-temoins.xml")) {
+      for(String name:List.of("first.xml","second.xml","Deux-temoins.xml","author-5.xml","author-10.xml")) {
         var path=run.file.resolveSibling(name);
+        if(name.startsWith("author-"))Probe.large(run.file,name.equals("author-5.xml")?5:10);
         var url=path.toUri().toURL();
         var doc=new PlainDocument();
         doc.insertString(0,Files.readString(path),null);
@@ -242,6 +243,7 @@ public class Host {
         });
         var source=Files.readString(path);
         var controller=authorController(source);
+        if(name.startsWith("author-"))Files.delete(path);
         var rich=mock(WSAuthorEditorPage.class,(key,args)->switch(key) {
           case "getDocumentController" -> controller;
           case "getCaretOffset" -> cursor[0];
@@ -279,8 +281,8 @@ public class Host {
         if(run.phase==NativeRun.Phase.WAIT_FOR_EDITOR) break;
         Thread.sleep(40);
       }
-      ok(run.step==14 && opened.equals(List.of("first.xml","second.xml","first.xml","second.xml","first.xml","Deux-temoins.xml"))
-          && closed.equals(List.of("first.xml","second.xml")) && plugin.sessions.isEmpty(),
+      ok(run.step==14 && run.measured==2 && run.captureMs[0]>=0 && run.captureMs[1]>=0 && opened.equals(List.of("first.xml","second.xml","first.xml","second.xml","first.xml","author-5.xml","author-10.xml","Deux-temoins.xml"))
+          && closed.equals(List.of("first.xml","second.xml","author-5.xml","author-10.xml")) && plugin.sessions.isEmpty(),
           "XInclude editor round trip, 14 checks Text and Author, two segments A/B, cleanup "+opened+" "+closed+" "+run.step);
       SwingUtilities.invokeAndWait(()->{
         active[0]=editors.get(first.toUri());

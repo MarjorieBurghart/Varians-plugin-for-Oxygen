@@ -721,7 +721,7 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
                             }
                           }
                           if (error != null) policy.record(SessionSafety.Event.IMAGE_FAILED);
-                          reply.accept(image, error == null ? "" : error.getMessage());
+                          reply.accept(image, error == null ? "" : error instanceof OutOfMemoryError ? Lang.t("oxygen.detail.memory") : error.getMessage());
                         }
                       }));
     } catch (Exception failure) {

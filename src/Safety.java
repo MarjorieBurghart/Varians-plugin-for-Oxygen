@@ -8,7 +8,7 @@ import java.nio.file.*;
 
 /** Shared ceilings for individual resources. The host also owns memory outside these caches. */
 final class Safety {
-  static final String VERSION = "0.38.0";
+  static final String VERSION = "0.39.0";
   static final int XML_BYTES = 64_000_000;
   static final int XML_CHARS = 32_000_000;
   static final int ALIGNMENT_BYTES = 64_000_000;
@@ -25,10 +25,10 @@ final class Safety {
 
   /** Cap the read itself even when a synchronized file grows after the size check. */
   static String text(Path file, int maximum) throws IOException {
-    if (Files.size(file) > maximum) throw new IOException("Fichier trop volumineux");
+    if (Files.size(file) > maximum) throw new IOException(Lang.t("oxygen.detail.fileLarge"));
     try (InputStream input = Files.newInputStream(file)) {
       byte[] bytes = input.readNBytes(maximum + 1);
-      if (bytes.length > maximum) throw new IOException("Fichier trop volumineux");
+      if (bytes.length > maximum) throw new IOException(Lang.t("oxygen.detail.fileLarge"));
       return StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString();
     }
   }

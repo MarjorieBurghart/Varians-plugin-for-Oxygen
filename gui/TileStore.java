@@ -79,7 +79,7 @@ final class TileStore {
       task.completeExceptionally(exhausted);
     } catch (RejectedExecutionException full) {
       loading.remove(uri, task);
-      task.completeExceptionally(new java.io.IOException("File des images occupée · réessayer"));
+      task.completeExceptionally(new java.io.IOException(Lang.t("oxygen.detail.busy")));
     }
     return task;
   }

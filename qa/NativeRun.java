@@ -19,7 +19,7 @@ final class NativeRun {
   final RecipeExtension host;
   final javax.swing.Timer timer = new javax.swing.Timer(180, e -> tick());
   final StringBuilder log =
-      new StringBuilder("Varians pour Oxygen 0.38.0\n" + Instant.now() + "\n");
+      new StringBuilder("Varians pour Oxygen 0.39.0\n" + Instant.now() + "\n");
   final String[] modes = {PAGE_TEXT, PAGE_AUTHOR};
   WSEditor editor;
   GraphicsDevice[] devices;
@@ -248,7 +248,7 @@ final class NativeRun {
         JOptionPane.showOptionDialog(
             null,
             Lang.t("oxygen.msg.testIntro") + "\n" + Lang.t("oxygen.msg.testWarning") + "\n" + Lang.t("oxygen.msg.testWeb"),
-            "Varians · 0.38.0",
+            "Varians · 0.39.0",
             JOptionPane.DEFAULT_OPTION,
             JOptionPane.QUESTION_MESSAGE,
             null,
@@ -424,7 +424,54 @@ final class NativeRun {
   final Map<Path,WSEditor> fragmentEditors=new LinkedHashMap<>();
   boolean navigating;
 
+  final long[] captureMs={-1,-1};
+  int measured;
+  java.util.concurrent.CompletableFuture<Path> generated;
+  Path largeFile;
+
+  void measureLarge() throws Exception {
+    int mib=measured==0?5:10;
+    if(generated==null){
+      generated=java.util.concurrent.CompletableFuture.supplyAsync(()->{
+        try{return Probe.large(file,mib);}
+        catch(Exception ex){throw new java.util.concurrent.CompletionException(ex);}
+      });
+      return;
+    }
+    if(!generated.isDone())return;
+    if(largeFile==null){
+      largeFile=generated.join();
+      if(!host.workspace.open(largeFile.toUri().toURL())) throw new IllegalStateException("Author QA");
+      ticks=0;
+      return;
+    }
+    var ed=host.active();
+    if(ed==null || !largeFile.equals(OxygenExtension.location(ed)))return;
+    if(ed.isModified())throw new IllegalStateException("Modified QA file");
+    if(!(ed.getCurrentPage() instanceof WSAuthorEditorPage rich)){
+      if(!PAGE_AUTHOR.equals(ed.getCurrentPageID()))ed.changePage(PAGE_AUTHOR);
+      return;
+    }
+    long start=System.nanoTime();
+    String xml=OxygenExtension.content(ed,rich);
+    var nodes=OxygenExtension.author(rich);
+    long elapsed=(System.nanoTime()-start)/1_000_000;
+    if(xml.length()<mib*1000000 || nodes.size()!=4096*mib)
+      throw new IllegalStateException("Incomplete Author snapshot "+mib);
+    if(ed.isModified() || ed!=host.active() || !largeFile.equals(OxygenExtension.location(ed))
+        || !host.workspace.close(largeFile.toUri().toURL()))throw new IllegalStateException("QA close");
+    captureMs[measured++]=elapsed;
+    ticks=0;
+    generated=null;
+    largeFile=null;
+    if(measured==2){
+      transitionTo(Phase.WAIT_FOR_EDITOR);
+      if(!host.workspace.open(file.toUri().toURL())) throw new IllegalStateException("Demo");
+    }
+  }
+
   void multi() throws Exception {
+    if(step==route.length){measureLarge();return;}
     int line=route[step];
     Path part=file.resolveSibling(line<3?"first.xml":"second.xml");
     var current=host.active();
@@ -471,8 +518,7 @@ final class NativeRun {
       if(e.getValue().isModified() || !host.workspace.close(e.getKey().toUri().toURL()))
         throw new IllegalStateException("Fragment still open");
     }
-    transitionTo(Phase.WAIT_FOR_EDITOR);
-    if(!host.workspace.open(file.toUri().toURL())) throw new IllegalStateException("Demo");
+    measureLarge();
   }
 
   void tick() {
@@ -611,7 +657,7 @@ final class NativeRun {
     }
     try {
       Files.writeString(
-          file.resolveSibling("Mesures-Oxygen-0.38.0-" + Probe.id(file.getParent()) + ".csv"),
+          file.resolveSibling("Mesures-Oxygen-0.39.0-" + Probe.id(file.getParent()) + ".csv"),
           measurements,
           StandardOpenOption.CREATE_NEW);
     } catch (Exception e) {
@@ -669,8 +715,8 @@ final class NativeRun {
                     net != null),
                 setup,
                 "final"));
-    final String evidence = automatic && step==route.length
-        ? "{\"multiFile\":{\"fragments\":2,\"witnesses\":3,\"checks\":14,\"text\":7,\"author\":7,\"depth\":2,\"segments\":2,\"pivots\":\"A/B\",\"imagePolicy\":true,\"imageHashes\":42,\"authorSamples\":"+host.authorSamples+",\"maxSnapshotMs\":"+host.peakAuthorMillis+"},"+data.substring(1) : data;
+    final String evidence = automatic && step==route.length && measured==2
+        ? "{\"multiFile\":{\"fragments\":2,\"witnesses\":3,\"checks\":14,\"text\":7,\"author\":7,\"depth\":2,\"segments\":2,\"pivots\":\"A/B\",\"imagePolicy\":true,\"imageHashes\":42,\"capture5Ms\":"+captureMs[0]+",\"capture10Ms\":"+captureMs[1]+",\"authorSamples\":"+host.authorSamples+",\"maxSnapshotMs\":"+host.peakAuthorMillis+"},"+data.substring(1) : data;
     java.util.concurrent.CompletableFuture.supplyAsync(
             () -> {
               String text = message;

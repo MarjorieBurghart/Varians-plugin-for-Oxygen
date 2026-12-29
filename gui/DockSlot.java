@@ -62,7 +62,7 @@ final class DockSlot extends JPanel {
   }
 
   void open(GraphicsConfiguration configuration) {
-    if (outside != null) throw new IllegalStateException("Déjà détaché");
+    if (outside != null) throw new IllegalStateException(Lang.t("oxygen.detail.detached"));
     var d = new JDialog((Frame) null, "Varians · " + number, false, configuration);
     dialog = d;
     try {

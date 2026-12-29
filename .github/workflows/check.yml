@@ -16,6 +16,11 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/pages" --jq '{html_url,build_type,source,cname,public}' || echo "Pages configuration unavailable"
           curl -sS --max-time 30 -o /dev/null -w 'Anonymous catalogue HTTP %{http_code}' https://marjorieburghart.github.io/Varians-plugin-for-Oxygen/updateSite.xml || true
   verify:
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+    outputs:
+      version: ${{ steps.metadata.outputs.version }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -29,6 +34,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Read version from plugin.xml and check the migration pair
+        id: metadata
+        run: |
+          python3 -B - <<'PYTHON' >> "$GITHUB_OUTPUT"
+          import re, guard
+          from native.Cycle import OLD, NEW
+          assert NEW==guard.VERSION and re.fullmatch(r"[0-9]+[.][0-9]+[.][0-9]+", OLD)
+          print("version="+guard.VERSION)
+          print("previous="+OLD)
+          PYTHON
       - name: Check distribution and synthetic reports
         run: |
           python3 guard.py --index
@@ -62,21 +77,22 @@ jobs:
           (cd dist && sha256sum -c SHA256SUMS)
       - name: Test add-on packages over HTTP with Oxygen SDK in fresh JVMs
         env:
+          PREVIOUS: ${{ steps.metadata.outputs.previous }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v0.37.0 --pattern Varians-Oxygen-0.37.0-installation.zip --dir "$RUNNER_TEMP"
-          python3 tests/lifecycle.py dist "$RUNNER_TEMP/catalog" "$RUNNER_TEMP/Varians-Oxygen-0.37.0-installation.zip" "$RUNNER_TEMP/sdk"
+          gh release download v${PREVIOUS} --pattern Varians-Oxygen-${PREVIOUS}-installation.zip --dir "$RUNNER_TEMP"
+          python3 tests/lifecycle.py dist "$RUNNER_TEMP/catalog" "$RUNNER_TEMP/Varians-Oxygen-${PREVIOUS}-installation.zip" "$RUNNER_TEMP/sdk"
           python3 tests/probe32.py dist "$RUNNER_TEMP/sdk"
-          python3 tests/cycle32.py dist "$RUNNER_TEMP/Varians-Oxygen-0.37.0-installation.zip"
+          python3 tests/cycle32.py dist "$RUNNER_TEMP/Varians-Oxygen-${PREVIOUS}-installation.zip"
           (cd "$RUNNER_TEMP/catalog" && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: varians-oxygen-0.38.0
+          name: varians-oxygen-${{ steps.metadata.outputs.version }}
           path: |
-            dist/Varians-Oxygen-0.38.0-plugin.zip
-            dist/Varians-Oxygen-0.38.0-installation.zip
-            dist/Varians-Oxygen-0.38.0-sources.zip
-            dist/Varians-Oxygen-0.38.0-recette.zip
+            dist/Varians-Oxygen-${{ steps.metadata.outputs.version }}-plugin.zip
+            dist/Varians-Oxygen-${{ steps.metadata.outputs.version }}-installation.zip
+            dist/Varians-Oxygen-${{ steps.metadata.outputs.version }}-sources.zip
+            dist/Varians-Oxygen-${{ steps.metadata.outputs.version }}-recette.zip
             dist/SHA256SUMS
           if-no-files-found: error
           retention-days: 14
@@ -94,7 +110,7 @@ jobs:
           java-version: '21'
       - uses: actions/download-artifact@v4
         with:
-          name: varians-oxygen-0.38.0
+          name: varians-oxygen-${{ needs.verify.outputs.version }}
           path: dist
       - name: Verify the JVM probe on Windows with the Oxygen SDK
         shell: bash
@@ -110,6 +126,8 @@ jobs:
           (cd dist && sha256sum -c SHA256SUMS)
           python tests/probe32.py dist sdk
   release:
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'MarjorieBurghart/Varians-plugin-for-Oxygen' && github.event.repository.private == false
     needs: [verify, windows]
     runs-on: ubuntu-latest
@@ -121,7 +139,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: varians-oxygen-0.38.0
+          name: varians-oxygen-${{ needs.verify.outputs.version }}
           path: packages
       - name: Publish the tested version once in the public repository
         working-directory: packages
@@ -130,8 +148,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag=v0.38.0
-          files=(Varians-Oxygen-0.38.0-{plugin,installation,sources,recette}.zip SHA256SUMS)
+          tag=v${VERSION}
+          files=(Varians-Oxygen-${VERSION}-{plugin,installation,sources,recette}.zip SHA256SUMS)
           sha256sum --strict -c SHA256SUMS
           test "$(wc -l < SHA256SUMS)" -eq 4
           for f in "${files[@]:0:4}"; do
@@ -143,7 +161,7 @@ jobs:
             exit 0
           fi
           test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Varians for Oxygen 0.38.0" --notes "Oxygen XML Editor 29 desktop. Extract the installation ZIP and open Installer.html. SHA256SUMS covers all four packages. The separate recette ZIP is for isolated test profiles only. The public plugin has no test driver. Tested with the SDK and a simulated host and Swing windows on Xvfb. Native desktop validation pending." "${files[@]}"
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Varians for Oxygen ${VERSION}" --notes "Oxygen XML Editor 29 desktop. Extract the installation ZIP and open Installer.html. SHA256SUMS covers all four packages. The separate recette ZIP is for isolated test profiles only. The public plugin has no test driver. Tested with the SDK and a simulated host and Swing windows on Xvfb. Native desktop validation pending." "${files[@]}"
           gh release download "$tag" --dir "$RUNNER_TEMP/verify"
           for f in "${files[@]}"; do cmp "$f" "$RUNNER_TEMP/verify/$f"; done
           gh release edit "$tag" --draft=false
@@ -152,6 +170,8 @@ jobs:
         working-directory: packages
         run: cat SHA256SUMS
   catalogue:
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
     if: always() && github.ref == 'refs/heads/main' && github.repository == 'MarjorieBurghart/Varians-plugin-for-Oxygen' && github.event.repository.private == false && needs.verify.result == 'success' && needs.windows.result == 'success' && (needs.release.result == 'success' || github.event_name == 'workflow_dispatch')
     needs: [verify, windows, release]
     runs-on: ubuntu-latest
@@ -172,8 +192,8 @@ jobs:
           set -euo pipefail
           test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = false
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v0.38.0" --jq .sha)" = "$GITHUB_SHA"
-          gh release download v0.38.0 --dir dist
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v${VERSION}" --jq .sha)" = "$GITHUB_SHA"
+          gh release download v${VERSION} --dir dist
           (cd dist && sha256sum -c SHA256SUMS)
           python3 tests/lifecycle.py dist "$RUNNER_TEMP/catalog"
           (cd "$RUNNER_TEMP/catalog" && sha256sum -c SHA256SUMS)
@@ -201,7 +221,9 @@ jobs:
           jq -e '.build_type=="workflow" and .cname==null and (.html_url|ascii_downcase)=="https://marjorieburghart.github.io/varians-plugin-for-oxygen/"' /tmp/site.json
           echo "enabled=true" >> "$GITHUB_OUTPUT"
   deploy:
-    needs: catalogue
+    needs: [verify, catalogue]
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
     if: needs.catalogue.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -221,7 +243,7 @@ jobs:
         run: |
           set -euo pipefail
           curl --retry 5 --retry-all-errors -fsS "${URL%/}/SHA256SUMS" -o SHA256SUMS
-          for n in LICENSE NOTICE index.html updateSite.xml Varians-Oxygen-0.38.0-plugin.zip; do
+          for n in LICENSE NOTICE index.html updateSite.xml Varians-Oxygen-${VERSION}-plugin.zip; do
             curl -fsS "${URL%/}/$n" -o "$n"
             grep -Fxq "$(sha256sum "$n")" SHA256SUMS
           done
