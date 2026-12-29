@@ -231,6 +231,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
                 reset(Lang.t("oxygen.msg.stopped"));
               });
           Lang.menu(menu);
+          action(menu, Lang.t("menu.help"), () -> Lang.help(bar).setVisible(true));
           bar.add(menu);
           AutoRun.schedule(this, bar);
         });
@@ -317,7 +318,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
   }
 
   void floatingRaw() {
-    JDialog dialog = new JDialog((java.awt.Frame) null, "Varians · témoin", false);
+    JDialog dialog = new JDialog((java.awt.Frame) null, "Varians · " + Lang.t("diagnostics.column.witness"), false);
     int slot = COUNT;
     var used = new HashSet<Integer>();
     for (var other : windows.values()) used.add(other.slot);

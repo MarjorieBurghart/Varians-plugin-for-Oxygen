@@ -148,4 +148,27 @@
   <string key="oxygen.msg.dockBack">Varians · 1 über die Titelleiste wieder im Hauptfenster andocken. Die Rückkehr wird automatisch geprüft. Esc zum Beenden.</string>
   <string key="oxygen.msg.dragOut">Nach OK den Tab Varians · 1 aus Oxygen ziehen und loslassen. Während der Messung die Maus nicht berühren. Esc zum Beenden.</string>
   <string key="oxygen.msg.prepare">Prüfen Sie, ob alle Bereiche angedockt sind und der Benutzerordner zugänglich ist.</string>
+  <string key="menu.help">Hilfe</string>
+  <string key="oxygen.tech.siglum">Fehlende oder doppelte Sigle</string>
+  <string key="oxygen.tech.type">Unbekannter Bildtyp</string>
+  <string key="oxygen.tech.pivot">Unbekannter Basiszeuge</string>
+  <string key="oxygen.tech.root">Ungültiges Wurzelelement des Projekts</string>
+  <string key="oxygen.tech.version">Nicht unterstützte Projektversion</string>
+  <string key="oxygen.tech.edition">Genau ein Element edition erforderlich</string>
+  <string key="oxygen.tech.witnesses">Genau ein Element witnesses erforderlich</string>
+  <string key="oxygen.tech.multiple">Mehrere Basiszeugen</string>
+  <string key="oxygen.tech.absent">Ressource fehlt</string>
+  <string key="oxygen.tech.identifier">Nicht unterstützte Kennung</string>
+  <string key="oxygen.tech.images">Inkompatible Bilder</string>
+  <string key="oxygen.tech.manifest">Widersprüchliches Manifest</string>
+  <string key="oxygen.tech.readback">Prüfung fehlgeschlagen, Erstellung abgebrochen</string>
+  <string key="oxygen.tech.count">Nicht unterstützte Bildschirmanzahl</string>
+  <string key="oxygen.tech.overlap">Bildschirme überlappen sich. Desktop erweitern.</string>
+  <string key="oxygen.tech.scale">Ungültige Skalierung</string>
+  <string key="oxygen.tech.layout">Anordnung oder Skalierung geändert. Test neu starten.</string>
+  <string key="oxygen.tech.step">Prüfpunkt geändert</string>
+  <string key="oxygen.tech.report">Ungültiger Bericht</string>
+  <string key="oxygen.tech.start">Öffnen Sie demonstration/Deux-temoins.xml in Oxygen. Wählen Sie im Menü Varians „{active}“.</string>
+  <string key="oxygen.tech.navigate">Bewegen Sie den Cursor im TEI-Text, um ihm auf den Bildern zu folgen. Deaktivieren Sie „{follow}“, um eine Seite unabhängig zu betrachten.</string>
+  <string key="oxygen.tech.check">Fehlt ein Bild, wählen Sie „{diagnose}“ und öffnen Sie project.xml, um lokale Pfade zu prüfen.</string>
 </translations>

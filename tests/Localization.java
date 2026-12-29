@@ -8,7 +8,18 @@ public class Localization {
   public static void main(String[] args) throws Exception {
     if (!Lang.current.equals(args[0])) throw new AssertionError(Lang.current);
     var keys=Lang.catalogs.get("fr").keySet();
-    if (keys.size()!=148) throw new AssertionError(keys.size());
+    if (keys.size()!=171) throw new AssertionError(keys.size());
+    try {
+      new Project(Path.of("example.xml"),"unknown",java.util.List.of());
+      throw new AssertionError("invalid project accepted");
+    } catch (IllegalArgumentException ex) {
+      if (!Lang.t("oxygen.tech.pivot").equals(ex.getMessage())) throw ex;
+    }
+    if (args.length==2) {
+      SwingUtilities.invokeAndWait(Localization::desktop);
+      System.out.println("OK display "+Lang.current+" resize, page, lines, follow, help, close");
+      return;
+    }
     var reason=Diagnostics.message(new NoSuchFileException("échantillon.xml"));
     if (!reason.equals(Lang.t("oxygen.msg.missing")+" · échantillon.xml")) throw new AssertionError(reason);
     if (!Lang.t("oxygen.msg.permission").contains("{source}")) throw new AssertionError();
@@ -43,5 +54,40 @@ public class Localization {
       }
     }
     System.out.println("OK "+Lang.current+" 7 catalogs x "+keys.size()+" keys, menu, panel, fallback, one-time request");
+  }
+
+  static void desktop() {
+    var window = new JFrame("Varians");
+    try {
+      var p = new WitnessPanel(0,(url,reply)->{},i->{});
+      window.add(p);
+      window.setSize(820,550);
+      window.setVisible(true);
+      for (int width : new int[]{820,440,620}) {
+        window.setSize(width,550);
+        window.validate();
+        p.doLayout();
+        if (!p.isShowing() || p.picture.getHeight()<=0 || p.follow.getWidth()<=0)
+          throw new AssertionError("layout "+width);
+        p.page.doClick(0);
+        if (p.picture.automatic || !p.page.isSelected()) throw new AssertionError("page");
+        p.lines.doClick(0);
+        if (!p.picture.automatic || !p.lines.isSelected()) throw new AssertionError("lines");
+        p.follow.doClick(0);
+        if (p.follow.isSelected()) throw new AssertionError("follow");
+        p.follow.doClick(0);
+        if (!p.follow.isSelected()) throw new AssertionError("follow reset");
+      }
+      var d=Lang.help(p);
+      d.setVisible(true);
+      var pane=(JScrollPane)d.getContentPane().getComponent(0);
+      var body=(JTextArea)pane.getViewport().getView();
+      if (!d.isShowing() || body.isEditable() || body.getText().contains("{") ||
+          !d.getTitle().contains(Lang.t("menu.help"))) throw new AssertionError("help");
+      for (String id : java.util.List.of("active","follow","diagnose"))
+        if (!body.getText().contains(Lang.t("oxygen."+id))) throw new AssertionError(id);
+      d.getRootPane().getDefaultButton().doClick(0);
+      if (d.isDisplayable()) throw new AssertionError("dialog still open");
+    } finally { window.dispose(); }
   }
 }

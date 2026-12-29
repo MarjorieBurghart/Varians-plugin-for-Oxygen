@@ -1,7 +1,7 @@
-RECETTE SUR POSTE • VARIANS POUR OXYGEN 0.25.0
+RECETTE SUR POSTE • VARIANS POUR OXYGEN 0.26.0
 
 Préparation
-1. Installer le plugin 0.25.0 dans Oxygen XML Editor 29 de bureau, sur un poste disposant d’une licence Oxygen. Redémarrer une première fois et vérifier la présence du menu Varians.
+1. Installer le plugin 0.26.0 dans Oxygen XML Editor 29 de bureau, sur un poste disposant d’une licence Oxygen. Redémarrer une première fois et vérifier la présence du menu Varians.
 2. Enregistrer ses documents et sa disposition, fermer les documents, rattacher les panneaux et quitter Oxygen. Privilégier un profil de test. L’exercice modifie la disposition des vues.
 3. Vérifier la disponibilité de Node.js 20 ou plus récent avec la commande node --version. Sans Node.js, utiliser la commande de test local du menu Varians puis ouvrir le JSON final dans Resultats.html.
 
@@ -15,10 +15,10 @@ Pendant le test
 Garder Oxygen au premier plan. Si nécessaire, fermer l’écran de bienvenue. Ne pas modifier les vues, le zoom ou la configuration des écrans. La demande à usage unique expire après trois minutes. Une session contenant des documents ouverts est refusée. Le test démarre sur une copie de la démonstration incluse. Il ne demande ni images distantes ni déplacement physique de la souris. Les essais HTTPS et glisser-déposer restent disponibles séparément dans le menu.
 
 Résultat
-Le terminal affiche le chemin du dossier personnel Varians-Tests/Auto-… et le bilan. Retour-Varians-Oxygen-0.25.0-….json est le relevé natif à conserver. Il se consulte également dans Resultats.html. Etape-… signale une progression intermédiaire. Bilan.json résume les mesures vérifiées. Code 0 pour un parcours multiécran complet, 2 pour un seul écran, 1 pour un échec. Un retour périmé, simulé, incomplet ou d’une autre version est refusé. Après vingt minutes, le lanceur cesse d’attendre et laisse Oxygen ouvert. En cas d’échec, conserver le dossier et vérifier les messages de démarrage.
+Le terminal affiche le chemin du dossier personnel Varians-Tests/Auto-… et le bilan. Retour-Varians-Oxygen-0.26.0-….json est le relevé natif à conserver. Il se consulte également dans Resultats.html. Etape-… signale une progression intermédiaire. Bilan.json résume les mesures vérifiées. Code 0 pour un parcours multiécran complet, 2 pour un seul écran, 1 pour un échec. Un retour périmé, simulé, incomplet ou d’une autre version est refusé. Après vingt minutes, le lanceur cesse d’attendre et laisse Oxygen ouvert. En cas d’échec, conserver le dossier et vérifier les messages de démarrage.
 
 Ce test n’installe pas le plugin et ne ferme pas Oxygen. Les rapports restent locaux. Pour une analyse ultérieure, placer uniquement le fichier Retour dans un dossier privé sur Syned, hors du dépôt.
 
 Relecture d’un retour antérieur
 Depuis le dossier native, exécuter node Oxygen.cjs --review "chemin du Retour JSON".
-Les rapports locaux 0.24.0 et 0.25.0 avec leur nom d’origine sont admis. Le fichier est lu sur place. La mention archived indique une relecture. Elle ne prouve pas qu’un nouveau test a eu lieu. Les essais facultatifs avec HTTPS ou pilotage de la souris se consultent dans Resultats.html.
+Les rapports locaux 0.24.0, 0.25.0 et 0.26.0 avec leur nom d’origine sont admis. Le fichier est lu sur place. La mention archived indique une relecture. Elle ne prouve pas qu’un nouveau test a eu lieu. Les essais facultatifs avec HTTPS ou pilotage de la souris se consultent dans Resultats.html.

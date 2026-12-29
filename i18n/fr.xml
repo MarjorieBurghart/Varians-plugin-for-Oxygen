@@ -148,4 +148,27 @@
   <string key="oxygen.msg.dockBack">Rattachez la vue Varians · 1 par sa barre de titre. Le retour sera vérifié automatiquement. Échap pour arrêter.</string>
   <string key="oxygen.msg.dragOut">Après OK, glissez l’onglet Varians · 1 hors d’Oxygen et relâchez. Ne touchez plus la souris pendant les mesures. Échap pour arrêter.</string>
   <string key="oxygen.msg.prepare">Vérifier que tous les panneaux sont rattachés et le dossier personnel accessible.</string>
+  <string key="menu.help">Aide</string>
+  <string key="oxygen.tech.siglum">Sigle absent ou répété</string>
+  <string key="oxygen.tech.type">Type d'image inconnu</string>
+  <string key="oxygen.tech.pivot">Pivot inconnu</string>
+  <string key="oxygen.tech.root">Racine de projet invalide</string>
+  <string key="oxygen.tech.version">Version de projet non prise en charge</string>
+  <string key="oxygen.tech.edition">Un élément edition est attendu</string>
+  <string key="oxygen.tech.witnesses">Un élément witnesses est attendu</string>
+  <string key="oxygen.tech.multiple">Plusieurs pivots</string>
+  <string key="oxygen.tech.absent">Ressource absente</string>
+  <string key="oxygen.tech.identifier">Identifiant non pris en charge</string>
+  <string key="oxygen.tech.images">Images incompatibles</string>
+  <string key="oxygen.tech.manifest">Manifeste incohérent</string>
+  <string key="oxygen.tech.readback">Relecture différente, création annulée</string>
+  <string key="oxygen.tech.count">Nombre d’écrans incompatible</string>
+  <string key="oxygen.tech.overlap">Écrans superposés · activer le bureau étendu</string>
+  <string key="oxygen.tech.scale">Échelle invalide</string>
+  <string key="oxygen.tech.layout">Disposition ou échelle modifiée · relancer la recette</string>
+  <string key="oxygen.tech.step">Étape modifiée</string>
+  <string key="oxygen.tech.report">Relevé invalide</string>
+  <string key="oxygen.tech.start">Ouvrez demonstration/Deux-temoins.xml dans Oxygen. Dans le menu Varians, choisissez « {active} ».</string>
+  <string key="oxygen.tech.navigate">Déplacez le curseur dans la TEI pour suivre le texte sur les images. Pour examiner une page sans suivre le curseur, décochez « {follow} ».</string>
+  <string key="oxygen.tech.check">Si une image manque, choisissez « {diagnose} » et ouvrez le fichier project.xml du projet pour contrôler les chemins locaux.</string>
 </translations>

@@ -49,22 +49,22 @@ final class RunJournal {
 
   static void validate(List<Screen> list) {
     if (list.isEmpty() || list.size() > 32)
-      throw new IllegalArgumentException("Nombre d’écrans incompatible");
+      throw new IllegalArgumentException(Lang.t("oxygen.tech.count"));
     Set<Point> seen = new HashSet<>();
     for (var screen : list) {
       if (!seen.add(screen.area.getLocation()))
-        throw new IllegalArgumentException("Écrans superposés · activer le bureau étendu");
+        throw new IllegalArgumentException(Lang.t("oxygen.tech.overlap"));
       if (!(screen.sx > 0
           && screen.sy > 0
           && Double.isFinite(screen.sx)
-          && Double.isFinite(screen.sy))) throw new IllegalArgumentException("Échelle invalide");
+          && Double.isFinite(screen.sy))) throw new IllegalArgumentException(Lang.t("oxygen.tech.scale"));
       NativeRun.place(screen.area, screen.edges);
     }
   }
 
   static void stable(List<Screen> before, List<Screen> now) {
     if (!before.equals(now))
-      throw new IllegalStateException("Disposition ou échelle modifiée · relancer la recette");
+      throw new IllegalStateException(Lang.t("oxygen.tech.layout"));
   }
 
   static String describe(String json, List<Screen> list, String stage) {
@@ -84,7 +84,7 @@ final class RunJournal {
     String previous;
 
     Target(Path dir, String id) {
-      path = dir.resolve("Etape-Varians-Oxygen-0.25.0-" + id + ".json");
+      path = dir.resolve("Etape-Varians-Oxygen-0.26.0-" + id + ".json");
     }
 
     boolean same() throws Exception {
@@ -101,7 +101,7 @@ final class RunJournal {
         Safety.flush(tmp);
         if (previous == null) Files.move(tmp, path);
         else {
-          if (!same()) throw new java.io.IOException("Etape modifiée");
+          if (!same()) throw new java.io.IOException(Lang.t("oxygen.tech.step"));
           try {
             Files.move(
                 tmp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
@@ -158,7 +158,7 @@ final class RunJournal {
                       Files.isDirectory(p, LinkOption.NOFOLLOW_LINKS)
                           && p.getFileName()
                               .toString()
-                              .matches("Recette-0\\.(1[6789]|20|21|22|23|24|25)\\.0-\\d+"))
+                              .matches("Recette-0\\.(1[6789]|20|21|22|23|24|25|26)\\.0-\\d+"))
               .toList()) {
         String suffix = d.getFileName().toString().substring(8);
         for (String prefix : List.of("Retour-", "Etape-")) {
@@ -186,13 +186,13 @@ final class RunJournal {
     boolean partial = file.getFileName().toString().startsWith("Etape-");
     String name =
         (partial ? "Etape-" : "Retour-") + "Varians-Oxygen-" + version + "-" + id + ".json";
-    if (!Set.of("0.16.0", "0.17.0", "0.18.0", "0.19.0", "0.20.0", "0.21.0", "0.22.0", "0.23.0", "0.24.0", "0.25.0")
+    if (!Set.of("0.16.0", "0.17.0", "0.18.0", "0.19.0", "0.20.0", "0.21.0", "0.22.0", "0.23.0", "0.24.0", "0.25.0", "0.26.0")
             .contains(version)
         || !id.matches("\\d+")
         || !name.equals(file.getFileName().toString())
         || !test.startsWith("Varians pour Oxygen " + version + "\n")
         || test.contains("Oxygen SIMULATION")
-        || !(map.get("csv") instanceof String)) throw new java.io.IOException("Relevé invalide");
+        || !(map.get("csv") instanceof String)) throw new java.io.IOException(Lang.t("oxygen.tech.report"));
     return Files.writeString(dir.resolve(name), data, StandardOpenOption.CREATE_NEW);
   }
 

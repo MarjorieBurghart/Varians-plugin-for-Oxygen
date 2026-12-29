@@ -22,6 +22,7 @@ jobs:
           python3 guard.py --index
           python3 guard.py
           python3 -m unittest test_guard
+          python3 sync_i18n.py
           node tests/site07.cjs installer/Installer.html
           node tests/report14.cjs
           node tests/native24.cjs
@@ -38,15 +39,15 @@ jobs:
           (cd "$RUNNER_TEMP/sdk" && sha256sum -c "$GITHUB_WORKSPACE/sdk.sha256")
       - name: Compile and test with simulated host
         run: |
-          "$RUNNER_TEMP/venv/bin/python" build_plugin.py "$RUNNER_TEMP/sdk"
+          VARIANS_DISPLAY_TEST=1 xvfb-run -a "$RUNNER_TEMP/venv/bin/python" build_plugin.py "$RUNNER_TEMP/sdk"
           (cd dist && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: varians-oxygen-0.25.0
+          name: varians-oxygen-0.26.0
           path: |
-            dist/Varians-Oxygen-0.25.0-plugin.zip
-            dist/Varians-Oxygen-0.25.0-installation.zip
-            dist/Varians-Oxygen-0.25.0-sources.zip
+            dist/Varians-Oxygen-0.26.0-plugin.zip
+            dist/Varians-Oxygen-0.26.0-installation.zip
+            dist/Varians-Oxygen-0.26.0-sources.zip
             dist/SHA256SUMS
           if-no-files-found: error
           retention-days: 14
@@ -62,7 +63,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: varians-oxygen-0.25.0
+          name: varians-oxygen-0.26.0
           path: packages
       - name: Publish the tested version once in the private repository
         working-directory: packages
@@ -71,8 +72,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag=v0.25.0
-          files=(Varians-Oxygen-0.25.0-{plugin,installation,sources}.zip SHA256SUMS)
+          tag=v0.26.0
+          files=(Varians-Oxygen-0.26.0-{plugin,installation,sources}.zip SHA256SUMS)
           sha256sum --strict -c SHA256SUMS
           test "$(wc -l < SHA256SUMS)" -eq 3
           for f in "${files[@]:0:3}"; do
@@ -84,7 +85,7 @@ jobs:
             exit 0
           fi
           test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Varians for Oxygen 0.25.0" --notes "Oxygen XML Editor 29 desktop. Extract the installation ZIP and open Installer.html. SHA256SUMS covers all three packages. Tested with the SDK and a simulated host. Native desktop validation pending." "${files[@]}"
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Varians for Oxygen 0.26.0" --notes "Oxygen XML Editor 29 desktop. Extract the installation ZIP and open Installer.html. SHA256SUMS covers all three packages. Tested with the SDK and a simulated host and Swing windows on Xvfb. Native desktop validation pending." "${files[@]}"
           gh release download "$tag" --dir "$RUNNER_TEMP/verify"
           for f in "${files[@]}"; do cmp "$f" "$RUNNER_TEMP/verify/$f"; done
           gh release edit "$tag" --draft=false
@@ -98,7 +99,7 @@ jobs:
           set -euo pipefail
           cat SHA256SUMS
           # No branch or tag is created for the temporary Git objects.
-          for f in Varians-Oxygen-0.25.0-{plugin,installation,sources}.zip; do
+          for f in Varians-Oxygen-0.26.0-{plugin,installation,sources}.zip; do
             oid=$(base64 -w0 "$f" | jq -Rs '{content:.,encoding:"utf-8"}' | gh api "repos/$GH_REPO/git/blobs" --input - --jq .sha)
             echo "Syned $f $oid"
           done
