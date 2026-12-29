@@ -46,6 +46,32 @@ final class Lang {
 
   static String t(String key) { return text(current,key); }
 
+  static JDialog help(java.awt.Component parent) {
+    var d = new JDialog(SwingUtilities.getWindowAncestor(parent), "Varians · " + t("menu.help"));
+    d.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+    String content = String.join("\n\n", t("oxygen.tech.start"), t("oxygen.tech.navigate"), t("oxygen.tech.check"));
+    for (String id : List.of("active","follow","diagnose"))
+      content = content.replace("{"+id+"}",t("oxygen."+id));
+    var body = new JTextArea(content,13,39);
+    body.setEditable(false);
+    body.setLineWrap(true);
+    body.setWrapStyleWord(true);
+    body.setMargin(new java.awt.Insets(12,12,12,12));
+    body.setCaretPosition(0);
+    body.getAccessibleContext().setAccessibleName(t("menu.help"));
+    d.add(new JScrollPane(body));
+    var close = new JButton(t("common.close"));
+    close.addActionListener(event -> d.dispose());
+    var buttons = new JPanel();
+    buttons.add(close);
+    d.add(buttons,java.awt.BorderLayout.SOUTH);
+    d.getRootPane().setDefaultButton(close);
+    d.getRootPane().registerKeyboardAction(e -> d.dispose(),KeyStroke.getKeyStroke("ESCAPE"),JComponent.WHEN_IN_FOCUSED_WINDOW);
+    d.pack();
+    d.setLocationRelativeTo(parent);
+    return d;
+  }
+
   static void menu(JMenu host) {
     var menu = new JMenu(t("viewer.language"));
     var group = new ButtonGroup();

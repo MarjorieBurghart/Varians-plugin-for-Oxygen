@@ -148,4 +148,27 @@
   <string key="oxygen.msg.dockBack">Přetáhněte Varians · 1 za záhlaví zpět do hlavního okna. Připojení se ověří automaticky. Esc test zastaví.</string>
   <string key="oxygen.msg.dragOut">Po potvrzení přetáhněte kartu Varians · 1 mimo Oxygen a uvolněte ji. Během měření nehýbejte myší. Esc test zastaví.</string>
   <string key="oxygen.msg.prepare">Zkontrolujte připojení všech panelů a přístup k domovské složce.</string>
+  <string key="menu.help">Nápověda</string>
+  <string key="oxygen.tech.siglum">Chybějící nebo duplicitní sigla</string>
+  <string key="oxygen.tech.type">Neznámý typ obrázku</string>
+  <string key="oxygen.tech.pivot">Neznámý výchozí svědek</string>
+  <string key="oxygen.tech.root">Neplatný kořenový prvek projektu</string>
+  <string key="oxygen.tech.version">Nepodporovaná verze projektu</string>
+  <string key="oxygen.tech.edition">Je vyžadován právě jeden prvek edition</string>
+  <string key="oxygen.tech.witnesses">Je vyžadován právě jeden prvek witnesses</string>
+  <string key="oxygen.tech.multiple">Více výchozích svědků</string>
+  <string key="oxygen.tech.absent">Chybějící zdroj</string>
+  <string key="oxygen.tech.identifier">Nepodporovaný identifikátor</string>
+  <string key="oxygen.tech.images">Nekompatibilní obrázky</string>
+  <string key="oxygen.tech.manifest">Nekonzistentní manifest</string>
+  <string key="oxygen.tech.readback">Ověření selhalo, vytvoření zrušeno</string>
+  <string key="oxygen.tech.count">Nepodporovaný počet obrazovek</string>
+  <string key="oxygen.tech.overlap">Obrazovky se překrývají. Rozšiřte plochu.</string>
+  <string key="oxygen.tech.scale">Neplatné měřítko</string>
+  <string key="oxygen.tech.layout">Rozložení nebo měřítko se změnilo. Spusťte test znovu.</string>
+  <string key="oxygen.tech.step">Kontrolní bod byl změněn</string>
+  <string key="oxygen.tech.report">Neplatný protokol</string>
+  <string key="oxygen.tech.start">V programu Oxygen otevřete demonstration/Deux-temoins.xml. V nabídce Varians zvolte „{active}“.</string>
+  <string key="oxygen.tech.navigate">Pohybem kurzoru v textu TEI sledujte text na snímcích. Pro samostatné prohlížení stránky zrušte zaškrtnutí „{follow}“.</string>
+  <string key="oxygen.tech.check">Pokud chybí obrázek, zvolte „{diagnose}“ a otevřete project.xml pro kontrolu místních cest.</string>
 </translations>

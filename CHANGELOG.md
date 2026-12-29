@@ -1,3 +1,10 @@
+# 0.26.0 — 29 décembre 2026
+
+- Aide intégrée et diagnostics de projet et d’écran dans les sept langues.
+- Contrôle des libellés communs et des paramètres de traduction.
+- Tests Swing sur écran virtuel avec trois largeurs de fenêtre.
+- Relecture hors ligne des rapports 0.24 et 0.25.
+
 # 0.25.0 — 29 décembre 2026
 
 - 78 messages supplémentaires dans les sept langues. Dialogues, sécurité, navigation et diagnostics.

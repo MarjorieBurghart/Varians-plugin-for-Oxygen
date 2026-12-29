@@ -148,4 +148,27 @@
   <string key="oxygen.msg.dockBack">Верните Varians · 1 в главное окно за строку заголовка. Закрепление проверяется автоматически. Нажмите Esc для остановки.</string>
   <string key="oxygen.msg.dragOut">После подтверждения перетащите вкладку Varians · 1 за пределы Oxygen и отпустите. Не трогайте мышь во время измерений. Esc для остановки.</string>
   <string key="oxygen.msg.prepare">Проверьте закрепление всех панелей и доступность домашней папки.</string>
+  <string key="menu.help">Справка</string>
+  <string key="oxygen.tech.siglum">Сигла отсутствует или повторяется</string>
+  <string key="oxygen.tech.type">Неизвестный тип изображения</string>
+  <string key="oxygen.tech.pivot">Неизвестный базовый список</string>
+  <string key="oxygen.tech.root">Недопустимый корневой элемент проекта</string>
+  <string key="oxygen.tech.version">Версия проекта не поддерживается</string>
+  <string key="oxygen.tech.edition">Требуется один элемент edition</string>
+  <string key="oxygen.tech.witnesses">Требуется один элемент witnesses</string>
+  <string key="oxygen.tech.multiple">Несколько базовых списков</string>
+  <string key="oxygen.tech.absent">Ресурс отсутствует</string>
+  <string key="oxygen.tech.identifier">Идентификатор не поддерживается</string>
+  <string key="oxygen.tech.images">Несовместимые изображения</string>
+  <string key="oxygen.tech.manifest">Противоречие в манифесте</string>
+  <string key="oxygen.tech.readback">Проверка не пройдена, создание отменено</string>
+  <string key="oxygen.tech.count">Число экранов не поддерживается</string>
+  <string key="oxygen.tech.overlap">Экраны перекрываются. Расширьте рабочий стол.</string>
+  <string key="oxygen.tech.scale">Недопустимый масштаб</string>
+  <string key="oxygen.tech.layout">Расположение или масштаб изменились. Повторите тест.</string>
+  <string key="oxygen.tech.step">Контрольная точка изменена</string>
+  <string key="oxygen.tech.report">Недопустимый отчёт</string>
+  <string key="oxygen.tech.start">Откройте demonstration/Deux-temoins.xml в Oxygen. В меню Varians выберите «{active}».</string>
+  <string key="oxygen.tech.navigate">Перемещайте курсор по тексту TEI, чтобы видеть соответствующие фрагменты на изображениях. Снимите флажок «{follow}», чтобы изучать страницу отдельно.</string>
+  <string key="oxygen.tech.check">Если изображение отсутствует, выберите «{diagnose}» и откройте project.xml для проверки локальных путей.</string>
 </translations>

@@ -148,4 +148,27 @@
   <string key="oxygen.msg.dockBack">Riaggancia Varians · 1 alla finestra principale tramite la barra del titolo. Il ritorno sarà verificato automaticamente. Esc per interrompere.</string>
   <string key="oxygen.msg.dragOut">Dopo OK trascina la scheda Varians · 1 fuori da Oxygen e rilasciala. Non toccare il mouse durante le misure. Esc per interrompere.</string>
   <string key="oxygen.msg.prepare">Verifica che i pannelli siano riagganciati e che la cartella personale sia accessibile.</string>
+  <string key="menu.help">Aiuto</string>
+  <string key="oxygen.tech.siglum">Sigla mancante o duplicata</string>
+  <string key="oxygen.tech.type">Tipo di immagine sconosciuto</string>
+  <string key="oxygen.tech.pivot">Testimone di base sconosciuto</string>
+  <string key="oxygen.tech.root">Elemento radice del progetto non valido</string>
+  <string key="oxygen.tech.version">Versione del progetto non supportata</string>
+  <string key="oxygen.tech.edition">È richiesto un solo elemento edition</string>
+  <string key="oxygen.tech.witnesses">È richiesto un solo elemento witnesses</string>
+  <string key="oxygen.tech.multiple">Più testimoni di base</string>
+  <string key="oxygen.tech.absent">Risorsa mancante</string>
+  <string key="oxygen.tech.identifier">Identificativo non supportato</string>
+  <string key="oxygen.tech.images">Immagini incompatibili</string>
+  <string key="oxygen.tech.manifest">Manifest incoerente</string>
+  <string key="oxygen.tech.readback">Verifica non riuscita, creazione annullata</string>
+  <string key="oxygen.tech.count">Numero di schermi non supportato</string>
+  <string key="oxygen.tech.overlap">Schermi sovrapposti. Estendere il desktop.</string>
+  <string key="oxygen.tech.scale">Scala non valida</string>
+  <string key="oxygen.tech.layout">Disposizione o scala modificata. Riavviare il test.</string>
+  <string key="oxygen.tech.step">Punto di controllo modificato</string>
+  <string key="oxygen.tech.report">Rapporto non valido</string>
+  <string key="oxygen.tech.start">Aprire demonstration/Deux-temoins.xml in Oxygen. Nel menu Varians scegliere «{active}».</string>
+  <string key="oxygen.tech.navigate">Spostare il cursore nel testo TEI per seguirlo sulle immagini. Deselezionare «{follow}» per esaminare una pagina separatamente.</string>
+  <string key="oxygen.tech.check">Se manca un’immagine, scegliere «{diagnose}» e aprire il file project.xml per controllare i percorsi locali.</string>
 </translations>

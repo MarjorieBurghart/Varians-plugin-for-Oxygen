@@ -32,11 +32,11 @@ public record Project(Path edition, String base, List<Witness> witnesses) {
     witnesses = List.copyOf(witnesses);
     var ids = new HashSet<String>();
     for (var witness : witnesses) {
-      require(!witness.id.isBlank() && ids.add(witness.id), "Sigle absent ou répété");
+      require(!witness.id.isBlank() && ids.add(witness.id), Lang.t("oxygen.tech.siglum"));
       require(
-          Set.of("auto", "files", "iiif", "none").contains(witness.type), "Type d'image inconnu");
+          Set.of("auto", "files", "iiif", "none").contains(witness.type), Lang.t("oxygen.tech.type"));
     }
-    require(ids.isEmpty() ? base.isEmpty() : ids.contains(base), "Pivot inconnu");
+    require(ids.isEmpty() ? base.isEmpty() : ids.contains(base), Lang.t("oxygen.tech.pivot"));
   }
 
   static void require(boolean ok, String message) {
@@ -80,12 +80,12 @@ public record Project(Path edition, String base, List<Witness> witnesses) {
     var rootElement = parse(Safety.text(file, Safety.XML_BYTES)).getDocumentElement();
     require(
         Set.of("project", "teiManuscriptProject").contains(rootElement.getTagName()),
-        "Racine de projet invalide");
+        Lang.t("oxygen.tech.root"));
     require(
         a(rootElement, "version").isEmpty() || a(rootElement, "version").equals("1"),
-        "Version de projet non prise en charge · " + a(rootElement, "version"));
-    require(children(rootElement, "edition").size() == 1, "Un élément edition est attendu");
-    require(children(rootElement, "witnesses").size() == 1, "Un élément witnesses est attendu");
+        Lang.t("oxygen.tech.version") + " · " + a(rootElement, "version"));
+    require(children(rootElement, "edition").size() == 1, Lang.t("oxygen.tech.edition"));
+    require(children(rootElement, "witnesses").size() == 1, Lang.t("oxygen.tech.witnesses"));
     var editionElement = children(rootElement, "edition").get(0);
     var witnessList = children(rootElement, "witnesses").get(0);
     String base = a(witnessList, "base"), role = "";
@@ -93,7 +93,7 @@ public record Project(Path edition, String base, List<Witness> witnesses) {
     for (var witnessElement : children(witnessList, "witness")) {
       String id = a(witnessElement, "id");
       if (base.isEmpty() && a(witnessElement, "role").equalsIgnoreCase("base")) {
-        require(role.isEmpty(), "Plusieurs pivots");
+        require(role.isEmpty(), Lang.t("oxygen.tech.multiple"));
         role = id;
       }
       Path json = dir.resolve("alignments").resolve(id + ".json");
@@ -138,7 +138,7 @@ public record Project(Path edition, String base, List<Witness> witnesses) {
   }
 
   private static String relative(Path dir, Path path) {
-    require(Files.isRegularFile(path), "Ressource absente " + path);
+    require(Files.isRegularFile(path), Lang.t("oxygen.tech.absent") + " " + path);
     return dir.relativize(path.toAbsolutePath().normalize())
         .toString()
         .replace(File.separatorChar, '/');
@@ -162,13 +162,13 @@ public record Project(Path edition, String base, List<Witness> witnesses) {
     if (!base.isEmpty()) witnessList.setAttribute("base", base);
     for (var witness : witnesses) {
       require(
-          witness.id.matches("[\\p{L}_][\\p{L}\\p{M}0-9._-]*"), "Identifiant non pris en charge");
+          witness.id.matches("[\\p{L}_][\\p{L}\\p{M}0-9._-]*"), Lang.t("oxygen.tech.identifier"));
       var witnessElement = add(witnessList, "witness", "id", witness.id, "label", witness.label);
       if (witness.id.equals(base)) witnessElement.setAttribute("role", "base");
       if (witness.alignment != null)
         witnessElement.setAttribute("alignment", relative(dir, witness.alignment));
-      require(witness.type.equals("files") || witness.images.isEmpty(), "Images incompatibles");
-      require(witness.type.equals("iiif") == !witness.manifest.isBlank(), "Manifeste incohérent");
+      require(witness.type.equals("files") || witness.images.isEmpty(), Lang.t("oxygen.tech.images"));
+      require(witness.type.equals("iiif") == !witness.manifest.isBlank(), Lang.t("oxygen.tech.manifest"));
       if (witness.type.equals("auto")) continue;
       var imagesElement = add(witnessElement, "images", "type", witness.type);
       if (witness.type.equals("iiif")) imagesElement.setAttribute("manifest", witness.manifest);
@@ -190,7 +190,7 @@ public record Project(Path edition, String base, List<Witness> witnesses) {
       try (var os = Files.newOutputStream(tmp)) {
         t.transform(new DOMSource(document), new StreamResult(os));
       }
-      require(read(tmp).equals(this), "Relecture différente, création annulée");
+      require(read(tmp).equals(this), Lang.t("oxygen.tech.readback"));
       Sync.open(this);
       Files.move(tmp, target);
       return target;

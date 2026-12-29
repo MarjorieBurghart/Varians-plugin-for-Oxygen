@@ -148,4 +148,27 @@
   <string key="oxygen.msg.dockBack">Drag the title bar of Varians · 1 back into the main Oxygen window. Reattachment is checked automatically. Esc stops the test.</string>
   <string key="oxygen.msg.dragOut">After OK, drag the Varians · 1 tab outside Oxygen and release it. Leave the mouse untouched during measurement. Esc stops the test.</string>
   <string key="oxygen.msg.prepare">Check that all panels are docked and your home folder is accessible.</string>
+  <string key="menu.help">Help</string>
+  <string key="oxygen.tech.siglum">Missing or duplicate siglum</string>
+  <string key="oxygen.tech.type">Unknown image type</string>
+  <string key="oxygen.tech.pivot">Unknown base witness</string>
+  <string key="oxygen.tech.root">Invalid project root element</string>
+  <string key="oxygen.tech.version">Unsupported project version</string>
+  <string key="oxygen.tech.edition">Expected one edition element</string>
+  <string key="oxygen.tech.witnesses">Expected one witnesses element</string>
+  <string key="oxygen.tech.multiple">Multiple base witnesses</string>
+  <string key="oxygen.tech.absent">Missing resource</string>
+  <string key="oxygen.tech.identifier">Unsupported identifier</string>
+  <string key="oxygen.tech.images">Incompatible images</string>
+  <string key="oxygen.tech.manifest">Inconsistent manifest</string>
+  <string key="oxygen.tech.readback">Verification failed, creation cancelled</string>
+  <string key="oxygen.tech.count">Unsupported number of displays</string>
+  <string key="oxygen.tech.overlap">Displays overlap. Extend the desktop.</string>
+  <string key="oxygen.tech.scale">Invalid scale</string>
+  <string key="oxygen.tech.layout">Layout or scale changed. Restart the test.</string>
+  <string key="oxygen.tech.step">Checkpoint changed</string>
+  <string key="oxygen.tech.report">Invalid report</string>
+  <string key="oxygen.tech.start">Open demonstration/Deux-temoins.xml in Oxygen. In the Varians menu, choose “{active}”.</string>
+  <string key="oxygen.tech.navigate">Move the cursor in the TEI to follow the text on the images. Clear “{follow}” to examine a page independently.</string>
+  <string key="oxygen.tech.check">If an image is missing, choose “{diagnose}” and open the project’s project.xml to check local paths.</string>
 </translations>

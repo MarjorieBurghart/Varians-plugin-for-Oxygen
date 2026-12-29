@@ -148,4 +148,27 @@
   <string key="oxygen.msg.dockBack">Varians · 1のタイトルバーをメインウィンドウに戻してください。自動的に確認します。Escで中止します。</string>
   <string key="oxygen.msg.dragOut">OKを押したらVarians · 1タブをOxygenの外へドラッグして放してください。測定中はマウスに触れないでください。Escで中止します。</string>
   <string key="oxygen.msg.prepare">全パネルが元に戻され、ホームフォルダーにアクセスできることを確認してください。</string>
+  <string key="menu.help">ヘルプ</string>
+  <string key="oxygen.tech.siglum">略号が未指定または重複しています</string>
+  <string key="oxygen.tech.type">不明な画像形式です</string>
+  <string key="oxygen.tech.pivot">基準となる写本が不明です</string>
+  <string key="oxygen.tech.root">プロジェクトのルート要素が無効です</string>
+  <string key="oxygen.tech.version">未対応のプロジェクトバージョンです</string>
+  <string key="oxygen.tech.edition">edition 要素が 1 つ必要です</string>
+  <string key="oxygen.tech.witnesses">witnesses 要素が 1 つ必要です</string>
+  <string key="oxygen.tech.multiple">基準となる写本が複数あります</string>
+  <string key="oxygen.tech.absent">リソースがありません</string>
+  <string key="oxygen.tech.identifier">未対応の識別子です</string>
+  <string key="oxygen.tech.images">互換性のない画像です</string>
+  <string key="oxygen.tech.manifest">マニフェストに矛盾があります</string>
+  <string key="oxygen.tech.readback">再読み込みの結果が異なるため作成を中止しました</string>
+  <string key="oxygen.tech.count">未対応の画面数です</string>
+  <string key="oxygen.tech.overlap">画面が重なっています。拡張デスクトップを有効にしてください。</string>
+  <string key="oxygen.tech.scale">倍率が無効です</string>
+  <string key="oxygen.tech.layout">画面配置または倍率が変わりました。テストを再開してください。</string>
+  <string key="oxygen.tech.step">チェックポイントが変更されました</string>
+  <string key="oxygen.tech.report">レポートが無効です</string>
+  <string key="oxygen.tech.start">Oxygen で demonstration/Deux-temoins.xml を開き、Varians メニューから「{active}」を選びます。</string>
+  <string key="oxygen.tech.navigate">TEI 内でカーソルを移動すると、画像上の対応箇所が表示されます。ページを個別に見るには「{follow}」をオフにします。</string>
+  <string key="oxygen.tech.check">画像が表示されない場合は「{diagnose}」を選び、project.xml を開いてローカルパスを確認します。</string>
 </translations>
