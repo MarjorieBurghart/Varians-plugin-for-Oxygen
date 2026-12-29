@@ -17,7 +17,7 @@ for row in Path('sdk.sha256').read_text().splitlines():
         raise ValueError(f'Unreviewed Oxygen SDK artifact {name}')
     artifacts.append(artifact)
 version = etree.parse('plugin/plugin.xml').getroot().get('version')
-if version != '0.29.0' or f'VERSION = "{version}"' not in Path('src/Safety.java').read_text():
+if version != '0.30.0' or f'VERSION = "{version}"' not in Path('src/Safety.java').read_text():
     raise ValueError('Inconsistent release version')
 print('OK reviewed SDK digests and release metadata', flush=True)
 cp=os.pathsep.join(map(str,sorted(artifacts)))
@@ -46,7 +46,7 @@ with tempfile.TemporaryDirectory() as temp:
         for name in guard.CATALOGS:z.write(name,"varians/"+name)
         for name in ("LICENSE","NOTICE"):z.write(name,"META-INF/"+name)
         for f in ("Deux-temoins.xml","A1.png","B1.png","B2.png"):z.write(Path("demonstration")/f,"varians/demo/"+f)
-    package=tmp/Path('Varians-Oxygen-0.29.0-plugin.zip')
+    package=tmp/Path('Varians-Oxygen-0.30.0-plugin.zip')
     archive(lib.parent,package,'VariansOxygen/')
     with zipfile.ZipFile(package) as z:
         if z.testzip() or len(z.namelist())!=4:raise ValueError('ZIP')
@@ -67,4 +67,16 @@ with tempfile.TemporaryDirectory() as temp:
                 run('xvfb-run','-a','-s','-screen 0 '+resolution+'x24','java','-Djava.awt.headless=false',
                     '-Dsun.java2d.uiScale='+scale,'-Duser.language='+code,'-Djava.util.prefs.userRoot='+str(tmp/code),
                     '-cp',str(checks)+os.pathsep+runtime,'varians.Localization',code,'display',scale,logical)
+    site=etree.parse("installer/updateSite.xml").getroot()
+    ns="{http://www.oxygenxml.com/ns/extension}"
+    ext=site.find(ns+"extension")
+    descriptor=etree.parse("plugin/plugin.xml").getroot()
+    if (site.tag!=ns+"extensions" or len(site)!=1 or ext.get("id")!=descriptor.get("id")
+        or ext.findtext(ns+"version")!=version or ext.findtext(ns+"type")!="plugin"
+        or ext.findtext(ns+"oxy_version")!="29.0+" or ext.find(ns+"location").get("href")!=package.name):
+        raise ValueError("Inconsistent update site")
     guard.publish(package,compiled)
+    with zipfile.ZipFile("dist/"+guard.PREFIX+"installation.zip") as kit:
+        if kit.read("updateSite.xml")!=Path("installer/updateSite.xml").read_bytes() or kit.read(package.name)!=package.read_bytes():
+            raise ValueError("Invalid local update site")
+    print("OK local update site, metadata and embedded archive")

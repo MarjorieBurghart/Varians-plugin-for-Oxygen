@@ -1,4 +1,4 @@
-# Varians for Oxygen 0.29.0
+# Varians for Oxygen 0.30.0
 
 Extension pour Oxygen XML Editor 29 de bureau, sous licence [Apache 2.0](LICENSE).
 Elle synchronise les passages TEI avec les images de plusieurs témoins, en modes Text et Author.
@@ -8,7 +8,7 @@ Le développement a bénéficié d’une assistance par IA générative.
 
 Extraire le kit d’installation, ouvrir Installer.html et suivre les indications.
 Pour un premier essai hors ligne, ouvrir demonstration/Deux-temoins.xml et choisir
-**Varians → Suivre la TEI active**. Voir le [guide](Guide-Varians-Oxygen-0.29.0.txt).
+**Varians → Suivre la TEI active**. Voir le [guide](Guide-Varians-Oxygen-0.30.0.txt).
 Le paquet est expérimental et sans certificat éditeur Oxygen.
 
 ## Développement
@@ -68,7 +68,7 @@ Pour exécuter aussi le contrôle du lecteur natif en local, lancer `node tests/
 
 Après contrôle de main, le workflow dépose les trois archives et SHA256SUMS dans une Release privée. Il relit les pièces jointes avant de publier le brouillon. Une version déjà publiée est conservée. Le numéro de version des paquets et celui du tag avancent ensemble. Les anciennes archives privées de travail ne doivent jamais être ajoutées à la distribution.
 
-## Contrôles 0.29.0
+## Contrôles 0.30.0
 
 Sous Linux, prévoir Xvfb, xauth, une police japonaise (Noto CJK) et Google Chrome.
 Lancer `python3 tests/web27.py` pour tester les deux pages hors ligne à deux largeurs.
@@ -82,6 +82,7 @@ Les tests de navigation cliquent dans les deux folios fictifs B1 et B2.
 RACCOURCIS DU PANNEAU TÉMOIN
 Avec le focus dans le panneau, Alt + ↑ ou ↓ rejoint le jalon précédent ou suivant. Maintenir Alt et Maj et appuyer sur L pour cadrer les lignes, P pour la page entière, F pour activer ou suspendre le suivi, N pour changer de page associée, R pour réessayer après un échec et V pour examiner les alertes. Les raccourcis des commandes masquées sont inactifs. Si le système intercepte une combinaison, utiliser Tab puis Espace sur le bouton. Les raccourcis ne sont pas globaux dans Oxygen.
 
-PARCOURS XINCLUDE 0.29.0
-Le lanceur automatique ouvre en mode Text deux fragments fictifs dans un dossier de démonstration isolé. Le plugin suit sept positions et passe du premier fragment au second puis revient au premier. Le témoin A reste sur A1, le témoin B passe de B1 à B2 puis revient à B1. Ne pas modifier les documents pendant le test. En cas d’interruption, vérifier les onglets temporaires avant de les fermer. Le parcours habituel Text et Author sur un fichier unique suit ce contrôle. La commande manuelle du menu seule ne lance pas cette étape supplémentaire.
-Le lanceur exige le champ multiFile du rapport final pour une nouvelle exécution. Un seul écran donne un résultat global partiel même si XInclude réussit. Le lecteur HTML ne vérifie pas ce champ. Pour le contrôler, utiliser le lanceur ou node Oxygen.cjs --review suivi du chemin du JSON. Le résultat de la relecture indique archived.
+PARCOURS XINCLUDE 0.30.0
+Le lanceur ouvre deux fragments inclus dans chapter.xml, lui-même inclus dans master.xml. Il vérifie sept positions en mode Text puis les sept mêmes en mode Author, avec retour au premier fragment dans chaque mode. Le témoin B passe de B1 à B2. A et C restent sur A1 et C1. C possède des identifiants distincts et réutilise une copie de l’image fictive de A.
+Ne pas intervenir pendant le test. En cas d’interruption, vérifier les onglets temporaires. Le parcours classique sur un fichier unique suit ce contrôle. La commande manuelle du menu seule ne lance pas cette étape supplémentaire.
+Le lanceur exige pour une nouvelle exécution 14 contrôles, dont sept par mode, deux fragments, deux niveaux et trois témoins dans multiFile. Un seul moniteur laisse le résultat global partiel. Le lecteur HTML ne vérifie pas ce champ. Utiliser le lanceur ou node Oxygen.cjs --review suivi du chemin du JSON. Une relecture est identifiée par archived.

@@ -1,7 +1,7 @@
-RECETTE SUR POSTE • VARIANS POUR OXYGEN 0.29.0
+RECETTE SUR POSTE • VARIANS POUR OXYGEN 0.30.0
 
 Préparation
-1. Installer le plugin 0.29.0 dans Oxygen XML Editor 29 de bureau, sur un poste disposant d’une licence Oxygen. Redémarrer une première fois et vérifier la présence du menu Varians.
+1. Installer le plugin 0.30.0 dans Oxygen XML Editor 29 de bureau, sur un poste disposant d’une licence Oxygen. Redémarrer une première fois et vérifier la présence du menu Varians.
 2. Enregistrer ses documents et sa disposition, fermer les documents, rattacher les panneaux et quitter Oxygen. Privilégier un profil de test. L’exercice modifie la disposition des vues.
 3. Vérifier la disponibilité de Node.js 20 ou plus récent avec la commande node --version. Sans Node.js, utiliser la commande de test local du menu Varians puis ouvrir le JSON final dans Resultats.html.
 
@@ -15,14 +15,15 @@ Pendant le test
 Garder Oxygen au premier plan. Si nécessaire, fermer l’écran de bienvenue. Ne pas modifier les vues, le zoom ou la configuration des écrans. La demande à usage unique expire après trois minutes. Une session contenant des documents ouverts est refusée. Le test démarre sur une copie de la démonstration incluse. Il ne demande ni images distantes ni déplacement physique de la souris. Les essais HTTPS et glisser-déposer restent disponibles séparément dans le menu.
 
 Résultat
-Le terminal affiche le chemin du dossier personnel Varians-Tests/Auto-… et le bilan. Retour-Varians-Oxygen-0.29.0-….json est le relevé natif à conserver. Il se consulte également dans Resultats.html. Etape-… signale une progression intermédiaire. Bilan.json résume les mesures vérifiées. Code 0 pour un parcours multiécran complet, 2 pour un seul écran, 1 pour un échec. Un retour périmé, simulé, incomplet ou d’une autre version est refusé. Après vingt minutes, le lanceur cesse d’attendre et laisse Oxygen ouvert. En cas d’échec, conserver le dossier et vérifier les messages de démarrage.
+Le terminal affiche le chemin du dossier personnel Varians-Tests/Auto-… et le bilan. Retour-Varians-Oxygen-0.30.0-….json est le relevé natif à conserver. Il se consulte également dans Resultats.html. Etape-… signale une progression intermédiaire. Bilan.json résume les mesures vérifiées. Code 0 pour un parcours multiécran complet, 2 pour un seul écran, 1 pour un échec. Un retour périmé, simulé, incomplet ou d’une autre version est refusé. Après vingt minutes, le lanceur cesse d’attendre et laisse Oxygen ouvert. En cas d’échec, conserver le dossier et vérifier les messages de démarrage.
 
 Ce test n’installe pas le plugin et ne ferme pas Oxygen. Les rapports restent locaux. Pour une analyse ultérieure, placer uniquement le fichier Retour dans un dossier privé sur Syned, hors du dépôt.
 
 Relecture d’un retour antérieur
 Depuis le dossier native, exécuter node Oxygen.cjs --review "chemin du Retour JSON".
-Les rapports locaux 0.24.0, 0.25.0, 0.26.0, 0.27.0, 0.28.0 et 0.29.0 avec leur nom d’origine sont admis. Le fichier est lu sur place. La mention archived indique une relecture. Elle ne prouve pas qu’un nouveau test a eu lieu. Les essais facultatifs avec HTTPS ou pilotage de la souris se consultent dans Resultats.html.
+Les rapports locaux 0.24.0, 0.25.0, 0.26.0, 0.27.0, 0.28.0, 0.29.0 et 0.30.0 avec leur nom d’origine sont admis. Le fichier est lu sur place. La mention archived indique une relecture. Elle ne prouve pas qu’un nouveau test a eu lieu. Les essais facultatifs avec HTTPS ou pilotage de la souris se consultent dans Resultats.html.
 
-PARCOURS XINCLUDE 0.29.0
-Le lanceur automatique ouvre en mode Text deux fragments fictifs dans un dossier de démonstration isolé. Le plugin suit sept positions et passe du premier fragment au second puis revient au premier. Le témoin A reste sur A1, le témoin B passe de B1 à B2 puis revient à B1. Ne pas modifier les documents pendant le test. En cas d’interruption, vérifier les onglets temporaires avant de les fermer. Le parcours habituel Text et Author sur un fichier unique suit ce contrôle. La commande manuelle du menu seule ne lance pas cette étape supplémentaire.
-Le lanceur exige le champ multiFile du rapport final pour une nouvelle exécution. Un seul écran donne un résultat global partiel même si XInclude réussit. Le lecteur HTML ne vérifie pas ce champ. Pour le contrôler, utiliser le lanceur ou node Oxygen.cjs --review suivi du chemin du JSON. Le résultat de la relecture indique archived.
+PARCOURS XINCLUDE 0.30.0
+Le lanceur ouvre deux fragments inclus dans chapter.xml, lui-même inclus dans master.xml. Il vérifie sept positions en mode Text puis les sept mêmes en mode Author, avec retour au premier fragment dans chaque mode. Le témoin B passe de B1 à B2. A et C restent sur A1 et C1. C possède des identifiants distincts et réutilise une copie de l’image fictive de A.
+Ne pas intervenir pendant le test. En cas d’interruption, vérifier les onglets temporaires. Le parcours classique sur un fichier unique suit ce contrôle. La commande manuelle du menu seule ne lance pas cette étape supplémentaire.
+Le lanceur exige pour une nouvelle exécution 14 contrôles, dont sept par mode, deux fragments, deux niveaux et trois témoins dans multiFile. Un seul moniteur laisse le résultat global partiel. Le lecteur HTML ne vérifie pas ce champ. Utiliser le lanceur ou node Oxygen.cjs --review suivi du chemin du JSON. Une relecture est identifiée par archived.

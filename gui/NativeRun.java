@@ -19,7 +19,7 @@ final class NativeRun {
   final OxygenExtension host;
   final javax.swing.Timer timer = new javax.swing.Timer(180, e -> tick());
   final StringBuilder log =
-      new StringBuilder("Varians pour Oxygen 0.29.0\n" + Instant.now() + "\n");
+      new StringBuilder("Varians pour Oxygen 0.30.0\n" + Instant.now() + "\n");
   final String[] modes = {PAGE_TEXT, PAGE_AUTHOR};
   WSEditor editor;
   GraphicsDevice[] devices;
@@ -262,7 +262,7 @@ final class NativeRun {
         JOptionPane.showOptionDialog(
             null,
             Lang.t("oxygen.msg.testIntro") + "\n" + Lang.t("oxygen.msg.testWarning") + "\n" + Lang.t("oxygen.msg.testWeb"),
-            "Varians · 0.29.0",
+            "Varians · 0.30.0",
             JOptionPane.DEFAULT_OPTION,
             JOptionPane.QUESTION_MESSAGE,
             null,
@@ -432,7 +432,7 @@ final class NativeRun {
    * UI.
    */
   // Drive the actual editor asynchronously. Never close a modified document.
-  final int[] route={0,1,2,3,4,5,2};
+  final int[] route={0,1,2,3,4,5,2, 0,1,2,3,4,5,2};
   int step;
   Path splitConfig;
   final Map<Path,WSEditor> fragmentEditors=new LinkedHashMap<>();
@@ -445,13 +445,17 @@ final class NativeRun {
     if(current==null || !part.equals(OxygenExtension.location(current))) return;
     if(current.isModified()) throw new IllegalStateException("Modified");
     fragmentEditors.put(part,current);
-    if(!(current.getCurrentPage() instanceof WSTextEditorPage)) {
-      if(!PAGE_TEXT.equals(current.getCurrentPageID())) current.changePage(PAGE_TEXT);
+    boolean author=step>=7;
+    String modeId=author?PAGE_AUTHOR:PAGE_TEXT;
+    if(author ? !(current.getCurrentPage() instanceof WSAuthorEditorPage)
+              : !(current.getCurrentPage() instanceof WSTextEditorPage)) {
+      if(!modeId.equals(current.getCurrentPageID())) current.changePage(modeId);
+      navigating=false;
       return;
     }
     host.poll();
     var r=host.reading;
-    if(r==null || !part.equals(r.file) || r.author || host.page!=current.getCurrentPage()) return;
+    if(r==null || !part.equals(r.file) || r.author!=author || host.page!=current.getCurrentPage()) return;
     int pos=mark(r,"BL"+line);
     int target=r.toEditor(pos);
     if(target<0) throw new IllegalStateException("Missing local anchor");
@@ -460,8 +464,8 @@ final class NativeRun {
       host.navigate(pos);
       return;
     }
-    if(host.page.getCaretOffset()!=target || r.toXml(target)!=pos) return;
-    Probe.pair(r,pos,line);
+    if(host.page.getCaretOffset()!=target || r.toXml(target)!=(author?Assembly.tagEnd(r.assembledText,pos):pos)) return;
+    Probe.pair(r,r.toXml(target),line);
     ticks=0;
     step++;
     navigating=false;
@@ -575,7 +579,7 @@ final class NativeRun {
     if (phase==Phase.MULTI) {
       host.sessions.values().removeIf(config -> Objects.equals(config,splitConfig));
       if (fragmentEditors.containsKey(host.file)) host.reset("Varians");
-      AutoRun.fail(exportDir,"XInclude "+step+"/7. Check the two temporary editors.");
+      AutoRun.fail(exportDir,"XInclude "+step+"/14. Check the two temporary editors.");
     }
     audit.clear();
     if (drag != null) {
@@ -621,7 +625,7 @@ final class NativeRun {
     }
     try {
       Files.writeString(
-          file.resolveSibling("Mesures-Oxygen-0.29.0-" + Probe.id(file.getParent()) + ".csv"),
+          file.resolveSibling("Mesures-Oxygen-0.30.0-" + Probe.id(file.getParent()) + ".csv"),
           measurements,
           StandardOpenOption.CREATE_NEW);
     } catch (Exception e) {
@@ -680,7 +684,7 @@ final class NativeRun {
                 setup,
                 "final"));
     final String evidence = automatic && step==route.length
-        ? "{\"multiFile\":{\"fragments\":2,\"witnesses\":2,\"checks\":7},"+data.substring(1) : data;
+        ? "{\"multiFile\":{\"fragments\":2,\"witnesses\":3,\"checks\":14,\"text\":7,\"author\":7,\"depth\":2},"+data.substring(1) : data;
     java.util.concurrent.CompletableFuture.supplyAsync(
             () -> {
               String text = message;
