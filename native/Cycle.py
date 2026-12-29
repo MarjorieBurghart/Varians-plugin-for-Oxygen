@@ -162,7 +162,7 @@ def cycle(old,exe,report,save):
             server.server_close()
 def main(old,exe):
     folder=Path.home()/'Varians-Tests'
-    folder.mkdir(exist_ok=True)
+    folder.mkdir(parents=True,exist_ok=True)
     target=folder/('Retour-Varians-Cycle-'+NEW+'-'+str(time.time_ns())+'.json')
     print('Retour local',target,flush=True)
     report=dict(status='incomplete',steps=[],version=NEW)
