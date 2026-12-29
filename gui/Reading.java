@@ -341,6 +341,8 @@ final class Reading {
               ? Lang.t("oxygen.msg.suspended")
               : Lang.t("oxygen.msg.unlinked");
     else if (!lines.isEmpty() && regions.isEmpty()) notice = Lang.t("oxygen.msg.noBox");
+    if (sync.diagnostics.uncertainBase || sync.diagnostics.uncertain.contains(id))
+      notice = Lang.t("oxygen.msg.identity") + (notice.isEmpty() ? "" : " · " + notice);
     return new Frame(url, label, List.copyOf(regions), false, notice);
   }
 }

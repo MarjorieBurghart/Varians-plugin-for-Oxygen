@@ -459,19 +459,21 @@ public final class Sync {
    * failed witness before building the inverse click index.
    */
   private void loadAlignments(Project project) throws Exception {
+    Witness base = project.witnesses().stream()
+        .filter(w -> w.id().equals(project.base())).findFirst().orElse(null);
     for (boolean isPivot : new boolean[] {true, false})
       for (var witness : project.witnesses())
         if (witness.alignment() != null && isPivot == witness.id().equals(project.base())) {
           if (!isPivot) diagnostics.secondary.add(witness.id());
           if (!tolerant) {
-            loadAlignment(witness, project.base(), isPivot);
+            loadAlignment(witness, base, isPivot);
             continue;
           }
           try {
             if (!isPivot && pivot.isEmpty())
               throw new IllegalArgumentException(
                   "Pivot indisponible · vérifier les lb et le JSON de base");
-            loadAlignment(witness, project.base(), isPivot);
+            loadAlignment(witness, base, isPivot);
           } catch (Exception failure) {
             if (failure instanceof InterruptedException) throw failure;
             if (isPivot) {
@@ -491,13 +493,23 @@ public final class Sync {
         }
   }
 
+  // The project selects the file. Metadata can confirm this mapping but never redirect it.
+  private boolean mismatch(Witness owner, Witness expected, Object value, String code) {
+    String name = Objects.toString(value, "");
+    if (name.isEmpty() || name.equals(expected.id()) || name.equals(expected.siglum())) return false;
+    diagnostics.uncertain.add(owner.id());
+    diagnostics.note(owner.id(), code + " · " + Lang.t("oxygen.msg.identity"),
+        name.substring(0, Math.min(80, name.length())) + " ≠ " + expected.id() + " / " + expected.siglum());
+    return true;
+  }
+
   Alerts alerts = new Alerts();
 
   /**
    * Read one alignment in file order. The nth pivot row matches the nth pivot lb. Its local line
    * number only participates in the key.
    */
-  private void loadAlignment(Witness witness, String base, boolean isPivot) throws Exception {
+  private void loadAlignment(Witness witness, Witness base, boolean isPivot) throws Exception {
     var json = (Map<?, ?>) Json.parse(Safety.text(witness.alignment(), Safety.ALIGNMENT_BYTES));
     require(json != null && json.get("meta") instanceof Map, "Métadonnées JSON absentes");
     var meta = (Map<?, ?>) json.get("meta");
@@ -505,9 +517,9 @@ public final class Sync {
         "tei-manuscript-alignment".equals(meta.get("format"))
             && "1".equals(String.valueOf(meta.get("format_version"))),
         "Format JSON non géré");
-    require(
-        witness.id().equals(meta.get("witness")) && base.equals(meta.get("base_witness")),
-        "Alignement étranger");
+    if (mismatch(witness, witness, meta.get("witness"), "witness_mismatch") && isPivot)
+      diagnostics.uncertainBase = true;
+    if (!isPivot) mismatch(witness, base, meta.get("base_witness"), "pivot_mismatch");
     int pivotIndex = 0;
     var seenLineKeys = new HashSet<String>();
     var readingOrder = new HashMap<Line, Integer>();

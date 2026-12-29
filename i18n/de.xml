@@ -175,4 +175,5 @@
   <string key="oxygen.multi.anchor">Ausgeschlossene oder wiederholte Author-Marke</string>
   <string key="oxygen.multi.cycle">Zyklische, übermäßige oder externe Einbindung</string>
   <string key="oxygen.multi.local">Lokale XML-Einbindung erforderlich</string>
+  <string key="oxygen.msg.identity">Kennung des Textzeugen oder der Basis prüfen</string>
 </translations>

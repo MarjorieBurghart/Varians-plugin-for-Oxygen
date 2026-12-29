@@ -175,4 +175,5 @@
   <string key="oxygen.multi.anchor">Author の位置マーカーが除外または重複しています</string>
   <string key="oxygen.multi.cycle">循環参照、上限超過、またはフォルダー外の参照です</string>
   <string key="oxygen.multi.local">ローカル XML の参照が必要です</string>
+  <string key="oxygen.msg.identity">証本または底本の識別情報を確認してください</string>
 </translations>

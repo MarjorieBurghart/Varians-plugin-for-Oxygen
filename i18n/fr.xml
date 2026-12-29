@@ -175,4 +175,5 @@
   <string key="oxygen.multi.anchor">Jalon Author exclu ou répété</string>
   <string key="oxygen.multi.cycle">Inclusion cyclique, excessive ou hors dossier</string>
   <string key="oxygen.multi.local">Inclusion XML locale requise</string>
+  <string key="oxygen.msg.identity">Vérifier l’identité du témoin ou du pivot</string>
 </translations>

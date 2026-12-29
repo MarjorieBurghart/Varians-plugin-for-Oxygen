@@ -175,4 +175,5 @@
   <string key="oxygen.multi.anchor">Excluded or repeated Author milestone</string>
   <string key="oxygen.multi.cycle">Cyclic, excessive or out-of-folder inclusion</string>
   <string key="oxygen.multi.local">Local XML inclusion required</string>
+  <string key="oxygen.msg.identity">Check witness or pivot identity</string>
 </translations>
