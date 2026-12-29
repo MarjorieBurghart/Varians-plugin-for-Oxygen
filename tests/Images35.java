@@ -73,19 +73,23 @@ public final class Images35 {
     var v2=Resources.manifest("{\"sequences\":[{\"canvases\":[{},{\"images\":[{\"resource\":{\"@id\":\"https://example.org/v2\"}}]}]}]}","");
     check(v2.get(0).ordinal()==1 && v2.get(0).id().equals("iiif-0002"),"v2 raw ID vs surface");
     String all=iiif("","");
-    expect(load(all,ref("three"),ref("one"),ref("two")),remote+"c.jpg",remote+"a.jpg",remote+"b.jpg");
+    expect(load(all,ref("three"),ref("one"),ref("two")),remote+"svc/c/full/max/0/default.jpg",remote+"svc/a/full/max/0/default.jpg",remote+"svc/b/full/max/0/default.jpg");
     expect(load(all,ref("one"),ref("one"),"\"label\":\"2r\""),"","","");
-    expect(load(all,"\"image\":{\"service\":\"https://example.org/svc/b\"}","\"label\":\"1r\"",""),remote+"b.jpg",remote+"a.jpg","");
+    expect(load(all,"\"image\":{\"service\":\"https://example.org/svc/b\"}","\"label\":\"1r\"",""),remote+"svc/b/full/max/0/default.jpg",remote+"svc/a/full/max/0/default.jpg","");
     expect(load(iiif("","<pageLink page='p1' canvas='https://example.org/two'/><ocrLink file='ocr/x.xml' canvas='https://example.org/one'/>"),
-        ref("one"),"\"alto_source_file\":\"ocr/x.xml\"",ref("two")),remote+"b.jpg",remote+"a.jpg","");
-    expect(load(iiif("selectionMode='selected'","<canvas ref='https://example.org/two'/>"),ref("one"),ref("two"),""),"",remote+"b.jpg","");
+        ref("one"),"\"alto_source_file\":\"ocr/x.xml\"",ref("two")),remote+"svc/b/full/max/0/default.jpg",remote+"svc/a/full/max/0/default.jpg","");
+    expect(load(iiif("selectionMode='selected'","<canvas ref='https://example.org/two'/>"),ref("one"),ref("two"),""),"",remote+"svc/b/full/max/0/default.jpg","");
     var dir=Files.createDirectories(root.resolve("iiif/local/A"));
     String name="0123456789abcdef0123456789abcdef.png";
     Files.copy(root.resolve("a.png"),dir.resolve(name));
     Files.writeString(dir.resolve("index.json"),"""
         {"format":"varians-iiif-local-1","images":{"key":{"source":"https://example.org/svc/a/full/max/0/default.jpg","file":"%s"}}}
         """.formatted(name));
-    expect(load(iiif("localCopy='true'",""),ref("one"),ref("two"),ref("three")),dir.resolve(name).toUri().toString(),remote+"b.jpg",remote+"c.jpg");
+    expect(load(iiif("localCopy='true'",""),ref("one"),ref("two"),ref("three")),dir.resolve(name).toUri().toString(),remote+"svc/b/full/max/0/default.jpg",remote+"svc/c/full/max/0/default.jpg");
+    var weak=load(all,"\"image\":{\"label\":\"1r\"}","\"image\":{\"id\":\"https://example.org/stale\",\"label\":\"1r\"}","\"image\":{\"url\":\"https://EXAMPLE.org/svc/b/full/800,/0/default.jpg#x\"}");
+    expect(weak,remote+"svc/a/full/max/0/default.jpg","",remote+"svc/b/full/max/0/default.jpg");
+    check(weak.sync.backup(remote+"svc/b/full/max/0/default.jpg").equals(remote+"b.jpg"),"direct derivative as backup");
+    expect(load("","\"image\":{\"type\":\"file\",\"path\":\"deleted.png\",\"remote_iiif\":{\"type\":\"iiif\",\"image\":\"https://example.org/c\"}}","",""),remote+"c",root.resolve("xml/wrong.png").toUri().toURL().toString(),root.resolve("xml/wrong.png").toUri().toURL().toString());
     var sample=Path.of("exemple-02/project.xml").toRealPath();
     var part=sample.resolveSibling("part.xml");
     var r=new Reading(part,sample,Files.readString(part),null);

@@ -27,9 +27,14 @@ final class ImagePolicy {
   }
 
   static String labelText(Object value){
-    if(value instanceof Map<?,?> m)
-      return labelText(m.containsKey("@value")?m.get("@value"):m.values().stream().findFirst().orElse(null));
-    return str(first(value));
+    if(value instanceof List<?>)return labelText(first(value));
+    if(value instanceof Map<?,?> m){
+      for(String k:List.of("@value","fr","en","none","und"))
+        if(m.containsKey(k))return labelText(m.get(k));
+      for(Object v:m.values()){String text=labelText(v); if(!text.isBlank())return text;}
+      return "";
+    }
+    return str(value);
   }
 
   static String request(String service,int version){
@@ -83,7 +88,17 @@ final class ImagePolicy {
         .digest(data.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
   }
 
-  String url(Canvas c){return copies.getOrDefault(c.id(),c.url());}
+  final Map<String,String> alternatives=new HashMap<>();
+  private String prefer(String primary,String backup){
+    if(primary.isEmpty())return backup;
+    if(!backup.isEmpty()&&!backup.equals(primary))
+      alternatives.merge(primary,backup,(a,b)->a.equals(b)?a:"");
+    return primary;
+  }
+  String url(Canvas c){
+    String remote=prefer(request(c.service(),c.version()),c.image());
+    return prefer(copies.getOrDefault(c.id(),""),remote);
+  }
 
   void configure(Element images) throws Exception {
     String source=a(images,"manifest").strip();
@@ -165,31 +180,39 @@ final class ImagePolicy {
     String kind=or(str(im.get("type")),str(im.get("kind"))).strip().toLowerCase(Locale.ROOT);
     if(kind.equals("file")){
       String file=or(str(im.get("path")),str(im.get("file")));
-      return file.isBlank()?"":root.resolve(file).normalize().toUri().toString();
+      var remote=map(im.get("remote_iiif"));
+      String backup="iiif".equals(remote.get("type"))?inline(Map.of("image",remote)):"";
+      if(file.isBlank()) return backup;
+      Path local=root.resolve(file).normalize();
+      if(!backup.isEmpty()&&!Files.isRegularFile(local))return backup;
+      return prefer(local.toUri().toString(),backup);
     }
     if(!kind.isEmpty() && !kind.equals("iiif"))return "";
-    for(String attr:List.of("image","url","id")){
-      String address=web(str(im.get(attr)));
-      if(!address.isEmpty()) return address;
-    }
     String v=or(str(im.get("iiif_version")),str(im.get("version")));
-    return request(web(str(im.get("service"))),v.equals("3")?3:v.equals("1")?1:2);
+    String direct=web(or(str(im.get("image")),or(str(im.get("url")),str(im.get("id")))));
+    return prefer(request(web(str(im.get("service"))),v.equals("3")?3:v.equals("1")?1:2),direct);
   }
 
   private static String uri(String value){
-    String s=value.strip().replaceFirst("#.*$","");
+    String s=value.strip();
     try{
       URI u=URI.create(s);
-      if(u.getHost()!=null){
-        String host=u.getHost();
-        int i=s.indexOf(host,s.indexOf("//")+2);
-        s=s.substring(0,i)+host.toLowerCase(Locale.ROOT)+s.substring(i+host.length());
-      }
+      if(u.getRawAuthority()!=null && u.getScheme()!=null)
+        return u.getScheme().toLowerCase(Locale.ROOT)+"://"+u.getRawAuthority().toLowerCase(Locale.ROOT)
+            +u.getRawPath().replaceFirst("/+$","")+(u.getRawQuery()==null?"":"?"+u.getRawQuery());
     }catch(IllegalArgumentException ex){return "";}
     return s.replaceFirst("/+$","");
   }
-  private static String service(String s){
-    return uri(s).replaceFirst("/(?:full|square|(?:pct:)?[0-9.,]+)/(?:full|max|[!^]?[0-9.,]+)/!?[0-9.]+/(?:default|native|color|gray|bitonal)[.][a-z]+$","");
+  private static String identity(String s){
+    int q=s.indexOf('?');
+    String path=q<0?s:s.substring(0,q);
+    return path.replaceFirst("(?i)/(?:full|square|pct:[0-9.]+|(?:[0-9]*,){3}[0-9]+)/"+
+        "(?:full|max|pct:[0-9.]+|!?[0-9]*,[0-9]*)/!?[0-9]+(?:[.][0-9]+)?/"+
+        "(?:default|native|color|gr[ae]y|bitonal)[.](?:jpe?g|png|webp|tiff?|jp2)$","")+(q<0?"":s.substring(q));
+  }
+  private static String derived(String url){
+    String k=identity(url);
+    return k.equals(url)?"":k;
   }
   private static String label(String s){
     String k=Normalizer.normalize(s,Normalizer.Form.NFKC).strip().toLowerCase(Locale.ROOT).replaceAll("\\s+"," ");
@@ -215,40 +238,48 @@ final class ImagePolicy {
       var labels=new HashMap<String,Set<String>>();
       for(Canvas c:canvases.values()){
         add(ids,uri(c.id()),c.id());
-        add(services,service(c.service()),c.id());
-        add(images,uri(c.image()),c.id());
+        add(services,uri(c.service()),c.id());
+        add(services,derived(uri(c.image())),c.id());
+        add(images,identity(uri(c.image())),c.id());
         add(labels,label(c.label()),c.id());
       }
+      var pageIds=new HashSet<String>();
+      for(Object obj:pages)require(pageIds.add(str(map(obj).get("id"))),"duplicate_page");
+      require(pageIds.containsAll(manual.keySet()),"unknown_page_link");
       var claims=new HashMap<String,List<Integer>>();
       for(int i=0;i<urls.length;i++){
         var p=map(pages.get(i));
         String pid=str(p.get("id"));
         var image=map(p.get("image"));
-        var blocks=List.of(p,map(p.get("iiif")),image,map(image.get("remote_iiif")));
+        var blocks=List.of(map(p.get("iiif")),image,map(image.get("remote_iiif")));
         var refs=new HashSet<String>();
         var svc=new HashSet<String>();
         var pics=new HashSet<String>();
-        boolean explicit=false;
+        var byLabel=new HashSet<String>();
+        find(byLabel,labels,label(str(p.get("label"))));
+        String key=str(p.get("iiif_canvas_key"));
+        boolean explicit=!key.isBlank();
+        find(refs,ids,uri(key));
         for(var block:blocks){
-          for(String attr:List.of("iiif_canvas_key","canvas","@id","id")){
-            if(block==p && attr.equals("id"))continue;
+          for(String attr:List.of("canvas","@id","id")){
             String value=str(block.get(attr));
             if(value.isBlank())continue;
-            if(attr.contains("canvas"))explicit=true;
+            explicit=true;
             find(refs,ids,uri(value));
           }
-          find(svc,services,service(str(block.get("service"))));
-          for(String attr:List.of("image","url","id","@id")){
-            if(!(block.get(attr) instanceof String value))continue;
-            find(pics,images,uri(value));
-            find(svc,services,service(value));
+          find(byLabel,labels,label(str(block.get("label"))));
+          find(svc,services,uri(str(block.get("service"))));
+          for(String attr:List.of("image","url")){
+            String value=uri(str(block.get(attr)));
+            find(pics,images,identity(value));
+            find(svc,services,derived(value));
           }
         }
         Set<String> choices=manual.containsKey(pid)?Set.of(manual.get(pid)):
             !refs.isEmpty()?refs:!svc.isEmpty()?svc:pics;
         String file=str(p.get("alto_source_file"));
         if(choices.isEmpty()&&!file.isBlank())choices=ocr.getOrDefault(resolve(file),Set.of());
-        if(choices.isEmpty()&&!explicit)choices=labels.getOrDefault(label(str(p.get("label"))),Set.of());
+        if(choices.isEmpty()&&!explicit)choices=byLabel;
         if(choices.size()==1)
           claims.computeIfAbsent(choices.iterator().next(),k->new ArrayList<>()).add(i);
         else if(choices.size()>1) warnings.add("ambiguous_canvas · "+id+" · "+pid);

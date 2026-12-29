@@ -25,6 +25,16 @@ public final class Sync {
   private final Bindings bindings;
   private final Set<Line> suppressed = new HashSet<>();
   private final Set<String> disabled = new HashSet<>(), limited = new HashSet<>();
+  String backup(String url){
+    String answer="";
+    for(var policy:bindings.policies.values()){
+      String candidate=policy.alternatives.get(url);
+      if(candidate==null) continue;
+      if(candidate.isEmpty() || !answer.isEmpty() && !answer.equals(candidate))return "";
+      answer=candidate;
+    }
+    return answer;
+  }
   boolean suppressed(Line line){return suppressed.contains(line);}
   Diagnostics diagnostics = new Diagnostics();
   private boolean tolerant;

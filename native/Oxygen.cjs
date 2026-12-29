@@ -13,7 +13,7 @@ function verify(raw, name, started, expected=version) {
     throw Error('Rapport ancien, simulé, incomplet ou incompatible.');
   const multi=expected===version && v.multiFile;
   if(expected===version && (started>0 || multi!=null) &&
-     (multi?.fragments!==2 || multi?.witnesses!==3 || multi?.checks!==14 || multi?.text!==7 || multi?.author!==7 || multi?.depth!==2 || multi?.segments!==2 || multi?.pivots!=='A/B' || multi?.imagePolicy!==true))
+     (multi?.fragments!==2 || multi?.witnesses!==3 || multi?.checks!==14 || multi?.text!==7 || multi?.author!==7 || multi?.depth!==2 || multi?.segments!==2 || multi?.pivots!=='A/B' || multi?.imagePolicy!==true || multi?.imageHashes!==42))
     throw Error('Contrôle XInclude absent ou incomplet.');
   const result=bundle(raw);
   if(multi) result.summary+='\nXInclude · 2 segments A/B · 2 niveaux · 3 témoins · Text 7/7 · Author 7/7';

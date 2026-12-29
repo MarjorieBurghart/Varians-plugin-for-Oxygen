@@ -684,7 +684,7 @@ final class NativeRun {
                 setup,
                 "final"));
     final String evidence = automatic && step==route.length
-        ? "{\"multiFile\":{\"fragments\":2,\"witnesses\":3,\"checks\":14,\"text\":7,\"author\":7,\"depth\":2,\"segments\":2,\"pivots\":\"A/B\",\"imagePolicy\":true},"+data.substring(1) : data;
+        ? "{\"multiFile\":{\"fragments\":2,\"witnesses\":3,\"checks\":14,\"text\":7,\"author\":7,\"depth\":2,\"segments\":2,\"pivots\":\"A/B\",\"imagePolicy\":true,\"imageHashes\":42},"+data.substring(1) : data;
     java.util.concurrent.CompletableFuture.supplyAsync(
             () -> {
               String text = message;

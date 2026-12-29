@@ -123,7 +123,9 @@ final class Probe {
       String image=id+(separate && id.equals("B")?"2":"1")+".png";
       int y=171+(id.equals("B")?150*(line%3):128*line);
       if(id.equals("C"))image="iiif/local/C/0000000000000000000000000000000c.png";
+      String expected=hashes.get(id.equals("C")?"A1.png":image);
       if(!frame.url().startsWith("file:") || !frame.url().endsWith("/"+image) || !frame.label().equals(key)
+          || !expected.equals(ProjectEdit.hash(Path.of(URI.create(frame.url()))))
           || frame.regions().size()!=1 || frame.regions().get(0).position()!=target
           || frame.regions().get(0).box().y()!=y || !r.sync.positions(id,key).equals(List.of(target)))
         throw new IllegalStateException("Segment inverse "+id+" "+key);
