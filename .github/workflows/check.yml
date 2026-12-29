@@ -3,6 +3,18 @@ on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
+  status:
+    if: github.event_name == 'push' && github.repository == 'MarjorieBurghart/Varians-plugin-for-Oxygen'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: read
+    steps:
+      - name: Read current Pages configuration
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pages" --jq '{html_url,build_type,source,cname,public}' || echo "Pages configuration unavailable"
+          curl -sS --max-time 30 -o /dev/null -w 'Anonymous catalogue HTTP %{http_code}' https://marjorieburghart.github.io/Varians-plugin-for-Oxygen/updateSite.xml || true
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -52,22 +64,53 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v0.30.0 --pattern Varians-Oxygen-0.30.0-installation.zip --dir "$RUNNER_TEMP"
-          python3 tests/lifecycle.py dist "$RUNNER_TEMP/catalog" "$RUNNER_TEMP/Varians-Oxygen-0.30.0-installation.zip" "$RUNNER_TEMP/sdk"
+          gh release download v0.31.0 --pattern Varians-Oxygen-0.31.0-installation.zip --dir "$RUNNER_TEMP"
+          python3 tests/lifecycle.py dist "$RUNNER_TEMP/catalog" "$RUNNER_TEMP/Varians-Oxygen-0.31.0-installation.zip" "$RUNNER_TEMP/sdk"
+          python3 tests/probe32.py dist "$RUNNER_TEMP/sdk"
+          python3 tests/cycle32.py dist "$RUNNER_TEMP/Varians-Oxygen-0.31.0-installation.zip"
           (cd "$RUNNER_TEMP/catalog" && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: varians-oxygen-0.31.0
+          name: varians-oxygen-0.32.0
           path: |
-            dist/Varians-Oxygen-0.31.0-plugin.zip
-            dist/Varians-Oxygen-0.31.0-installation.zip
-            dist/Varians-Oxygen-0.31.0-sources.zip
+            dist/Varians-Oxygen-0.32.0-plugin.zip
+            dist/Varians-Oxygen-0.32.0-installation.zip
+            dist/Varians-Oxygen-0.32.0-sources.zip
             dist/SHA256SUMS
           if-no-files-found: error
           retention-days: 14
-  release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private
+  windows:
     needs: verify
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v4
+        with:
+          name: varians-oxygen-0.32.0
+          path: dist
+      - name: Verify the JVM probe on Windows with the Oxygen SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir sdk
+          while read -r hash file; do
+            artifact="${file%.jar}"
+            if [ "$artifact" = api ]; then artifact=oxygen; fi
+            curl -fsSL --retry 3 --max-time 100 -o "sdk/$file" "https://www.oxygenxml.com/maven/com/oxygenxml/$artifact/29.0.0.0/$artifact-29.0.0.0.jar"
+          done < sdk.sha256
+          (cd sdk && sha256sum -c ../sdk.sha256)
+          (cd dist && sha256sum -c SHA256SUMS)
+          python tests/probe32.py dist sdk
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'MarjorieBurghart/Varians-plugin-for-Oxygen' && github.event.repository.private == false
+    needs: [verify, windows]
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
@@ -77,34 +120,34 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: varians-oxygen-0.31.0
+          name: varians-oxygen-0.32.0
           path: packages
-      - name: Publish the tested version once in the private repository
+      - name: Publish the tested version once in the public repository
         working-directory: packages
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag=v0.31.0
-          files=(Varians-Oxygen-0.31.0-{plugin,installation,sources}.zip SHA256SUMS)
+          tag=v0.32.0
+          files=(Varians-Oxygen-0.32.0-{plugin,installation,sources}.zip SHA256SUMS)
           sha256sum --strict -c SHA256SUMS
           test "$(wc -l < SHA256SUMS)" -eq 3
           for f in "${files[@]:0:3}"; do
             grep -Fxq "$(sha256sum "$f")" SHA256SUMS
           done
-          test "$(gh api "repos/$GH_REPO" --jq .private)" = true
+          test "$(gh api "repos/$GH_REPO" --jq .private)" = false
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Release already exists. Preserving existing assets."
             exit 0
           fi
           test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Varians for Oxygen 0.31.0" --notes "Oxygen XML Editor 29 desktop. Extract the installation ZIP and open Installer.html. SHA256SUMS covers all three packages. Tested with the SDK and a simulated host and Swing windows on Xvfb. Native desktop validation pending." "${files[@]}"
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Varians for Oxygen 0.32.0" --notes "Oxygen XML Editor 29 desktop. Extract the installation ZIP and open Installer.html. SHA256SUMS covers all three packages. Tested with the SDK and a simulated host and Swing windows on Xvfb. Native desktop validation pending." "${files[@]}"
           gh release download "$tag" --dir "$RUNNER_TEMP/verify"
           for f in "${files[@]}"; do cmp "$f" "$RUNNER_TEMP/verify/$f"; done
           gh release edit "$tag" --draft=false
           gh release view "$tag" --json url,assets,tagName,isDraft
-      - name: Record checksums and prepare temporary text copies for the private backup
+      - name: Record checksums and prepare temporary text copies of published assets for backup
         working-directory: packages
         env:
           GH_TOKEN: ${{ github.token }}
@@ -113,13 +156,13 @@ jobs:
           set -euo pipefail
           cat SHA256SUMS
           # No branch or tag is created for the temporary Git objects.
-          for f in Varians-Oxygen-0.31.0-{plugin,installation,sources}.zip; do
+          for f in Varians-Oxygen-0.32.0-{plugin,installation,sources}.zip; do
             oid=$(base64 -w0 "$f" | jq -Rs '{content:.,encoding:"utf-8"}' | gh api "repos/$GH_REPO/git/blobs" --input - --jq .sha)
             echo "Syned $f $oid"
           done
   catalogue:
-    if: always() && github.ref == 'refs/heads/main' && github.event.repository.private && needs.verify.result == 'success' && (needs.release.result == 'success' || github.event_name == 'workflow_dispatch')
-    needs: [verify, release]
+    if: always() && github.ref == 'refs/heads/main' && github.repository == 'MarjorieBurghart/Varians-plugin-for-Oxygen' && github.event.repository.private == false && needs.verify.result == 'success' && needs.windows.result == 'success' && (needs.release.result == 'success' || github.event_name == 'workflow_dispatch')
+    needs: [verify, windows, release]
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
@@ -136,10 +179,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = true
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = false
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v0.31.0" --jq .sha)" = "$GITHUB_SHA"
-          gh release download v0.31.0 --dir dist
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v0.32.0" --jq .sha)" = "$GITHUB_SHA"
+          gh release download v0.32.0 --dir dist
           (cd dist && sha256sum -c SHA256SUMS)
           python3 tests/lifecycle.py dist "$RUNNER_TEMP/catalog"
           (cd "$RUNNER_TEMP/catalog" && sha256sum -c SHA256SUMS)
@@ -152,6 +195,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          curl -sS --max-time 30 -o /dev/null -w 'Anonymous catalogue HTTP %{http_code}\\n' https://marjorieburghart.github.io/Varians-plugin-for-Oxygen/updateSite.xml || true
           endpoint="repos/$GITHUB_REPOSITORY/pages"
           if ! gh api "$endpoint" > /tmp/site.json; then
             jq -e '.status == "404" or .message == "Not Found"' /tmp/site.json >/dev/null
@@ -186,7 +230,7 @@ jobs:
         run: |
           set -euo pipefail
           curl --retry 5 --retry-all-errors -fsS "${URL%/}/SHA256SUMS" -o SHA256SUMS
-          for n in LICENSE NOTICE index.html updateSite.xml Varians-Oxygen-0.31.0-plugin.zip; do
+          for n in LICENSE NOTICE index.html updateSite.xml Varians-Oxygen-0.32.0-plugin.zip; do
             curl -fsS "${URL%/}/$n" -o "$n"
             grep -Fxq "$(sha256sum "$n")" SHA256SUMS
           done

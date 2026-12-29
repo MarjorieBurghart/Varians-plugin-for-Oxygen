@@ -14,10 +14,10 @@
 !/build_plugin.py
 !/guard.py
 !/test_guard.py
-!/Quickstart-0.31.0.md
-!/Guide-Varians-Oxygen-0.31.0.txt
-!/Simulation-Retour-0.31.0.json
-!/Simulation-Swing-0.31.0.csv
+!/Quickstart-0.32.0.md
+!/Guide-Varians-Oxygen-0.32.0.txt
+!/Simulation-Retour-0.32.0.json
+!/Simulation-Swing-0.32.0.csv
 !/plugin/plugin.xml
 !/installer/Installer.html
 !/installer/Resultats.html
@@ -104,3 +104,5 @@
 !/native/Cycle.py
 !/tests/lifecycle.py
 !/tests/Load.java
+!/tests/probe32.py
+!/tests/cycle32.py
