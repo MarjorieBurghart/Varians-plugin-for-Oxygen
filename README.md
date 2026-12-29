@@ -1,4 +1,4 @@
-# Varians for Oxygen 0.26.0
+# Varians for Oxygen 0.27.0
 
 Extension pour Oxygen XML Editor 29 de bureau, sous licence [Apache 2.0](LICENSE).
 Elle synchronise les passages TEI avec les images de plusieurs témoins, en modes Text et Author.
@@ -8,7 +8,7 @@ Le développement a bénéficié d’une assistance par IA générative.
 
 Extraire le kit d’installation, ouvrir Installer.html et suivre les indications.
 Pour un premier essai hors ligne, ouvrir demonstration/Deux-temoins.xml et choisir
-**Varians → Suivre la TEI active**. Voir le [guide](Guide-Varians-Oxygen-0.26.0.txt).
+**Varians → Suivre la TEI active**. Voir le [guide](Guide-Varians-Oxygen-0.27.0.txt).
 Le paquet est expérimental et sans certificat éditeur Oxygen.
 
 ## Développement
@@ -58,7 +58,7 @@ Chaque catalogue XML regroupe 15 chaînes partagées avec Varians et 156 chaîne
 
 ## Validation
 
-Le [workflow GitHub Actions](https://github.com/MarjorieBurghart/Varians-plugin-for-Oxygen/actions/workflows/check.yml) vérifie les sources, les rapports simulés et les empreintes des sept JAR du SDK. Il compile avec Java 21 et exécute les tests Swing hors écran puis dans des fenêtres sur un écran virtuel Xvfb. Pour reproduire cette seconde étape sous Linux, lancer `VARIANS_DISPLAY_TEST=1 xvfb-run -a python3 build_plugin.py /chemin/vers/SDK`. Il produit les archives du plugin, de l’installation et des sources. Les JAR Oxygen restent extérieurs aux livrables.
+Le [workflow GitHub Actions](https://github.com/MarjorieBurghart/Varians-plugin-for-Oxygen/actions/workflows/check.yml) vérifie les sources, les rapports simulés et les empreintes des sept JAR du SDK. Il compile avec Java 21 et exécute les tests Swing hors écran puis dans des fenêtres sur un écran virtuel Xvfb. Pour reproduire cette seconde étape sous Linux, lancer `VARIANS_DISPLAY_TEST=1 python3 build_plugin.py /chemin/vers/SDK`. Il produit les archives du plugin, de l’installation et des sources. Les JAR Oxygen restent extérieurs aux livrables.
 
 Pour le test distinct dans l’application installée, suivre la [procédure sur poste](native/LISEZ-MOI.txt). Sur Windows, lancer native/Test-Oxygen.cmd depuis le kit extrait. Le lanceur emploie Node.js et appelle uniquement la recette locale. Les rapports ne sont jamais transmis automatiquement.
 
@@ -67,3 +67,14 @@ Pour exécuter aussi le contrôle du lecteur natif en local, lancer `node tests/
 ## Livraisons
 
 Après contrôle de main, le workflow dépose les trois archives et SHA256SUMS dans une Release privée. Il relit les pièces jointes avant de publier le brouillon. Une version déjà publiée est conservée. Le numéro de version des paquets et celui du tag avancent ensemble. Les anciennes archives privées de travail ne doivent jamais être ajoutées à la distribution.
+
+## Contrôles 0.27.0
+
+Sous Linux, prévoir Xvfb, xauth, une police japonaise (Noto CJK) et Google Chrome.
+Lancer `python3 tests/web27.py` pour tester les deux pages hors ligne à deux largeurs.
+Le test injecte uniquement une simulation dans des copies temporaires des pages.
+Les commandes essentielles, l’état et le tableau suivent la langue choisie. Le journal
+technique et le guide long restent en français. Le choix du navigateur est indépendant
+de la langue du plugin. Les fenêtres Swing sont testées à 1280 × 800 (100 %) et
+1920 × 1200 (200 %). Les assertions de largeur portent sur Suivre, Lignes et Page.
+Les tests de navigation cliquent dans les deux folios fictifs B1 et B2.

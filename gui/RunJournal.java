@@ -84,7 +84,7 @@ final class RunJournal {
     String previous;
 
     Target(Path dir, String id) {
-      path = dir.resolve("Etape-Varians-Oxygen-0.26.0-" + id + ".json");
+      path = dir.resolve("Etape-Varians-Oxygen-0.27.0-" + id + ".json");
     }
 
     boolean same() throws Exception {
@@ -158,7 +158,7 @@ final class RunJournal {
                       Files.isDirectory(p, LinkOption.NOFOLLOW_LINKS)
                           && p.getFileName()
                               .toString()
-                              .matches("Recette-0\\.(1[6789]|20|21|22|23|24|25|26)\\.0-\\d+"))
+                              .matches("Recette-0\\.(1[6789]|20|21|22|23|24|25|26|27)\\.0-\\d+"))
               .toList()) {
         String suffix = d.getFileName().toString().substring(8);
         for (String prefix : List.of("Retour-", "Etape-")) {
@@ -186,7 +186,7 @@ final class RunJournal {
     boolean partial = file.getFileName().toString().startsWith("Etape-");
     String name =
         (partial ? "Etape-" : "Retour-") + "Varians-Oxygen-" + version + "-" + id + ".json";
-    if (!Set.of("0.16.0", "0.17.0", "0.18.0", "0.19.0", "0.20.0", "0.21.0", "0.22.0", "0.23.0", "0.24.0", "0.25.0", "0.26.0")
+    if (!Set.of("0.16.0", "0.17.0", "0.18.0", "0.19.0", "0.20.0", "0.21.0", "0.22.0", "0.23.0", "0.24.0", "0.25.0", "0.26.0", "0.27.0")
             .contains(version)
         || !id.matches("\\d+")
         || !name.equals(file.getFileName().toString())

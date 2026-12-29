@@ -15,7 +15,13 @@ public class Localization {
     } catch (IllegalArgumentException ex) {
       if (!Lang.t("oxygen.tech.pivot").equals(ex.getMessage())) throw ex;
     }
-    if (args.length==2) {
+    if (args.length==4) {
+      var screen=java.awt.Toolkit.getDefaultToolkit().getScreenSize();
+      double factor=java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment()
+          .getDefaultScreenDevice().getDefaultConfiguration().getDefaultTransform().getScaleX();
+      if (factor!=Integer.parseInt(args[2]) || !args[3].equals(screen.width+"x"+screen.height))
+        throw new AssertionError(screen+" scale "+factor);
+      System.out.println("OK geometry "+screen+" scale "+factor);
       SwingUtilities.invokeAndWait(Localization::desktop);
       System.out.println("OK display "+Lang.current+" resize, page, lines, follow, help, close");
       return;
@@ -69,6 +75,13 @@ public class Localization {
         p.doLayout();
         if (!p.isShowing() || p.picture.getHeight()<=0 || p.follow.getWidth()<=0)
           throw new AssertionError("layout "+width);
+        for (AbstractButton item : java.util.List.of(p.follow,p.lines,p.page)) {
+          var visible=item.getVisibleRect();
+          if (!item.isShowing() || visible.width<item.getPreferredSize().width ||
+              visible.height<item.getPreferredSize().height ||
+              item.getFont().canDisplayUpTo(item.getText())!=-1)
+            throw new AssertionError("clipped or unsupported "+item.getText()+" "+visible+" "+item.getPreferredSize());
+        }
         p.page.doClick(0);
         if (p.picture.automatic || !p.page.isSelected()) throw new AssertionError("page");
         p.lines.doClick(0);
@@ -82,6 +95,10 @@ public class Localization {
       d.setVisible(true);
       var pane=(JScrollPane)d.getContentPane().getComponent(0);
       var body=(JTextArea)pane.getViewport().getView();
+      if(body.getFont().canDisplayUpTo(body.getText())!=-1 ||
+          d.getWidth()>java.awt.Toolkit.getDefaultToolkit().getScreenSize().width ||
+          d.getHeight()>java.awt.Toolkit.getDefaultToolkit().getScreenSize().height)
+        throw new AssertionError("help glyphs or size "+Lang.current);
       if (!d.isShowing() || body.isEditable() || body.getText().contains("{") ||
           !d.getTitle().contains(Lang.t("menu.help"))) throw new AssertionError("help");
       for (String id : java.util.List.of("active","follow","diagnose"))
