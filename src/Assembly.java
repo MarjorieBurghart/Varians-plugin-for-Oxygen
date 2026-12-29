@@ -19,6 +19,8 @@ public final class Assembly {
   private final Map<Path, List<Piece>> byFile = new HashMap<>();
   private final Set<Path> stack = new HashSet<>();
   private final Path root;
+  private final Map<Path,Path> parents = new LinkedHashMap<>();
+  Map<Path,Path> parents() { return Collections.unmodifiableMap(parents); }
   private Map<Path, String> live = Map.of();
   private static final String XI = "http://www.w3.org/2001/XInclude";
 
@@ -180,6 +182,7 @@ public final class Assembly {
       append(file, s, from, range[0]);
       Path child =
           Path.of(file.toUri().resolve(a(element, "href").replace(" ", "%20"))).toRealPath();
+      parents.putIfAbsent(child,file);
       expand(child, a(element, "xpointer"));
       from = range[1];
     }

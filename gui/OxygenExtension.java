@@ -554,6 +554,16 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
       }
       if (reading != null) {
         int position = reading.toXml(page.getCaretOffset());
+        // A master in Author mode can expose milestones of several included documents.
+        if (reading.needsSegment(position)) {
+          for (var panel : panels()) panel.update(null,-1);
+          reading=null;
+          baseline=null;
+          last=-2;
+          ticket++;
+          scheduleIndex(ed);
+          return;
+        }
         layouts.edition(reading);
         if (position != last) {
           last = position;
@@ -733,6 +743,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
     due = 0;
     var xml = content(ed, page);
     var markers = page instanceof WSAuthorEditorPage a ? author(a) : null;
+    int caret=page.getCaretOffset();
     int id = ticket;
     Path path = file, config = sessions.get(path);
     Reading previous = baseline;
@@ -740,7 +751,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
         worker.submit(
             () -> {
               try {
-                var result = new Reading(path, config, xml, markers, previous);
+                var result = new Reading(path, config, xml, markers, previous, caret);
                 SwingUtilities.invokeLater(
                     () -> {
                       if (ticket == id && !closed) {

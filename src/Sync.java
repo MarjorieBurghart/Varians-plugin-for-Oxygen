@@ -34,7 +34,23 @@ public final class Sync {
 
   /** Build an interactive index. Report a broken witness while keeping other witnesses usable. */
   static Sync consult(Path config, String xml) throws Exception {
-    return new Sync(Project.read(config), xml, new Bindings(config, true), true);
+    return fromBuffer(config, xml, true);
+  }
+
+  private static Sync fromBuffer(Path config,String xml,boolean tolerant) throws Exception {
+    var p=Project.read(config);
+    var assembly=Assembly.open(p.edition());
+    var plan=new Segments(config,p,assembly);
+    require(!plan.split() || assembly.xml().equals(xml), "Assemblage sans provenance des parties");
+    return select(config,xml,assembly,plan,plan.master,tolerant);
+  }
+
+  static Sync select(Path config, String xml, Assembly assembly, Segments plan,
+                     Path segment, boolean tolerant) throws Exception {
+    var bindings = new Bindings(config,tolerant);
+    bindings.warnings.addAll(plan.notes);
+    return new Sync(plan.projects.get(segment),xml,bindings,tolerant,
+        pos -> !plan.split() || plan.owner(assembly.origin(pos).file()).equals(segment));
   }
 
   private final Map<String, NavigableMap<Integer, Boolean>> gaps = new HashMap<>();
@@ -83,12 +99,14 @@ public final class Sync {
   /** Read the saved edition and validate the project in strict mode. */
   public static Sync project(Path config) throws Exception {
     var p = Project.read(config);
-    return new Sync(p, Assembly.open(p.edition()).xml(), new Bindings(config));
+    var assembly=Assembly.open(p.edition());
+    var plan=new Segments(config,p,assembly);
+    return select(config,assembly.xml(),assembly,plan,plan.master,false);
   }
 
   /** Validate a supplied assembled buffer against the project on disk. */
   public static Sync project(Path config, String assembled) throws Exception {
-    return new Sync(Project.read(config), assembled, new Bindings(config));
+    return fromBuffer(config,assembled,false);
   }
 
   private final Map<String, NavigableMap<Integer, Target>> marks = new LinkedHashMap<>();
@@ -327,10 +345,10 @@ public final class Sync {
   }
 
   private Sync(Project p, String xml, Bindings b) throws Exception {
-    this(p, xml, b, false);
+    this(p, xml, b, false, pos -> true);
   }
 
-  private Sync(Project p, String xml, Bindings b, boolean tolerant) throws Exception {
+  private Sync(Project p, String xml, Bindings b, boolean tolerant, java.util.function.IntPredicate included) throws Exception {
     this.tolerant = tolerant;
     bindings = b;
     surfaces.putAll(b.surfaces);
@@ -349,7 +367,7 @@ public final class Sync {
     }
     for (var w : p.witnesses()) configured.add(w.id());
     indexImages(p, document);
-    indexTeiMilestones(p, xml, nodes, offsets);
+    indexTeiMilestones(p, xml, nodes, offsets, included);
     loadAlignments(p);
     indexInverse();
   }
@@ -359,8 +377,10 @@ public final class Sync {
    * references but must never advance the JSON alignment cursor.
    */
   private void indexTeiMilestones(
-      Project project, String xml, NodeList nodes, List<Integer> offsets) throws Exception {
+      Project project, String xml, NodeList nodes, List<Integer> offsets,
+      java.util.function.IntPredicate included) throws Exception {
     for (int i = 0; i < nodes.getLength(); i++) {
+      if (!included.test(offsets.get(i))) continue;
       var element = (Element) nodes.item(i);
       if (TEI.equals(element.getNamespaceURI())
           && Set.of("lacunaStart", "lacunaEnd").contains(element.getLocalName())) {

@@ -479,7 +479,7 @@ final class WitnessPanel extends JPanel {
     if (frame.equals(shown) && !url.isEmpty()) return;
     shown = frame;
     if (frame.url().isEmpty()) {
-      clear(frame.caption() + (frame.gap() ? "" : " · image indisponible"));
+      clear(frame.caption() + (frame.gap() || reading.absentHere.contains(id) ? "" : " · " + Lang.t("oxygen.msg.noImageHere")));
       return;
     }
     picture.regions = frame.regions();

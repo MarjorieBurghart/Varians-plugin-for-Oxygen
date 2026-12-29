@@ -14,10 +14,10 @@
 !/build_plugin.py
 !/guard.py
 !/test_guard.py
-!/Quickstart-0.33.0.md
-!/Guide-Varians-Oxygen-0.33.0.txt
-!/Simulation-Retour-0.33.0.json
-!/Simulation-Swing-0.33.0.csv
+!/Quickstart-0.34.0.md
+!/Guide-Varians-Oxygen-0.34.0.txt
+!/Simulation-Retour-0.34.0.json
+!/Simulation-Swing-0.34.0.csv
 !/plugin/plugin.xml
 !/installer/Installer.html
 !/installer/Resultats.html
@@ -107,3 +107,6 @@
 !/tests/probe32.py
 !/tests/cycle32.py
 !/tests/Review33.java
+
+!/src/Segments.java
+!/tests/Segments34.java

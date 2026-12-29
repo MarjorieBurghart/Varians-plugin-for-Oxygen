@@ -178,4 +178,6 @@
   <string key="oxygen.msg.identity">Проверьте обозначение свидетеля или основного текста</string>
   <string key="oxygen.msg.orderIgnored">Порядок чтения не учтён</string>
   <string key="oxygen.msg.jsonPosition">Некорректный JSON в позиции</string>
+  <string key="oxygen.msg.absentText">Текст отсутствует</string>
+  <string key="oxygen.msg.noImageHere">Изображение недоступно</string>
 </translations>

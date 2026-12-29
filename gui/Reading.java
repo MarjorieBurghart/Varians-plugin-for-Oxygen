@@ -63,6 +63,14 @@ final class Reading {
   final String source;
   final Map<Path, String> dependencies;
   final boolean incremental;
+  final Segments segments;
+  final Path segment;
+  final Set<String> absentHere = new HashSet<>();
+
+  boolean needsSegment(int position) {
+    return author && segments.split() && position>=0 && position<assembledText.length()
+        && !segments.owner(assembly.origin(position).file()).equals(segment);
+  }
 
   Reading(Path file, Path config, String live, List<Anchor> authorNodes) throws Exception {
     this(file, config, live, authorNodes, null);
@@ -70,19 +78,29 @@ final class Reading {
 
   Reading(Path file, Path config, String live, List<Anchor> authorNodes, Reading previous)
       throws Exception {
+    this(file,config,live,authorNodes,previous,-1);
+  }
+
+  Reading(Path file, Path config, String live, List<Anchor> authorNodes, Reading previous, int caret)
+      throws Exception {
     this.file = file;
     source = live;
     author = authorNodes != null;
-    Path master = config == null ? file : Project.read(config).edition();
+    Project project=config==null ? new Project(file,"",List.of()) : Project.read(config);
+    Path master=project.edition();
     edition = master;
     assembly = Assembly.open(master, Map.of(file, live));
     require(assembly.files().contains(file), Lang.t("oxygen.multi.outside"));
     String xml = assembly.xml();
     assembledText = xml;
-    dependencies = Delta.dependencies(config);
+    segments = new Segments(config,project,assembly);
+    if (author) mapAuthorMilestones(xml, live, master, authorNodes);
+    int pos=author && caret>=0 ? toXml(caret) : -1;
+    segment=segments.owner(pos>=0 && pos<xml.length() ? assembly.origin(pos).file() : file);
+    dependencies = segments.split() ? Map.of() : Delta.dependencies(config);
     predecessor = new java.lang.ref.WeakReference<>(previous);
     delta =
-        previous != null
+        previous != null && !segments.split() && !previous.segments.split()
                 && previous.file.equals(file)
                 && previous.edition.equals(master)
                 && previous.dependencies.equals(dependencies)
@@ -95,15 +113,18 @@ final class Reading {
             ? previous.sync.shifted(delta)
             : config == null
                 ? new Sync(new Project(file, "", List.of()), xml)
-                : Sync.consult(config, xml);
+                : Sync.select(config,xml,assembly,segments,segment,true);
     ids = List.copyOf(sync.witnesses());
-    if (author) mapAuthorMilestones(xml, live, master, authorNodes);
     if (incremental) {
       reuseNavigation(previous);
       displayed = previous.displayed;
     } else {
       indexNavigation();
-      displayed = ids.stream().filter(id -> !routes.get(id).isEmpty()).toList();
+      if (!segment.equals(segments.master)) {
+        for (var w:segments.projects.get(segment).witnesses())
+          if (w.alignment()==null && routes.get(w.id()).isEmpty()) absentHere.add(w.id());
+      }
+      displayed = segments.split() ? ids : ids.stream().filter(id -> !routes.get(id).isEmpty()).toList();
     }
   }
 
@@ -276,6 +297,8 @@ final class Reading {
    * link, a missing rectangle or a suspended alignment.
    */
   Frame frame(String id, int xmlOffset, int pageIndex) {
+    if (absentHere.contains(id))
+      return new Frame("", Lang.t("oxygen.msg.absentText"), List.of(), false);
     var gap = sync.gap(id, xmlOffset);
     if (gap != null)
       return new Frame(

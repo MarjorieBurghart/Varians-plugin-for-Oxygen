@@ -34,8 +34,6 @@ final class Bindings {
   Bindings(Path config, boolean tolerant) throws Exception {
     var dir = config.toAbsolutePath().getParent();
     var document = parse(Safety.text(config, Safety.XML_BYTES));
-    for (var parts : children(document.getDocumentElement(), "parts"))
-      require(children(parts, "part").isEmpty(), "Pivots propres aux parties non pris en charge");
     for (var witnessElement :
         children(children(document.getDocumentElement(), "witnesses").get(0), "witness")) {
       String id = a(witnessElement, "id");
