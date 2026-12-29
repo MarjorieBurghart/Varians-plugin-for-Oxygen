@@ -109,4 +109,28 @@ Un ordre entier tel que 2.0 est accepté. Une fraction, une valeur non numériqu
 
 Après un changement d’éditeur en échec, revenir sur le fichier valide. En cas d’échec de l’indexation, le plugin réessaie après 1, 2, 4, 8, 16 puis 30 secondes au maximum. Une modification relance le suivi.
 
-Limites connues du ticket nº 10. Les textes synchronisés séparément et les pivots par partie restent hors périmètre. Vérifier les associations d’images, notamment les fichiers locaux et les canevas IIIF dépourvus d’image. Le mode none peut encore afficher un fac-similé provenant de la TEI. Ne pas utiliser cette option pour garantir le masquage d’une image.
+Limites connues du ticket nº 10. Vérifier les associations d’images, notamment les fichiers locaux et les canevas IIIF dépourvus d’image. Le mode none peut encore afficher un fac-similé provenant de la TEI. Ne pas utiliser cette option pour garantir le masquage d’une image.
+
+TEXTES SYNCHRONISÉS À PART — 0.34.0
+
+Associer le project.xml de l’édition. Le fichier maître et les parties incluses connues au moment de l’association partagent le même projet pendant la session. Si la liste des inclusions change, associer de nouveau le projet. Enregistrer les autres fragments avant un changement d’onglet. Seul le tampon actif remplace sa version sur disque.
+
+Exemple pour une édition dont le témoin pivot est A. Le fichier s01.xml reste dans la numérotation commune. Le fichier s02.xml a son dossier alignments/s02/ contenant A.json et B.json. La présence d’au moins un fichier JSON suffit. Les noms de fichiers correspondent aux identifiants des témoins, pas à leurs sigles. Les lignes de s02.xml sont comptées séparément dès la première ligne. Les fragments inclus dans s02.xml héritent de ce segment, sauf si leur propre dossier leur donne une synchronisation indépendante.
+
+Pour changer le pivot de s02, ajouter dans project.xml, au niveau de witnesses, la déclaration suivante dans Varians avant de recharger le projet.
+
+<parts><part name="s02" base="B"/></parts>
+
+Sans cette déclaration, le pivot de l’édition est conservé. Une déclaration seule ne crée pas de segment. La première déclaration complète d’un même nom est retenue. La première partie portant ce nom dans le parcours des inclusions utilise le dossier associé. Éviter les noms de fichiers identiques.
+
+Dans Text ou Author, ouvrir la partie et placer le curseur après un jalon. Au changement de texte, le panneau utilise son pivot et ses correspondances. Un témoin sans alignement ni jalon utilisable affiche « Texte absent ». Les panneaux conservent leurs réglages. Le clic sur un lien renvoie aux positions du segment actif. Dans Author, le passage par le maître assemblé suppose que les jalons exposés par Oxygen correspondent à ceux de l’assemblage.
+
+Diagnostic
+• unknown_witness — fichier JSON sans témoin déclaré, ignoré.
+• unknown_base — pivot inconnu, recours au pivot de l’édition.
+• no_base_alignment — JSON du pivot absent pour le texte. Vérifier son dossier.
+• unknown_part — déclaration sans partie correspondante.
+• duplicate_name — deux chemins ont le même nom de partie.
+• incomplete_part et duplicate_part — déclaration incomplète ou répétée, ignorée.
+
+La recette automatique vérifie maintenant deux segments avec changement de pivot A/B. Elle contrôle les trois témoins, les positions de ligne et les liens inverses à chaque étape. Le bilan attendu contient segments égal à 2 et pivots égal à A/B dans multiFile.

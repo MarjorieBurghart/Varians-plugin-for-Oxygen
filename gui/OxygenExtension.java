@@ -374,8 +374,10 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
           if (!java.awt.GraphicsEnvironment.isHeadless())
             JOptionPane.showMessageDialog(null, status, "Varians", JOptionPane.WARNING_MESSAGE);
         }
-        if (!Assembly.open(Project.read(config).edition()).files().contains(path))
-          throw new IOException(Lang.t("oxygen.msg.outside"));
+        var members=Assembly.open(Project.read(config).edition()).files();
+        if (!members.contains(path)) throw new IOException(Lang.t("oxygen.msg.outside"));
+        // Direct tab switches must work even before the first cross-file navigation.
+        for (var member:members) sessions.put(member,config);
       }
       sessions.put(path, config);
       folders.add(path.getParent());

@@ -1,3 +1,10 @@
+# 0.34.0 — 29 décembre 2026
+
+- Ticket #10, A1 et A2. Pivots par texte et détection des dossiers d’alignement dans l’ordre des inclusions.
+- Numérotation et navigation inverse indépendantes pour chaque segment. Les inclusions imbriquées héritent du segment parent.
+- Bascule des onglets et parcours de recette Text et Author avec trois témoins et deux pivots.
+- Diagnostics pour les noms ambigus, les déclarations, les témoins et les alignements manquants.
+
 # 0.33.0 — 29 décembre 2026
 
 - Ticket #10, A3. Lecture des identifiants et sigles des témoins, noms facultatifs dans les métadonnées et avertissement visible en cas de discordance.

@@ -37,3 +37,27 @@ Le script ouvre Oxygen lui-même. Ne pas lancer une autre instance. Une proprié
 Le serveur local éphémère ne livre que le descripteur et le ZIP de la phase active. Après désinstallation, attendre l’ouverture complète et vérifier la liste du gestionnaire. Saisir ABSENT seulement si Varians a disparu. Le script contrôle ensuite deux fois que la classe est absente. Il laisse la dernière fenêtre ouverte.
 
 Le fichier Retour-Varians-Cycle-0.34.0-….json se trouve dans Varians-Tests du dossier personnel. Il est réécrit après chaque étape. Transmettre uniquement ce bilan synthétique, même en cas d’arrêt. Les rapports détaillés restent dans Auto-… . Aucun dépôt automatique. Après interruption, retirer le plugin par le gestionnaire avant de recommencer sur un profil vierge.
+
+TEXTES SYNCHRONISÉS À PART — 0.34.0
+
+Associer le project.xml de l’édition. Le fichier maître et les parties incluses connues au moment de l’association partagent le même projet pendant la session. Si la liste des inclusions change, associer de nouveau le projet. Enregistrer les autres fragments avant un changement d’onglet. Seul le tampon actif remplace sa version sur disque.
+
+Exemple pour une édition dont le témoin pivot est A. Le fichier s01.xml reste dans la numérotation commune. Le fichier s02.xml a son dossier alignments/s02/ contenant A.json et B.json. La présence d’au moins un fichier JSON suffit. Les noms de fichiers correspondent aux identifiants des témoins, pas à leurs sigles. Les lignes de s02.xml sont comptées séparément dès la première ligne. Les fragments inclus dans s02.xml héritent de ce segment, sauf si leur propre dossier leur donne une synchronisation indépendante.
+
+Pour changer le pivot de s02, ajouter dans project.xml, au niveau de witnesses, la déclaration suivante dans Varians avant de recharger le projet.
+
+<parts><part name="s02" base="B"/></parts>
+
+Sans cette déclaration, le pivot de l’édition est conservé. Une déclaration seule ne crée pas de segment. La première déclaration complète d’un même nom est retenue. La première partie portant ce nom dans le parcours des inclusions utilise le dossier associé. Éviter les noms de fichiers identiques.
+
+Dans Text ou Author, ouvrir la partie et placer le curseur après un jalon. Au changement de texte, le panneau utilise son pivot et ses correspondances. Un témoin sans alignement ni jalon utilisable affiche « Texte absent ». Les panneaux conservent leurs réglages. Le clic sur un lien renvoie aux positions du segment actif. Dans Author, le passage par le maître assemblé suppose que les jalons exposés par Oxygen correspondent à ceux de l’assemblage.
+
+Diagnostic
+• unknown_witness — fichier JSON sans témoin déclaré, ignoré.
+• unknown_base — pivot inconnu, recours au pivot de l’édition.
+• no_base_alignment — JSON du pivot absent pour le texte. Vérifier son dossier.
+• unknown_part — déclaration sans partie correspondante.
+• duplicate_name — deux chemins ont le même nom de partie.
+• incomplete_part et duplicate_part — déclaration incomplète ou répétée, ignorée.
+
+La recette automatique vérifie maintenant deux segments avec changement de pivot A/B. Elle contrôle les trois témoins, les positions de ligne et les liens inverses à chaque étape. Le bilan attendu contient segments égal à 2 et pivots égal à A/B dans multiFile.

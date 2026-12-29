@@ -269,6 +269,15 @@ public class Host {
       ok(run.step==14 && opened.equals(List.of("first.xml","second.xml","first.xml","second.xml","first.xml","Deux-temoins.xml"))
           && closed.equals(List.of("first.xml","second.xml")) && plugin.sessions.isEmpty(),
           "XInclude editor round trip, 14 checks Text and Author, two segments A/B, cleanup "+opened+" "+closed+" "+run.step);
+      SwingUtilities.invokeAndWait(()->{
+        active[0]=editors.get(first.toUri());
+        plugin.activate(run.splitConfig);
+        var second=first.resolveSibling("second.xml");
+        ok(run.splitConfig.equals(plugin.sessions.get(second)), "included tabs share project");
+        active[0]=editors.get(second.toUri());
+        plugin.poll();
+        ok(second.equals(plugin.file),"direct tab switch without image click");
+      });
     } finally {
       SwingUtilities.invokeAndWait(()->plugin.applicationClosing());
       try(var paths=Files.walk(dir)){

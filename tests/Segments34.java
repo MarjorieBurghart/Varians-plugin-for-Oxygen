@@ -73,6 +73,21 @@ public final class Segments34 {
         expect(r.displayed.contains("C") && !r.frame("C",r.toXml(r.source.indexOf("beta"))).caption().isBlank(),"absent witness");
         expect(r.sync.report().toString().contains("unknown_part"),"undeclared part");
       }
+      var one=read(first,cfg,false);
+      var two=read(second,cfg,false);
+      javax.swing.SwingUtilities.invokeAndWait(()->{
+        var panel=new WitnessPanel(0,(url,reply)->{},x->{});
+        panel.managed=true;
+        panel.update(one,one.toXml(one.source.indexOf("alpha")));
+        panel.witness.setSelectedItem("C");
+        panel.picture.automatic=false;
+        panel.picture.factor=2;
+        panel.update(null,-1);
+        panel.update(two,two.toXml(two.source.indexOf("beta")));
+        expect("C".equals(panel.witness.getSelectedItem()) && panel.picture.factor==2
+            && !panel.picture.automatic && panel.url.isEmpty()
+            && panel.status.getText().equals(Lang.t("oxygen.msg.absentText")),"panel state and absence");
+      });
       write("alt/s02.xml","<p"+ns+">other</p>");
       write("master.xml",Files.readString(master).replace("</body>",inc("alt/s02")+"</body>"));
       write("alignments/s02/Z.json","{}");
