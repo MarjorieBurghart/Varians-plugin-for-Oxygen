@@ -55,11 +55,14 @@ for(const n of [1,2,3,8,32]){
 console.log('OK données fictives 1, 2, 3, 8 et 32 écrans, médianes et maxima')
 const statusBox={},output={rows:[],replaceChildren(){this.rows=[]},insertRow(){let row=[];this.rows.push(row);return {append:x=>row.push(x.textContent)}}};
 const input={files:[{name:'Simulation-Retour-0.27.0.json',size:raw.length,text:async()=>raw}]};
-const context=vm.createContext({document:{getElementById:id=>({files:input,status:statusBox,output})[id],createElement:()=>({})}});
-for(let js of fs.readFileSync('installer/Resultats.html','utf8').split('<script>').slice(1))vm.runInContext(js.split('</script>')[0],context);
+const technical={parentElement:{}};
+const context=vm.createContext({URL,location:{href:'file:///Resultats.html'},navigator:{language:'fr'},
+ document:{documentElement:{},querySelector:()=>({textContent:'Résultats'}),querySelectorAll:()=>[],
+ getElementById:id=>({language:{},technical,files:input,status:statusBox,output})[id],createElement:()=>({})}});
+for(let js of fs.readFileSync('installer/Resultats.html','utf8').split(/<script(?: id="languages")?>/).slice(1))vm.runInContext(js.split('</script>')[0],context);
 (async()=>{
- await input.onchange();assert.equal(output.rows.length,15);assert(statusBox.textContent.includes('SIMULATION HORS ÉCRAN'));
- input.files[0].text=async()=>'{';await input.onchange();assert.equal(output.rows.length,0);assert(statusBox.textContent.includes('À vérifier'));
+ await input.onchange();assert.equal(output.rows.length,15);assert(statusBox.textContent.includes('Simulation hors écran'));assert(technical.textContent.includes('SIMULATION HORS ÉCRAN'));
+ input.files[0].text=async()=>'{';await input.onchange();assert.equal(output.rows.length,0);assert(statusBox.textContent.includes('Vérifier la sélection'));assert(!technical.textContent.includes('SIMULATION'));
  console.log('OK ouverture du JSON et suppression des résultats périmés en cas de JSON tronqué, interface simulée');
 })().catch(e=>{console.error(e);process.exitCode=1});
 

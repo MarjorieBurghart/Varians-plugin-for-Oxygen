@@ -61,25 +61,26 @@ public class Navigation {
     panel.follow.doClick();
     ok(panel.position == 0, "reprise sur le curseur courant");
     // Independent check using the known coordinates of the synthetic facsimiles.
+    String xml=Files.readString(file);
     for (int w : new int[]{320,520,910}) {
       pic.setSize(w,510);
       for (int i=0;i<6;i++) {
         String key="BL"+i;
-        int line=Files.readString(file).indexOf("facs=\"#"+key+"\"");
-        int caret=Files.readString(file).indexOf('>',line)+1;
+        int line=xml.indexOf("facs=\"#"+key+"\"");
+        int caret=xml.indexOf('>',line)+1;
         panel.update(r,caret);
         ok(line>=0 && panel.url.endsWith(i<3?"B1.png":"B2.png"), "TEI to folio "+key);
-        var target=pic.hits.stream().filter(h->key.equals(h.key())).findFirst().orElseThrow();
-        ok(pic.regions.stream().anyMatch(h->key.equals(h.key())), "highlight "+key);
+        int expectedY=171+150*(i%3);
+        ok(pic.regions.stream().anyMatch(h->h.box().y()==expectedY), "highlight "+key);
         pic.fit();
         // Click a DIFFERENT line of this folio, without using the region renderer to pick coordinates.
         int other=i/3*3+(i+1)%3;
-        var dest=pic.hits.stream().filter(h->("BL"+other).equals(h.key())).findFirst().orElseThrow();
+        int dest=xml.lastIndexOf("<lb ",xml.indexOf("facs=\"#BL"+other+"\""));
         clicked[0]=-1;
         pic.dispatchEvent(new MouseEvent(pic,MouseEvent.MOUSE_CLICKED,1,0,
             (int)(pic.left()+470*pic.scale()),(int)(pic.top()+(204+150*(other%3))*pic.scale()),1,false));
-        ok(clicked[0]==dest.position() && clicked[0]!=target.position() &&
-            panel.position==clicked[0] && pic.regions.stream().anyMatch(h->h.key().equals(dest.key())),
+        ok(clicked[0]==dest && dest>=0 &&
+            panel.position==clicked[0] && pic.regions.stream().anyMatch(h->h.box().y()==171+150*(other%3)),
             "image to TEI "+key+" at "+w);
         clicked[0]=-1;
         pic.dispatchEvent(new MouseEvent(pic,MouseEvent.MOUSE_CLICKED,1,0,0,0,1,false));
