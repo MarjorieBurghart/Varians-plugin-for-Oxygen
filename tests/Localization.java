@@ -8,7 +8,7 @@ public class Localization {
   public static void main(String[] args) throws Exception {
     if (!Lang.current.equals(args[0])) throw new AssertionError(Lang.current);
     var keys=Lang.catalogs.get("fr").keySet();
-    if (keys.size()!=176) throw new AssertionError(keys.size());
+    if (keys.size()!=177) throw new AssertionError(keys.size());
     try {
       new Project(Path.of("example.xml"),"unknown",java.util.List.of());
       throw new AssertionError("invalid project accepted");

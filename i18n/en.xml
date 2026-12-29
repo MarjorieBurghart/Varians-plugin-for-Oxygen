@@ -176,4 +176,5 @@
   <string key="oxygen.multi.cycle">Cyclic, excessive or out-of-folder inclusion</string>
   <string key="oxygen.multi.local">Local XML inclusion required</string>
   <string key="oxygen.msg.identity">Check witness or pivot identity</string>
+  <string key="oxygen.msg.orderIgnored">Reading order ignored</string>
 </translations>

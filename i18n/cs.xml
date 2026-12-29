@@ -176,4 +176,5 @@
   <string key="oxygen.multi.cycle">Cyklické nebo nadměrné vložení či odkaz mimo složku</string>
   <string key="oxygen.multi.local">Je nutné místní vložení XML</string>
   <string key="oxygen.msg.identity">Ověřte identitu pramene nebo základního svědka</string>
+  <string key="oxygen.msg.orderIgnored">Pořadí čtení bylo ignorováno</string>
 </translations>

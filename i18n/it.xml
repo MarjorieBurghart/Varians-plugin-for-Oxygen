@@ -176,4 +176,5 @@
   <string key="oxygen.multi.cycle">Inclusione ciclica, eccessiva o esterna alla cartella</string>
   <string key="oxygen.multi.local">È richiesta un’inclusione XML locale</string>
   <string key="oxygen.msg.identity">Verificare il testimone o il testimone di base</string>
+  <string key="oxygen.msg.orderIgnored">Ordine di lettura ignorato</string>
 </translations>

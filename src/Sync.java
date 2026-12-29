@@ -653,8 +653,17 @@ public final class Sync {
       String key,
       Map<Line, Integer> readingOrder,
       Set<String> linkedPivotKeys) {
-    readingOrder.put(
-        line, row.get("order") == null ? 0 : Integer.parseInt(row.get("order").toString()));
+    int order = 0;
+    Object value = row.get("order");
+    if (value != null) {
+      try {
+        order = value instanceof java.math.BigDecimal n
+            ? n.intValueExact() : Integer.parseInt(value.toString());
+      } catch (NumberFormatException | ArithmeticException invalid) {
+        diagnostics.note(witness.id(), "invalid_order · " + Lang.t("oxygen.msg.orderIgnored"), key);
+      }
+    }
+    readingOrder.put(line, order);
     Object pivotKeys = row.get("base_keys");
     if (pivotKeys == null || pivotKeys.equals(List.of())) pivotKeys = row.get("keys816");
     if (pivotKeys == null || pivotKeys.equals(List.of()))
