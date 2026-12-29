@@ -23,6 +23,9 @@ public final class Sync {
   public record Line(String witness, String key, Box box, String image) {}
 
   private final Bindings bindings;
+  private final Set<Line> suppressed = new HashSet<>();
+  private final Set<String> disabled = new HashSet<>(), limited = new HashSet<>();
+  boolean suppressed(Line line){return suppressed.contains(line);}
   Diagnostics diagnostics = new Diagnostics();
   private boolean tolerant;
 
@@ -144,6 +147,15 @@ public final class Sync {
           var hit = map.floorEntry(offset);
           if (hit != null) result.put(w, hit.getValue());
         });
+    var handled = new HashSet<String>();
+    for(var line:lines(offset)){
+      String id=line.witness();
+      Target previous=result.get(id);
+      if(!line.image().isEmpty() && handled.add(id)){
+        if(previous==null || !previous.image().equals(line.image()))
+          result.put(id,new Target(line.key(),line.image(),null));
+      }else if(suppressed(line) && !handled.contains(id))result.put(id,new Target("","",null));
+    }
     lacunae(offset).forEach(result::remove);
     return result;
   }
@@ -254,7 +266,7 @@ public final class Sync {
    */
   private void indexImages(Project p, Document document) {
     for (var w : p.witnesses())
-      for (int i = 0; i < w.images().size(); i++) {
+      if ("files".equals(w.type())) for (int i = 0; i < w.images().size(); i++) {
         var im = w.images().get(i);
         String k = or(im.surface(), w.id() + "-p%04d".formatted(i + 1));
         require(owners.put(k, w.id()) == null, "Surface partagée ambiguë " + k);
@@ -309,6 +321,9 @@ public final class Sync {
 
   private Sync(Sync prior, Delta delta) {
     bindings = prior.bindings;
+    suppressed.addAll(prior.suppressed);
+    disabled.addAll(prior.disabled);
+    limited.addAll(prior.limited);
     tolerant = prior.tolerant;
     diagnostics = prior.diagnostics;
     alerts = prior.alerts;
@@ -365,7 +380,12 @@ public final class Sync {
       String k = id((Element) nodes.item(i));
       require(k.isEmpty() || ids.add(k), "xml:id répété " + k);
     }
-    for (var w : p.witnesses()) configured.add(w.id());
+    for (var w : p.witnesses()) {
+      configured.add(w.id());
+      var rule=b.policies.get(w.id());
+      if("none".equals(w.type()) || rule!=null && rule.blocked) disabled.add(w.id());
+      if("files".equals(w.type()) || rule!=null && rule.available) limited.add(w.id());
+    }
     indexImages(p, document);
     indexTeiMilestones(p, xml, nodes, offsets, included);
     loadAlignments(p);
@@ -379,6 +399,13 @@ public final class Sync {
   private void indexTeiMilestones(
       Project project, String xml, NodeList nodes, List<Integer> offsets,
       java.util.function.IntPredicate included) throws Exception {
+    var sequences = new HashMap<String,List<String>>();
+    var counters = new HashMap<String,Integer>();
+    for(var w:project.witnesses()) if(w.type().equals("files") && w.alignment()==null){
+      var keys=new ArrayList<String>();
+      for(var im:w.images())keys.add(or(im.surface(),w.id()+"-p%04d".formatted(keys.size()+1)));
+      sequences.put(w.id(),keys);
+    }
     for (int i = 0; i < nodes.getLength(); i++) {
       if (!included.test(offsets.get(i))) continue;
       var element = (Element) nodes.item(i);
@@ -426,6 +453,10 @@ public final class Sync {
       for (String token : editionRef.split("\\s+")) {
         String witnessId = token.replaceFirst("^#", "");
         var history = marks.computeIfAbsent(witnessId, k -> new TreeMap<>());
+        if(disabled.contains(witnessId)){
+          history.put(xmlOffset,new Target("","",null));
+          continue;
+        }
         String match = key;
         if (!isLineBreak && facsimile.isEmpty() && !a(element, "n").isEmpty()) {
           var matches =
@@ -435,6 +466,11 @@ public final class Sync {
                   .filter(im -> im.label().equalsIgnoreCase(a(element, "n")))
                   .toList();
           if (matches.size() == 1) match = matches.get(0).surface();
+        }
+        if(!isLineBreak && sequences.containsKey(witnessId)){
+          int sequenceIndex=counters.merge(witnessId,1,Integer::sum)-1;
+          var keys=sequences.get(witnessId);
+          if(!witnessId.equals(owners.get(match))) match=sequenceIndex<keys.size()?keys.get(sequenceIndex):"";
         }
         if (facsimile.contains(" ")
             || facsimile.contains("\t")
@@ -454,6 +490,8 @@ public final class Sync {
           target = folio.lastEntry().getValue();
         if (target == null && !facsimile.isEmpty() && !facsimile.startsWith("#"))
           target = new Target(facsimile, resolve(project, facsimile), null);
+        if(limited.contains(witnessId) && target!=null && !witnessId.equals(owners.get(target.page())))
+          target=new Target("","",null);
         if (!isLineBreak) {
           String name = a(element, "n");
           pageNames
@@ -546,6 +584,9 @@ public final class Sync {
     require(json.get("pages") instanceof List, "Liste pages absente ou invalide");
     var pages = (List<?>) json.get("pages");
     int pageNumber = 0;
+    var rule=bindings.policies.get(witness.id());
+    if(rule==null)rule=new ImagePolicy(witness.alignment().toAbsolutePath().getParent(),witness.id(),bindings.warnings);
+    String[] pageImages=rule.resolvePages(witness,pages);
     var linkedPivotKeys = new HashSet<String>();
     for (Object obj : (List<?>) json.get("pages")) {
       var page = (Map<?, ?>) obj;
@@ -568,8 +609,15 @@ public final class Sync {
                 Bindings.key(witness.id(), pageId, Resources.str(row.get("alto_id"))));
         boolean useLayout = layout != null && sourceBox == null;
         if (useLayout) sourceBox = layout.box();
-        String image = resolveLineImage(witness, page, pageId);
+        String image=pageImages[pageNumber];
+        boolean denied="".equals(image);
+        if(image==null){
+          String sid=Resources.str(page.get("tei_surface_id"));
+          image=surfaces.containsKey(sid) && witness.id().equals(owners.getOrDefault(sid,witness.id()))
+              ?surfaces.get(sid).image():"";
+        }
         var line = new Line(witness.id(), key, sourceBox, image);
+        if(denied)suppressed.add(line);
         double width = page.get("alto_width") instanceof Number n ? n.doubleValue() : 0;
         double height = page.get("alto_height") instanceof Number n ? n.doubleValue() : 0;
         if (useLayout) {
@@ -624,38 +672,6 @@ public final class Sync {
         diagnostics.note(witness.id(), Lang.t("oxygen.msg.boxBad"), key);
       }
     return sourceBox;
-  }
-
-  /**
-   * Preserve resource precedence: bound page, canvas, owned TEI surface, then inline IIIF in auto
-   * mode.
-   */
-  private String resolveLineImage(Witness witness, Map<?, ?> page, String pageId) {
-    String image = bindings.pages.getOrDefault(Bindings.key(witness.id(), pageId), "");
-    var info = Resources.map(page.get("image") != null ? page.get("image") : page.get("iiif"));
-    if (image.isEmpty())
-      image =
-          bindings.pages.getOrDefault(
-              Bindings.key(witness.id(), "canvas", Resources.str(info.get("canvas"))), "");
-    String surfaceId = Resources.str(page.get("tei_surface_id"));
-    if (image.isEmpty()
-        && surfaces.containsKey(surfaceId)
-        && witness.id().equals(owners.get(surfaceId))) image = surfaces.get(surfaceId).image;
-    if (image.isEmpty() && witness.type().equals("auto")) {
-      image = Resources.web(Resources.str(info.get("image")));
-      String service = Resources.web(Resources.str(info.get("service"))).replaceAll("/+$", "");
-      if (image.isEmpty() && !service.isEmpty()) {
-        String ver = Resources.str(info.get("iiif_version"));
-        image =
-            service
-                + "/full/"
-                + ("3".equals(ver) ? "max" : "full")
-                + "/0/"
-                + ("1".equals(ver) ? "native" : "default")
-                + ".jpg";
-      }
-    }
-    return image;
   }
 
   static double num(Map<?, ?> b, String key) {

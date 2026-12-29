@@ -1,4 +1,4 @@
-VARIANS POUR OXYGEN 0.34.0
+VARIANS POUR OXYGEN 0.35.0
 Guide d’installation et de vérification • 29 décembre 2026
 
 LANGUE ET RECETTE SUR POSTE
@@ -11,7 +11,7 @@ Version expérimentale pour Oxygen XML Editor 29.0 de bureau, compilée avec Jav
 
 INSTALLATION PAR LE CATALOGUE LOCAL
 
-Extraire Varians-Oxygen-0.34.0-installation.zip. Ouvrir Installer.html dans le navigateur depuis le dossier extrait. Conserver les fichiers ensemble. Utiliser le bouton de copie et suivre les indications de la page. Le lien du catalogue est local au poste. Aucun site de mise à jour public n’est requis. Le descripteur est validé avec le schéma du SDK 29.0 mais la prise en charge du catalogue local reste à confirmer dans Oxygen.
+Extraire Varians-Oxygen-0.35.0-installation.zip. Ouvrir Installer.html dans le navigateur depuis le dossier extrait. Conserver les fichiers ensemble. Utiliser le bouton de copie et suivre les indications de la page. Le lien du catalogue est local au poste. Aucun site de mise à jour public n’est requis. Le descripteur est validé avec le schéma du SDK 29.0 mais la prise en charge du catalogue local reste à confirmer dans Oxygen.
 
 Ne pas installer deux exemplaires. Si une version précédente a été installée par le gestionnaire, utiliser son mécanisme de désinstallation avant de passer à la méthode manuelle.
 
@@ -66,7 +66,7 @@ Pour garantir le retour dans la vue d’origine, utiliser Détacher dans le pann
 
 Dans une vue individuelle, utiliser Détacher. Déplacer la fenêtre Varians sur l’écran voulu. Rattacher dans la fenêtre ou dans la vue initiale, ou fermer la fenêtre pour revenir. La vue d’origine conserve son emplacement. Le glisser-déposer des onglets d’Oxygen reste indépendant.
 
-RETROUVER UN RELEVÉ 0.16.0 À 0.34.0
+RETROUVER UN RELEVÉ 0.16.0 À 0.35.0
 
 Dans Oxygen, choisir Varians → Retrouver un retour local… La liste indique les JSON des dossiers Recette du répertoire Varians-Tests du compte utilisateur, du plus récent au plus ancien. Sélectionner le retour puis le dossier synchronisé où le copier. Un fichier homonyme existant est conservé. Un retour 0.16.0 reste lisible dans Resultats.html sans être converti. Les essais réalisés sous un autre compte ou déplacés manuellement ne figurent pas dans cette liste.
 
@@ -78,16 +78,16 @@ Les 32 vues sont parcourues successivement. Le plugin demande le retour par le b
 
 Sur chaque écran, en Text puis en Author, sept rendus sont attendus. La recette cadre B1, applique un zoom manuel, rejoint B2 avec recadrage automatique, réduit la largeur de la fenêtre de 80 unités, la restaure et actionne Page puis Lignes. Elle contrôle aussi le retour au XML par clic et les dix changements de folio simultanés par mode. Après ces cycles, la commande de rattachement groupé est testée sur au moins deux panneaux. Sur un seul écran, la deuxième fenêtre est ajoutée pour cette dernière vérification. Un seul écran permet donc de tester les deux fonctions. Le bilan global restera partiel pour le volet multiécran.
 
-Dans Resultats.html, sélectionner le JSON Retour de la 0.34.0 seul. Vérifier les lignes Cadrage, Retours individuels et Retour groupé. Les phases 9 à 13 concernent le zoom manuel, le rétrécissement, le rétablissement de largeur, Page et Lignes. Les phases 14 et 7 concernent la préparation et la vérification du retour collectif. Un relevé Etape indique le dernier contrôle consigné. Si le test est interrompu, conserver le JSON pour diagnostic.
+Dans Resultats.html, sélectionner le JSON Retour de la 0.35.0 seul. Vérifier les lignes Cadrage, Retours individuels et Retour groupé. Les phases 9 à 13 concernent le zoom manuel, le rétrécissement, le rétablissement de largeur, Page et Lignes. Les phases 14 et 7 concernent la préparation et la vérification du retour collectif. Un relevé Etape indique le dernier contrôle consigné. Si le test est interrompu, conserver le JSON pour diagnostic.
 
-RECETTE AUTOMATIQUE 0.34.0
+RECETTE AUTOMATIQUE 0.35.0
 
 1. Enregistrer le travail, sauvegarder la disposition et rattacher les panneaux Varians. Activer le bureau étendu pour tester plusieurs écrans. Ne pas modifier le branchement, la résolution ou la mise à l’échelle. Une configuration dont deux écrans ont la même origine est refusée. Une modification détectée pendant le parcours interrompt la recette. Dans ce cas, rétablir le bureau étendu, rattacher les panneaux et relancer le test. Dans Oxygen, choisir Varians → Lancer la recette automatique… Le plugin crée une démonstration isolée sous Varians-Tests dans le dossier personnel. Il ne faut pas ouvrir le fichier soi-même. Terminer ses modifications avant le test et noter la disposition des vues.
 2. Choisir « Complet avec HTTPS et export… » pour tout exécuter. Désigner un dossier de travail local dédié. Le plugin y écrit un relevé Etape-Varians-Oxygen pendant la recette, puis un JSON Retour-Varians-Oxygen en fin de parcours. Il retire le relevé intermédiaire inchangé après enregistrement du retour. Si le test est interrompu, ouvrir le dernier fichier Etape dans Resultats.html. Il indique la dernière sauvegarde achevée. Il ne valide pas le parcours et ne permet pas de reprendre au milieu du geste. Conserver les relevés hors du dépôt Git. Confirmer le pilotage de la souris. L’option « Test local et glisser-déposer » évite les appels réseau et la copie externe. « Test local » et « Test local et HTTPS » ne pilotent pas la souris. Les deux options HTTPS demandent deux aperçus BnF et un IRHT sans transmettre le texte de l’édition.
 3. Ne rien modifier pendant le parcours. Le plugin demande successivement les 32 vues individuelles, détache et rattache chaque panneau avec contrôle du témoin B, du suivi au retour et du zoom à 125 %. Il déplace ensuite le panneau 32 sur chaque écran en Text puis en Author. À chaque passage, il vise B1, rejoint B2, zoome et clique sur la ligne suivante. Le retour doit atteindre précisément le jalon attendu. Dans chacun des deux modes, dix changements de ligne alternés sollicitent ensuite simultanément un panneau par écran (32 écrans maximum, 360 × 380 unités utiles minimum par écran). La fermeture de la fenêtre interrompt le parcours. Une étape peut attendre environ 22 secondes. Le réseau peut finir plus tard.
 4. Pour le glisser-déposer, partir avec la vue Varians · 1 ancrée dans la fenêtre principale et, si possible, groupée avec un autre onglet. Dégager l’autre écran et fermer les fenêtres superposées avant de commencer. Ne pas toucher la souris pendant le pilotage. Après les mesures simultanées, le test cherche un onglet Swing sélectionné, de titre exact Varians · 1. S’il trouve une cible hors de la fenêtre principale, il déplace le pointeur par 28 pas. Il peut demander une intervention si le titre est personnalisé, si le système refuse le pilotage ou si l’ancrage ne change pas. Suivre alors le message et déplacer l’onglet à la main. Utiliser la barre de titre de la vue Oxygen, pas le bouton Détacher de Varians. Pendant cette phase, Échap dans Oxygen demande l’arrêt.
 5. Le test attend que la vue apparaisse durablement dans une autre fenêtre, la déplace sur chaque écran en Author puis en Text et chronomètre dix changements de folio par mode et par écran. Pour deux écrans, cela donne 40 mesures séquentielles en plus des 40 mesures des fenêtres Varians. Vérifier les deux groupes de lignes dans le lecteur. Il tente ensuite le trajet inverse ou demande le retour à la main. « robot » indique un changement de fenêtre observé après pilotage. « guidé » indique un changement observé après la consigne. Le contrôle final exige la même fenêtre principale, le même panneau, le témoin B, le suivi et le zoom à 125 %. L’emplacement précis de l’onglet et la netteté doivent être vérifiés visuellement. Si le test s’interrompt, rattacher la vue à la main si nécessaire.
-6. Le test tente de restaurer les vues visibles et de fermer la copie intacte. La disposition exacte des onglets peut changer. Dans Resultats.html, ouvrir Retour-Varians-Oxygen-0.34.0-….json seul. Il regroupe les résultats de la démonstration, la version Oxygen, la date, les dimensions et coordonnées des écrans et des fenêtres, les échelles, les mesures de temps et de tas Java, les états du geste et les résultats HTTPS éventuels. Il ne contient ni TEI ni images. Une copie est conservée localement dans Varians-Tests/Recette-0.34.0-…. En cas d’échec de la copie externe, utiliser le fichier local. Ne pas sélectionner en même temps le JSON et les fichiers individuels. En dépannage, ouvrir ensemble Test-Oxygen et Mesures-Oxygen avec Geste-Oxygen et Test-HTTPS si disponibles, portant le même identifiant numérique. Le fichier Simulation-Retour de l’archive complète est un exemple hors écran, à exclure des retours de poste. Les délais vont de la demande à la peinture Swing correspondante, avant la présentation physique des pixels. Un écran unique donne PARTIEL. En cas d’arrêt, relever le numéro de l’étape. Les étapes -3 à -1 concernent l’ouverture et les vues, -4 et -5 le détachement et le retour, 0 et 1 le mode et la fenêtre, 4 le folio B1, 2 le folio B2, 3 le clic retour, 5 et 6 le test simultané.
+6. Le test tente de restaurer les vues visibles et de fermer la copie intacte. La disposition exacte des onglets peut changer. Dans Resultats.html, ouvrir Retour-Varians-Oxygen-0.35.0-….json seul. Il regroupe les résultats de la démonstration, la version Oxygen, la date, les dimensions et coordonnées des écrans et des fenêtres, les échelles, les mesures de temps et de tas Java, les états du geste et les résultats HTTPS éventuels. Il ne contient ni TEI ni images. Une copie est conservée localement dans Varians-Tests/Recette-0.35.0-…. En cas d’échec de la copie externe, utiliser le fichier local. Ne pas sélectionner en même temps le JSON et les fichiers individuels. En dépannage, ouvrir ensemble Test-Oxygen et Mesures-Oxygen avec Geste-Oxygen et Test-HTTPS si disponibles, portant le même identifiant numérique. Le fichier Simulation-Retour de l’archive complète est un exemple hors écran, à exclure des retours de poste. Les délais vont de la demande à la peinture Swing correspondante, avant la présentation physique des pixels. Un écran unique donne PARTIEL. En cas d’arrêt, relever le numéro de l’étape. Les étapes -3 à -1 concernent l’ouverture et les vues, -4 et -5 le détachement et le retour, 0 et 1 le mode et la fenêtre, 4 le folio B1, 2 le folio B2, 3 le clic retour, 5 et 6 le test simultané.
 7. Pour vérifier manuellement le gestionnaire de fenêtres d’Oxygen, ouvrir demonstration/Deux-temoins.xml, activer le suivi, détacher une vue ancrée, changer d’écran et de zoom puis la rattacher. Vérifier la netteté, le suivi et le cadrage. Contrôler aussi les différences de densité entre écrans. Si HTTPS échoue, vérifier la connexion, les certificats et les paramètres de proxy avec l’administrateur du poste. Ne pas désactiver TLS.
 
 
@@ -95,7 +95,7 @@ LACUNES
 
 Le panneau masque l’image quand le témoin est en lacune. La flèche de gauche rejoint le dernier jalon disponible avant le début. Celle de droite rejoint le premier jalon disponible après la fin. Si la lacune reste ouverte ou s’il n’y a plus de jalon disponible après sa fin, le panneau l’indique. Les autres témoins gardent leur propre parcours. Une image manquante ne suffit pas à déclarer une lacune.
 
-NAVIGATION 0.34.0
+NAVIGATION 0.35.0
 
 Dans un panneau, les boutons ‹ et › parcourent les jalons du témoin sélectionné, en suivant l’ordre du XML assemblé. Utiliser aussi Alt + ↑ ou Alt + ↓ lorsque le panneau a le focus. Le compteur indique le rang du jalon, et non le numéro du folio. Le survol du compteur indique le fichier source et un extrait. Un clic sur une zone commune à plusieurs passages propose la liste des extraits et des positions. La molette conserve le point sous le pointeur pendant le zoom.
 
@@ -103,7 +103,7 @@ Dans la démonstration, choisir B, avancer jusqu’au deuxième folio, puis reve
 
 INSTALLATION MANUELLE
 
-1. Fermer Oxygen. Extraire Varians-Oxygen-0.34.0-plugin.zip dans le répertoire plugins de l’installation d’Oxygen. Le dossier VariansOxygen doit être directement sous plugins.
+1. Fermer Oxygen. Extraire Varians-Oxygen-0.35.0-plugin.zip dans le répertoire plugins de l’installation d’Oxygen. Le dossier VariansOxygen doit être directement sous plugins.
 2. Vérifier la présence de plugins/VariansOxygen/plugin.xml et de plugins/VariansOxygen/lib/varians-oxygen.jar. Éviter un double niveau de dossiers. Si une ancienne version est présente, la conserver hors du dossier plugins.
 3. Redémarrer Oxygen et repérer le menu Varians. Vérifier le chargement dans les préférences des extensions si ce menu n’apparaît pas. Pour désinstaller, fermer Oxygen et retirer uniquement le dossier VariansOxygen.
 
@@ -112,7 +112,7 @@ DÉMONSTRATION SANS RÉSEAU
 Dans le kit extrait, ouvrir le dossier demonstration. Conserver le XML et les trois images ensemble. Ce sont deux témoins typographiques fictifs conçus pour contrôler la synchronisation.
 
 1. Ouvrir Deux-temoins.xml en mode Text. Dans le menu Varians, choisir « Suivre la TEI active », puis « Vues individuelles → 1 – 8 → Afficher le panneau 2 ». Choisir A et B dans les deux listes.
-2. Placer le curseur dans le mot « voyageur », puis dans « Sur la table ». B passe au folio 2 et A reste au folio 1. Les deux rectangles désignent la quatrième ligne. Comparer avec Apercu-panneaux-0.34.0.png, obtenu par rendu Swing hors écran.
+2. Placer le curseur dans le mot « voyageur », puis dans « Sur la table ». B passe au folio 2 et A reste au folio 1. Les deux rectangles désignent la quatrième ligne. Comparer avec Apercu-panneaux-0.35.0.png, obtenu par rendu Swing hors écran.
 3. Passer en mode Author. Si le cadre TEI masque certains jalons, placer le curseur dans le texte de la phrase. Tester les mêmes positions. Le suivi se suspend lorsque les repères XML et Author ne concordent pas.
 4. Déplacer un panneau par son onglet et le mettre en mode flottant avec les commandes de disposition d’Oxygen. Le menu « Nouvelle fenêtre indépendante » crée une fenêtre Swing distincte si un témoin reste disponible. Essayer de la déplacer sur un second écran.
 5. Décocher « Suivre » sur A, déplacer le curseur et vérifier que seul B suit. Réactiver le suivi. Tester +, −, molette, glisser, Page et Lignes. Cliquer sur une ligne de l’image pour revenir au jalon. Le clic est actif sur les régions connues. Plusieurs correspondances donnent lieu à un choix.
@@ -151,7 +151,7 @@ REPRISE ET STABILISATION
 • Une boîte invalide est signalée. Une zone OCR correspondante peut prendre le relais. Sans zone fiable, consulter l’image sans surbrillance. Une ressource OCR ou IIIF illisible peut désactiver la couche correspondante du témoin. Vérifier le diagnostic, réparer la ressource dans Varians puis actualiser.
 • Le test sur poste exige le retour exact du curseur après clic.
 
-SÉCURITÉ ET REPRISE — 0.34.0
+SÉCURITÉ ET REPRISE — 0.35.0
 
 Le paquet Oxygen est non signé. Comparer les empreintes SHA-256 avec celles reçues par un canal fiable avant installation.
 
@@ -161,7 +161,7 @@ Le journal de sécurité de la session conserve au maximum 100 codes horodatés.
 
 
 Depuis le dossier native, exécuter node Oxygen.cjs --review "chemin du Retour JSON".
-Les rapports locaux 0.24.0, 0.25.0, 0.26.0, 0.27.0, 0.28.0, 0.29.0, 0.30.0, 0.31.0, 0.32.0, 0.33.0 et 0.34.0 avec leur nom d’origine sont admis. Le fichier est lu sur place. La mention archived indique une relecture. Elle ne prouve pas qu’un nouveau test a eu lieu. Les essais facultatifs avec HTTPS ou pilotage de la souris se consultent dans Resultats.html.
+Les rapports locaux 0.24.0, 0.25.0, 0.26.0, 0.27.0, 0.28.0, 0.29.0, 0.30.0, 0.31.0, 0.32.0, 0.33.0, 0.34.0 et 0.35.0 avec leur nom d’origine sont admis. Le fichier est lu sur place. La mention archived indique une relecture. Elle ne prouve pas qu’un nouveau test a eu lieu. Les essais facultatifs avec HTTPS ou pilotage de la souris se consultent dans Resultats.html.
 
 
 AIDE INTÉGRÉE
@@ -173,12 +173,12 @@ Installer.html et Resultats.html utilisent la langue du navigateur si elle est d
 RACCOURCIS DU PANNEAU TÉMOIN
 Avec le focus dans le panneau, Alt + ↑ ou ↓ rejoint le jalon précédent ou suivant. Maintenir Alt et Maj et appuyer sur L pour cadrer les lignes, P pour la page entière, F pour activer ou suspendre le suivi, N pour changer de page associée, R pour réessayer après un échec et V pour examiner les alertes. Les raccourcis des commandes masquées sont inactifs. Si le système intercepte une combinaison, utiliser Tab puis Espace sur le bouton. Les raccourcis ne sont pas globaux dans Oxygen.
 
-PARCOURS XINCLUDE 0.34.0
+PARCOURS XINCLUDE 0.35.0
 Le lanceur ouvre deux fragments inclus dans chapter.xml, lui-même inclus dans master.xml. Il vérifie sept positions en mode Text puis les sept mêmes en mode Author, avec retour au premier fragment dans chaque mode. Le témoin B passe de B1 à B2. A et C restent sur A1 et C1. C possède des identifiants distincts et réutilise une copie de l’image fictive de A.
 Ne pas intervenir pendant le test. En cas d’interruption, vérifier les onglets temporaires. Le parcours classique sur un fichier unique suit ce contrôle. La commande manuelle du menu seule ne lance pas cette étape supplémentaire.
 Le lanceur exige pour une nouvelle exécution 14 contrôles, dont sept par mode, deux fragments, deux niveaux et trois témoins dans multiFile. Un seul moniteur laisse le résultat global partiel. Le lecteur HTML ne vérifie pas ce champ. Utiliser le lanceur ou node Oxygen.cjs --review suivi du chemin du JSON. Une relecture est identifiée par archived.
 
-SUIVI ET DIAGNOSTIC DES ALIGNEMENTS — 0.34.0
+SUIVI ET DIAGNOSTIC DES ALIGNEMENTS — 0.35.0
 
 Le JSON peut désigner un témoin par son identifiant ou son sigle. Le libellé descriptif ne sert pas à l’identification. Les noms du témoin et du pivot peuvent manquer dans les métadonnées. Le format, sa version, la structure des pages et les liens restent contrôlés.
 
@@ -188,9 +188,16 @@ Un ordre entier tel que 2.0 est accepté. Une fraction, une valeur non numériqu
 
 Après un changement d’éditeur en échec, revenir sur le fichier valide. En cas d’échec de l’indexation, le plugin réessaie après 1, 2, 4, 8, 16 puis 30 secondes au maximum. Une modification relance le suivi.
 
-Limites connues du ticket nº 10. Vérifier les associations d’images, notamment les fichiers locaux et les canevas IIIF dépourvus d’image. Le mode none peut encore afficher un fac-similé provenant de la TEI. Ne pas utiliser cette option pour garantir le masquage d’une image.
+Choix des images par témoin (0.35.0, ticket nº 10 B2)
 
-TEXTES SYNCHRONISÉS À PART — 0.34.0
+auto conserve les images du JSON, y compris les anciens blocs iiif. Un chemin file ou path est relatif au dossier de project.xml. Sans source déclarée, la TEI peut encore fournir une image.
+none conserve les liens de texte mais masque les images et leurs zones cliquables dans les panneaux Varians. Cette option ne modifie ni les données ni l’affichage propre à Oxygen.
+files associe les noms reconnaissables puis distribue les fichiers encore disponibles dans l’ordre déclaré. Sans alignement, les sauts de page du témoin permettent de parcourir les fichiers. Vérifiez cet ordre avant usage.
+iiif utilise le manifeste disponible localement, sa sélection et les liens pageLink et ocrLink. Les surfaces sont numérotées avant sélection en ignorant les canevas sans image. Les identifiants de remplacement iiif-NNNN gardent le rang brut. Une association ambiguë laisse le panneau sans image et signale ambiguous_canvas. Ajoutez un pageLink explicite pour la résoudre. Avec localCopy, une copie indexée disponible est prioritaire. À défaut le panneau peut demander l’image distante. Le plugin ne télécharge pas le manifeste pendant la résolution. Si celui-ci manque, vérifiez manifest_unavailable et les sources du JSON. Une sélection impossible à contrôler est bloquée.
+
+La recette 0.35.0 vérifie aussi le choix des images dans chacun des deux fragments. Les références graphiques TEI de cette copie de test sont volontairement erronées. A utilise la liste locale du projet, B un chemin fourni par son JSON et C une copie locale IIIF avec un premier canevas vide. Le rapport courant doit inclure imagePolicy avec la valeur true. Un rapport simulé ne valide pas Oxygen sur le poste.
+
+TEXTES SYNCHRONISÉS À PART — 0.35.0
 
 Associer le project.xml de l’édition. Le fichier maître et les parties incluses connues au moment de l’association partagent le même projet pendant la session. Si la liste des inclusions change, associer de nouveau le projet. Enregistrer les autres fragments avant un changement d’onglet. Seul le tampon actif remplace sa version sur disque.
 

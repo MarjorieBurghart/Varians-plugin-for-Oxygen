@@ -75,6 +75,7 @@ record Delta(int boundary, int shift) {
       if (witness.alignment() != null) paths.add(witness.alignment());
       if (witness.type().equals("iiif")) {
         paths.add(Bindings.cache(dir, witness.id()));
+        paths.add(ImagePolicy.store(dir,witness.id()).resolve("index.json"));
         if (!witness.manifest().contains(":") && !witness.manifest().isBlank())
           paths.add(dir.resolve(witness.manifest()));
       }
