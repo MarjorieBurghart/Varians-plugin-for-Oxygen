@@ -6,7 +6,7 @@ from hashlib import sha256
 from zipfile import ZipFile, ZIP_DEFLATED
 import subprocess, sys, re, tempfile, os
 
-PREFIX = "Varians-Oxygen-0.30.0-"
+PREFIX = "Varians-Oxygen-0.31.0-"
 PLUGIN = PREFIX + "plugin.zip"
 META = ("LICENSE", "NOTICE")
 DEMO = ("A1.png", "B1.png", "B2.png", "Deux-temoins.xml")

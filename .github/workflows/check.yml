@@ -48,13 +48,20 @@ jobs:
           VARIANS_DISPLAY_TEST=1 "$RUNNER_TEMP/venv/bin/python" build_plugin.py "$RUNNER_TEMP/sdk"
           wait "$browser"
           (cd dist && sha256sum -c SHA256SUMS)
+      - name: Test add-on packages over HTTP with Oxygen SDK in fresh JVMs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.30.0 --pattern Varians-Oxygen-0.30.0-installation.zip --dir "$RUNNER_TEMP"
+          python3 tests/lifecycle.py dist "$RUNNER_TEMP/catalog" "$RUNNER_TEMP/Varians-Oxygen-0.30.0-installation.zip" "$RUNNER_TEMP/sdk"
+          (cd "$RUNNER_TEMP/catalog" && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: varians-oxygen-0.30.0
+          name: varians-oxygen-0.31.0
           path: |
-            dist/Varians-Oxygen-0.30.0-plugin.zip
-            dist/Varians-Oxygen-0.30.0-installation.zip
-            dist/Varians-Oxygen-0.30.0-sources.zip
+            dist/Varians-Oxygen-0.31.0-plugin.zip
+            dist/Varians-Oxygen-0.31.0-installation.zip
+            dist/Varians-Oxygen-0.31.0-sources.zip
             dist/SHA256SUMS
           if-no-files-found: error
           retention-days: 14
@@ -70,7 +77,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: varians-oxygen-0.30.0
+          name: varians-oxygen-0.31.0
           path: packages
       - name: Publish the tested version once in the private repository
         working-directory: packages
@@ -79,8 +86,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag=v0.30.0
-          files=(Varians-Oxygen-0.30.0-{plugin,installation,sources}.zip SHA256SUMS)
+          tag=v0.31.0
+          files=(Varians-Oxygen-0.31.0-{plugin,installation,sources}.zip SHA256SUMS)
           sha256sum --strict -c SHA256SUMS
           test "$(wc -l < SHA256SUMS)" -eq 3
           for f in "${files[@]:0:3}"; do
@@ -92,7 +99,7 @@ jobs:
             exit 0
           fi
           test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Varians for Oxygen 0.30.0" --notes "Oxygen XML Editor 29 desktop. Extract the installation ZIP and open Installer.html. SHA256SUMS covers all three packages. Tested with the SDK and a simulated host and Swing windows on Xvfb. Native desktop validation pending." "${files[@]}"
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Varians for Oxygen 0.31.0" --notes "Oxygen XML Editor 29 desktop. Extract the installation ZIP and open Installer.html. SHA256SUMS covers all three packages. Tested with the SDK and a simulated host and Swing windows on Xvfb. Native desktop validation pending." "${files[@]}"
           gh release download "$tag" --dir "$RUNNER_TEMP/verify"
           for f in "${files[@]}"; do cmp "$f" "$RUNNER_TEMP/verify/$f"; done
           gh release edit "$tag" --draft=false
@@ -106,7 +113,80 @@ jobs:
           set -euo pipefail
           cat SHA256SUMS
           # No branch or tag is created for the temporary Git objects.
-          for f in Varians-Oxygen-0.30.0-{plugin,installation,sources}.zip; do
+          for f in Varians-Oxygen-0.31.0-{plugin,installation,sources}.zip; do
             oid=$(base64 -w0 "$f" | jq -Rs '{content:.,encoding:"utf-8"}' | gh api "repos/$GH_REPO/git/blobs" --input - --jq .sha)
             echo "Syned $f $oid"
+          done
+  catalogue:
+    if: always() && github.ref == 'refs/heads/main' && github.event.repository.private && needs.verify.result == 'success' && (needs.release.result == 'success' || github.event_name == 'workflow_dispatch')
+    needs: [verify, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      pages: write
+    outputs:
+      enabled: ${{ steps.config.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Assemble isolated catalogue from published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = true
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v0.31.0" --jq .sha)" = "$GITHUB_SHA"
+          gh release download v0.31.0 --dir dist
+          (cd dist && sha256sum -c SHA256SUMS)
+          python3 tests/lifecycle.py dist "$RUNNER_TEMP/catalog"
+          (cd "$RUNNER_TEMP/catalog" && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/catalog
+      - name: Check GitHub Pages availability
+        id: config
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/pages"
+          if ! gh api "$endpoint" > /tmp/site.json; then
+            jq -e '.status == "404" or .message == "Not Found"' /tmp/site.json >/dev/null
+            if ! gh api --method POST "$endpoint" -f build_type=workflow > /tmp/site.json; then
+              cat /tmp/site.json
+              echo "::warning::GitHub Pages unavailable. No deployment. Check plan and Settings > Pages > GitHub Actions."
+              echo "Catalogue packaged only. Pages activation required." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
+          jq '{html_url,build_type,cname,public}' /tmp/site.json
+          jq -e '.build_type=="workflow" and .cname==null and (.html_url|ascii_downcase)=="https://marjorieburghart.github.io/varians-plugin-for-oxygen/"' /tmp/site.json
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: catalogue
+    if: needs.catalogue.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    concurrency: varians-pages
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: pages
+      - name: Verify the public catalogue without credentials
+        env:
+          URL: ${{ steps.pages.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          curl --retry 5 --retry-all-errors -fsS "${URL%/}/SHA256SUMS" -o SHA256SUMS
+          for n in LICENSE NOTICE index.html updateSite.xml Varians-Oxygen-0.31.0-plugin.zip; do
+            curl -fsS "${URL%/}/$n" -o "$n"
+            grep -Fxq "$(sha256sum "$n")" SHA256SUMS
           done
