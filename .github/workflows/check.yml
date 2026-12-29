@@ -43,8 +43,10 @@ jobs:
             sudo apt-get -qq update
             sudo apt-get install -y fonts-noto-cjk
           fi
-          python3 tests/web27.py
+          python3 tests/web27.py &
+          browser=$!
           VARIANS_DISPLAY_TEST=1 "$RUNNER_TEMP/venv/bin/python" build_plugin.py "$RUNNER_TEMP/sdk"
+          wait "$browser"
           (cd dist && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:

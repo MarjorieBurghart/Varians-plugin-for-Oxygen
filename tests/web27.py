@@ -16,7 +16,7 @@ probe="""
    await input.onchange();
  }
  try{
-   check(lang==='fr','fallback');
+   check(lang===(Object.hasOwn(catalog,preferred)?preferred:'fr'),'fallback');
    if(results)await send(new TextDecoder().decode(Uint8Array.from(atob('FIXTURE'),x=>x.charCodeAt(0))));
    for(const code of ['fr','en','it','de','ja','cs','ru']){
      picker.value=code;
