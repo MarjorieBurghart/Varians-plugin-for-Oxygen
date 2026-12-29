@@ -61,7 +61,7 @@ final class Reading {
   final java.lang.ref.WeakReference<Reading> predecessor;
   final boolean author;
   final String source;
-  final Map<Path, String> dependencies;
+  final Map<Path, Delta.Input> dependencies;
   final boolean incremental;
   final Segments segments;
   final Path segment;
@@ -97,7 +97,7 @@ final class Reading {
     if (author) mapAuthorMilestones(xml, live, master, authorNodes);
     int pos=author && caret>=0 ? toXml(caret) : -1;
     segment=segments.owner(pos>=0 && pos<xml.length() ? assembly.origin(pos).file() : file);
-    dependencies = segments.split() ? Map.of() : Delta.dependencies(config);
+    dependencies = segments.split() ? Map.of() : Delta.dependencies(config,previous==null?Map.of():previous.dependencies);
     predecessor = new java.lang.ref.WeakReference<>(previous);
     delta =
         previous != null && !segments.split() && !previous.segments.split()

@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as folder:
         status={'success':'complete','partial':'partial'}.get(case,'incomplete')
         home=root/case
         code={'failed':1,'partial':2}.get(case,0)
-        with patch.object(c.time,'sleep'),patch.object(c.shutil,'which',return_value='simulated'),patch.object(c,'__file__',str(root/'native/Cycle.py')),patch.object(Path,'home',return_value=home),patch('builtins.input',side_effect=query),patch.object(c,'serve',side_effect=serve),patch.object(c,'launch',side_effect=[('start',None),('upgrade',None),('public',None),('final',None),('done',None)]),patch.object(c,'session',return_value=(None,None,{})),patch.object(c,'closed'),patch.object(c,'inspect_jvm',side_effect=inspect),patch.object(c,'find_jvm',return_value='auto'),patch.object(subprocess,'run',return_value=subprocess.CompletedProcess([],code)):
+        with patch.object(c.time,'sleep'),patch.object(c.shutil,'which',return_value='simulated'),patch.object(c,'__file__',str(root/'native/Cycle.py')),patch.object(Path,'home',return_value=home),patch('builtins.input',side_effect=query),patch.object(c,'serve',side_effect=serve),patch.object(c,'launch',side_effect=[('start',None),('old',None),('upgrade',None),('public',None),('final',None),('done',None)]),patch.object(c,'session',return_value=(None,None,{})),patch.object(c,'closed'),patch.object(c,'inspect_jvm',side_effect=inspect),patch.object(c,'find_jvm',return_value='auto'),patch.object(subprocess,'run',return_value=subprocess.CompletedProcess([],code)):
             try: c.main(sys.argv[2],sys.executable)
             except ValueError:
                 assert status=='incomplete'

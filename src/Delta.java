@@ -66,7 +66,23 @@ record Delta(int boundary, int shift) {
   }
 
   /** Capture project inputs so the caller can invalidate an otherwise reusable reading. */
-  static Map<Path, String> dependencies(Path config) throws Exception {
+  record Stamp(long bytes,java.nio.file.attribute.FileTime modified,Object key) {}
+  record Input(Stamp stamp,String digest) {}
+
+  private static Stamp stamp(Path path)throws java.io.IOException {
+    var a=Files.readAttributes(path,java.nio.file.attribute.BasicFileAttributes.class);
+    return new Stamp(a.size(),a.lastModifiedTime(),a.fileKey());
+  }
+  static Input inspect(Path path,Input last)throws Exception {
+    if(!Files.isRegularFile(path))return new Input(null,"-");
+    Stamp before=stamp(path);
+    if(last!=null && before.equals(last.stamp()))return last;
+    String hash=FileDigest.hash(path);
+    if(!before.equals(stamp(path)))throw new java.io.IOException("Concurrent update: "+path.getFileName());
+    return new Input(before,hash);
+  }
+
+  static Map<Path, Input> dependencies(Path config,Map<Path,Input> previous) throws Exception {
     if (config == null) return Map.of();
     Path dir = config.toAbsolutePath().getParent();
     var paths = new LinkedHashSet<Path>();
@@ -86,9 +102,9 @@ record Delta(int boundary, int shift) {
       for (var alto : children(witnessElement, "alto"))
         for (var fileElement : children(alto, "file"))
           paths.add(dir.resolve(or(a(fileElement, "file"), a(fileElement, "path"))));
-    var values = new LinkedHashMap<Path, String>();
+    var values = new LinkedHashMap<Path, Input>();
     for (var path : paths)
-      values.put(path, Files.isRegularFile(path) ? FileDigest.hash(path) : "-");
+      values.put(path, inspect(path,previous.get(path)));
     return values;
   }
 }
