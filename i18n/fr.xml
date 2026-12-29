@@ -178,4 +178,6 @@
   <string key="oxygen.msg.identity">Vérifier l’identité du témoin ou du pivot</string>
   <string key="oxygen.msg.orderIgnored">Ordre de lecture ignoré</string>
   <string key="oxygen.msg.jsonPosition">JSON invalide à la position</string>
+  <string key="oxygen.msg.absentText">Texte absent</string>
+  <string key="oxygen.msg.noImageHere">Image indisponible</string>
 </translations>

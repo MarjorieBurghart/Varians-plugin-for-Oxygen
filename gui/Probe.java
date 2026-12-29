@@ -21,7 +21,7 @@ final class Probe {
 
   static Path prepare(Path root) throws Exception {
     Files.createDirectories(root);
-    Path dir = Files.createTempDirectory(root, "Recette-0.33.0-");
+    Path dir = Files.createTempDirectory(root, "Recette-0.34.0-");
     for (String name : hashes.keySet()) {
       try (var in = Probe.class.getResourceAsStream("/varians/demo/" + name)) {
         if (in == null) throw new IOException("Démonstration absente du JAR");
@@ -63,6 +63,56 @@ final class Probe {
         "<witness id='A'/><witness id='B'/><witness id='C'/></witnesses></project>",StandardOpenOption.CREATE_NEW);
   }
 
+  /** Extend the private demo with two independent sets of three alignments. */
+  static Path segmented(Path demo) throws Exception {
+    Path config=split(demo);
+    Path root=Files.createDirectory(config.resolveSibling("alignments"));
+    Path part=Files.createDirectory(root.resolve("second"));
+    String project=Files.readString(config).replace("</project>",
+        "<parts><part name='second' base='B'/></parts></project>");
+    Files.writeString(config,project,StandardOpenOption.TRUNCATE_EXISTING);
+    for(boolean separate:List.of(false,true)){
+      String pivot=separate?"B":"A", page=separate?"part":"edition";
+      for(String id:List.of("A","B","C")){
+        String surface=id+(separate && id.equals("B")?"2":"1");
+        var rows=new StringJoiner(",");
+        for(int i=1;i<=3;i++){
+          int y=171+(id.equals("B")?150*(i-1):128*(i-1+(separate?3:0)));
+          rows.add(("""
+              {"line":%d,"base_keys":["%s::%d"],"bbox":{"hpos":100,"vpos":%d,"width":740,"height":67}}
+              """).formatted(i,page,i,y));
+        }
+        String json=("""
+            {"meta":{"format":"tei-manuscript-alignment","format_version":1,
+            "witness":"%s","base_witness":"%s"},
+            "pages":[{"id":"%s","tei_surface_id":"%s","lines":[%s]}]}
+            """).formatted(id,pivot,page,surface,rows);
+        Files.writeString((separate?part:root).resolve(id+".json"),json,StandardOpenOption.CREATE_NEW);
+      }
+    }
+    return config;
+  }
+
+  static void segmentPair(Reading r,int offset,int line) throws Exception {
+    boolean separate=line>=3;
+    String base=separate?"B":"A";
+    String key=(separate?"part":"edition")+"::"+(1+line%3);
+    int target=NativeRun.mark(r,base+"L"+line);
+    var links=r.sync.lines(offset);
+    if(links.size()!=3 || !links.get(0).witness().equals(base)
+        || r.sync.pivotPositions().size()!=3 || r.toEditor(target)<0)
+      throw new IllegalStateException("Segment pivot "+base+" "+line);
+    for(String id:List.of("A","B","C")){
+      var frame=r.frame(id,offset);
+      String image=id+(separate && id.equals("B")?"2":"1")+".png";
+      int y=171+(id.equals("B")?150*(line%3):128*line);
+      if(!frame.url().endsWith(image) || !frame.label().equals(key)
+          || frame.regions().size()!=1 || frame.regions().get(0).position()!=target
+          || frame.regions().get(0).box().y()!=y || !r.sync.positions(id,key).equals(List.of(target)))
+        throw new IllegalStateException("Segment inverse "+id+" "+key);
+    }
+  }
+
   static void pair(Reading r,int offset,int line) {
     for(String id:List.of("A","B","C")) {
       var frame=r.frame(id,offset);
@@ -81,14 +131,14 @@ final class Probe {
 
   static String id(Path dir) {
     String name = dir.getFileName().toString();
-    return name.startsWith("Recette-0.33.0-")
-        ? name.substring("Recette-0.33.0-".length())
+    return name.startsWith("Recette-0.34.0-")
+        ? name.substring("Recette-0.34.0-".length())
         : Long.toString(System.currentTimeMillis());
   }
 
   static Path write(Path dir, String type, String data) throws IOException {
     return Files.writeString(
-        dir.resolve(type + "-0.33.0-" + id(dir) + ".txt"), data, StandardOpenOption.CREATE_NEW);
+        dir.resolve(type + "-0.34.0-" + id(dir) + ".txt"), data, StandardOpenOption.CREATE_NEW);
   }
 
   interface Fetch {
@@ -96,7 +146,7 @@ final class Probe {
   }
 
   static String network(Fetch fetch) {
-    StringBuilder out = new StringBuilder("Varians pour Oxygen 0.33.0 · HTTPS\n");
+    StringBuilder out = new StringBuilder("Varians pour Oxygen 0.34.0 · HTTPS\n");
     String[] names = {"BnF-T2", "BnF-P", "IRHT"};
     String[] urls = {
       "https://gallica.bnf.fr/iiif/ark:/12148/btv1b10510386g/f493/full/full/0/native.jpg",

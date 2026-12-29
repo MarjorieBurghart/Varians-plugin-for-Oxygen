@@ -11,11 +11,14 @@ public class Inspect {
       throw new IllegalArgumentException("project|tei fichier passage");
     var file = Path.of(args[1]);
     var project = args[0].equals("tei") ? new Project(file, "", List.of()) : Project.read(file);
-    String xml = Assembly.open(project.edition()).xml();
+    var assembly=Assembly.open(project.edition());
+    String xml = assembly.xml();
     int offset = xml.indexOf(args[2]);
     if (offset < 0 || args[2].isEmpty() || offset != xml.lastIndexOf(args[2]))
       throw new IllegalArgumentException("Choisir un passage unique de la source");
-    var sync = args[0].equals("tei") ? new Sync(project, xml) : Sync.project(file, xml);
+    var plan=new Segments(args[0].equals("tei") ? null : file,project,assembly);
+    var sync = args[0].equals("tei") ? new Sync(project, xml)
+        : Sync.select(file,xml,assembly,plan,plan.owner(assembly.origin(offset).file()),false);
     sync.warnings().forEach(System.err::println);
     System.out.println("Lacunes " + sync.lacunae(offset));
     System.out.println("Position UTF-16 " + offset);

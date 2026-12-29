@@ -178,4 +178,6 @@
   <string key="oxygen.msg.identity">Kennung des Textzeugen oder der Basis prüfen</string>
   <string key="oxygen.msg.orderIgnored">Lesereihenfolge ignoriert</string>
   <string key="oxygen.msg.jsonPosition">Ungültiges JSON an Position</string>
+  <string key="oxygen.msg.absentText">Text fehlt</string>
+  <string key="oxygen.msg.noImageHere">Bild nicht verfügbar</string>
 </translations>

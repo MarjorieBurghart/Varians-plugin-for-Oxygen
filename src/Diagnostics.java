@@ -61,7 +61,13 @@ final class Diagnostics {
           if (!Files.isRegularFile(im.file()))
             text.append(Lang.t("oxygen.msg.imageMissing") + " · ").append(im.file()).append('\n');
       }
-      var sync = Sync.consult(config, Assembly.open(project.edition()).xml());
+      var assembly=Assembly.open(project.edition());
+      var plan=new Segments(config,project,assembly);
+      for (var item:plan.projects.entrySet())
+        if (!item.getKey().equals(plan.master))
+          text.append(item.getKey().getFileName()).append(" · ").append(Lang.t("oxygen.msg.pivot"))
+              .append(" · ").append(item.getValue().base()).append('\n');
+      var sync=Sync.select(config,assembly.xml(),assembly,plan,plan.master,true);
       text.append(Lang.t("oxygen.msg.validLines") + " · ").append(sync.pivotPositions().size()).append('\n');
       var rows = sync.report();
       if (rows.isEmpty()) text.append(Lang.t("oxygen.msg.clean") + "\n");
