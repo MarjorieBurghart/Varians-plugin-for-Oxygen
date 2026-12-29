@@ -180,4 +180,7 @@
   <string key="oxygen.msg.jsonPosition">JSON non valido alla posizione</string>
   <string key="oxygen.msg.absentText">Testo assente</string>
   <string key="oxygen.msg.noImageHere">Immagine non disponibile</string>
+  <string key="oxygen.msg.doctype">DOCTYPE non consentito nel file di progetto</string>
+  <string key="oxygen.msg.versionRead">Versione sconosciuta, verificare la lettura del progetto</string>
+  <string key="oxygen.msg.multiFacs">Più riferimenti, nessuna destinazione univoca per questo testimone</string>
 </translations>

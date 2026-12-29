@@ -66,13 +66,17 @@ final class TileStore {
                 }
               }
               task.complete(result);
-            } catch (Exception failure) {
+            } catch (Throwable failure) {
               synchronized (this) {
                 loading.remove(uri, task);
               }
               task.completeExceptionally(failure);
+              if(failure instanceof Error fatal && !(fatal instanceof OutOfMemoryError))throw fatal;
             }
           });
+    } catch (OutOfMemoryError exhausted) {
+      loading.remove(uri,task);
+      task.completeExceptionally(exhausted);
     } catch (RejectedExecutionException full) {
       loading.remove(uri, task);
       task.completeExceptionally(new java.io.IOException("File des images occupée · réessayer"));

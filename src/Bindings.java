@@ -36,6 +36,9 @@ final class Bindings {
     var dir = config.toAbsolutePath().getParent();
     root=dir;
     var document = parse(Safety.text(config, Safety.XML_BYTES));
+    String version=a(document.getDocumentElement(),"version").strip();
+    if(!version.isEmpty()&&!version.equals("1"))
+      warnings.add("project_version · "+Lang.t("oxygen.msg.versionRead")+" · "+version);
     for (var witnessElement :
         children(children(document.getDocumentElement(), "witnesses").get(0), "witness")) {
       String id = a(witnessElement, "id");

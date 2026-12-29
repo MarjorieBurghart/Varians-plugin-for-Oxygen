@@ -14,10 +14,10 @@
 !/build_plugin.py
 !/guard.py
 !/test_guard.py
-!/Quickstart-0.37.0.md
-!/Guide-Varians-Oxygen-0.37.0.txt
-!/Simulation-Retour-0.37.0.json
-!/Simulation-Swing-0.37.0.csv
+!/Quickstart-0.38.0.md
+!/Guide-Varians-Oxygen-0.38.0.txt
+!/Simulation-Retour-0.38.0.json
+!/Simulation-Swing-0.38.0.csv
 !/plugin/plugin.xml
 !/installer/Installer.html
 !/installer/Resultats.html
@@ -114,3 +114,4 @@
 !/qa/RecipeExtension.java
 !/qa/RunBundle.java
 !/qa/RunJournal.java
+!/tests/Robust38.java

@@ -180,4 +180,7 @@
   <string key="oxygen.msg.jsonPosition">Neplatný JSON na pozici</string>
   <string key="oxygen.msg.absentText">Text chybí</string>
   <string key="oxygen.msg.noImageHere">Obrázek není dostupný</string>
+  <string key="oxygen.msg.doctype">DOCTYPE není v souboru projektu povolen</string>
+  <string key="oxygen.msg.versionRead">Neznámá verze, zkontrolujte načtení projektu</string>
+  <string key="oxygen.msg.multiFacs">Více odkazů, cíl pro tento pramen není jednoznačný</string>
 </translations>

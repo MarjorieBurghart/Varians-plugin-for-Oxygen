@@ -17,7 +17,7 @@ for row in Path('sdk.sha256').read_text().splitlines():
         raise ValueError(f'Unreviewed Oxygen SDK artifact {name}')
     artifacts.append(artifact)
 version = etree.parse('plugin/plugin.xml').getroot().get('version')
-if version != '0.37.0' or f'VERSION = "{version}"' not in Path('src/Safety.java').read_text():
+if version != '0.38.0' or f'VERSION = "{version}"' not in Path('src/Safety.java').read_text():
     raise ValueError('Inconsistent release version')
 print('OK reviewed SDK digests and release metadata', flush=True)
 cp=os.pathsep.join(map(str,sorted(artifacts)))
@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory() as temp:
     with zipfile.ZipFile(lib/"varians-oxygen.jar","a",8) as z:
         for name in guard.CATALOGS:z.write(name,"varians/"+name)
         for name in ("LICENSE","NOTICE"):z.write(name,"META-INF/"+name)
-    package=tmp/Path('Varians-Oxygen-0.37.0-plugin.zip')
+    package=tmp/Path('Varians-Oxygen-0.38.0-plugin.zip')
     archive(lib.parent,package,'VariansOxygen/')
     with zipfile.ZipFile(package) as z:
         if z.testzip() or len(z.namelist())!=4:raise ValueError('ZIP')
@@ -65,8 +65,8 @@ with tempfile.TemporaryDirectory() as temp:
     qa_jar=tmp/"recipe.jar"
     qa_jar.write_bytes(candidate["VariansOxygen/lib/varians-oxygen.jar"])
     runtime=os.pathsep.join([runtime,str(qa_jar)])
-    compile_to(checks,runtime,'tests/Images35.java','tests/Segments34.java','tests/Review33.java','tests/Host.java','tests/Visual.java','tests/Advanced.java','tests/GallicaTest.java','tests/Navigation.java','tests/Stability.java','tests/Localization.java')
-    for test in ('Stability','Host','Images35','Segments34','Review33','Visual','Advanced','GallicaTest','Navigation'):
+    compile_to(checks,runtime,'tests/Robust38.java','tests/Images35.java','tests/Segments34.java','tests/Review33.java','tests/Host.java','tests/Visual.java','tests/Advanced.java','tests/GallicaTest.java','tests/Navigation.java','tests/Stability.java','tests/Localization.java')
+    for test in ('Stability','Host','Robust38','Images35','Segments34','Review33','Visual','Advanced','GallicaTest','Navigation'):
         run('java','-Djava.awt.headless=true','-Djava.util.prefs.userRoot='+str(tmp/test),'-cp',str(checks)+os.pathsep+runtime,'varians.'+test)
 
     for code in ('fr','en','de','it','ja','cs','ru'):

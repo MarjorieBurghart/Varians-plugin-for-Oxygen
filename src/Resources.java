@@ -56,7 +56,11 @@ public final class Resources {
   }
 
   static int dim(Map<?, ?> b, Map<?, ?> c, String k) {
-    try { return new java.math.BigDecimal(or(str(b.get(k)), or(str(c.get(k)), "0"))).intValueExact(); }
+    try {
+      var dim=new java.math.BigDecimal(or(str(b.get(k)),or(str(c.get(k)),"0")));
+      return dim.compareTo(java.math.BigDecimal.ONE)<0 ||
+          dim.compareTo(java.math.BigDecimal.valueOf(Integer.MAX_VALUE))>0?0:dim.intValue();
+    }
     catch (ArithmeticException | NumberFormatException bad) { return 0; }
   }
 
@@ -64,7 +68,7 @@ public final class Resources {
   public static List<Canvas> manifest(String json, String source) {
     var m = map(Json.parse(json.replaceFirst("^\uFEFF", "")));
     if ("varians-iiif-manifest-cache".equals(m.get("_format"))) {
-      require(source.isEmpty() || source.equals(m.get("source")), "Cache IIIF périmé");
+      require(source.isEmpty() || str(m.get("source")).isBlank() || source.equals(m.get("source")), "Cache IIIF périmé");
       m = map(m.get("manifest"));
     }
     boolean v2 = m.get("sequences") instanceof List;
@@ -183,7 +187,24 @@ public final class Resources {
   }
 
   // Local calibrated images only. Keep the original spatial grid in Reading.
-  /** Decode an image with an optional size bound. A zero bound requests the original resolution. */
+  // Only downsampled rasters need an original-pixel scale when the TEI has no grid.
+  private static final Map<BufferedImage,Integer> sampling =
+      Collections.synchronizedMap(new WeakHashMap<>());
+  static int strideOf(BufferedImage image){return sampling.getOrDefault(image,1);}
+
+  static int stride(int w,int h,int edge,long budget){
+    require(w>0 && h>0 && edge>=0 && budget>0,"Invalid image dimensions");
+    int high=Math.max(w,h);
+    int low=edge==0?1:1+(high-1)/edge;
+    while(low<high){
+      int mid=low+(high-low)/2;
+      if((1L+(w-1)/mid)*(1L+(h-1)/mid)>budget)low=mid+1;
+      else high=mid;
+    }
+    return low;
+  }
+
+  /** A zero edge disables the thumbnail limit. The heap budget still applies. */
   public static BufferedImage sampled(URI uri, int maxEdge) throws Exception {
     if (maxEdge < 0) throw new IllegalArgumentException("Invalid edge");
     try (var in =
@@ -199,12 +220,14 @@ public final class Resources {
         require(
             (long) reader.getWidth(0) * reader.getHeight(0) <= Safety.MAX_PIXELS,
             "Image trop grande");
-        if (maxEdge == 0) return reader.read(0);
-        int edge = Math.max(reader.getWidth(0), reader.getHeight(0));
-        int stride = Math.max(1, 1 + (edge - 1) / maxEdge);
+        long limit=Math.min(40_000_000L,Runtime.getRuntime().maxMemory()/48);
+        int stride=stride(reader.getWidth(0),reader.getHeight(0),maxEdge,limit);
+        if(stride==1)return reader.read(0);
         var params = reader.getDefaultReadParam();
         params.setSourceSubsampling(stride, stride, 0, 0);
-        return reader.read(0, params);
+        BufferedImage result=reader.read(0,params);
+        sampling.put(result,stride);
+        return result;
       } finally {
         reader.dispose();
       }

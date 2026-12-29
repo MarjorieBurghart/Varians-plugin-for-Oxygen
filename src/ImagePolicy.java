@@ -102,6 +102,7 @@ final class ImagePolicy {
 
   void configure(Element images) throws Exception {
     String source=a(images,"manifest").strip();
+    if(source.startsWith("http://"))warnings.add("http_blocked · "+id+" · "+Lang.t("oxygen.msg.scheme"));
     restricted="selected".equalsIgnoreCase(a(images,"selectionMode").strip());
     Path path=Bindings.cache(root,id);
     if(!Files.isRegularFile(path) && !source.contains(":") && !source.isBlank()) path=root.resolve(source);

@@ -1,3 +1,8 @@
+# 0.38.0 — 29 décembre 2026
+
+- C3. Sous-échantillonnage selon le budget mémoire, conservation des coordonnées et nouvel essai après échec de décodage.
+- C4. Lecture des projets de version différente avec avertissement, dimensions décimales, caches sans source et références multiples par témoin. Maintien des restrictions DOCTYPE et HTTP.
+
 # 0.37.0 — 29 décembre 2026
 
 - B4. Temporisation adaptative en mode Author, mesures sur des éditions fictives et réutilisation des empreintes des dépendances inchangées.

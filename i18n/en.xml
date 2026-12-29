@@ -180,4 +180,7 @@
   <string key="oxygen.msg.jsonPosition">Invalid JSON at position</string>
   <string key="oxygen.msg.absentText">Text absent</string>
   <string key="oxygen.msg.noImageHere">Image unavailable</string>
+  <string key="oxygen.msg.doctype">DOCTYPE is disabled in project files</string>
+  <string key="oxygen.msg.versionRead">Unknown version, check the project interpretation</string>
+  <string key="oxygen.msg.multiFacs">Multiple references, no unique target for this witness</string>
 </translations>

@@ -180,4 +180,7 @@
   <string key="oxygen.msg.jsonPosition">Некорректный JSON в позиции</string>
   <string key="oxygen.msg.absentText">Текст отсутствует</string>
   <string key="oxygen.msg.noImageHere">Изображение недоступно</string>
+  <string key="oxygen.msg.doctype">DOCTYPE запрещён в файле проекта</string>
+  <string key="oxygen.msg.versionRead">Неизвестная версия, проверьте данные проекта</string>
+  <string key="oxygen.msg.multiFacs">Несколько ссылок, цель для этого свидетеля не определена однозначно</string>
 </translations>
