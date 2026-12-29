@@ -72,7 +72,7 @@ public final class Gallica {
     long now = System.currentTimeMillis();
     while (!transfers.isEmpty() && now - transfers.peekFirst()[0] > 61000) transfers.removeFirst();
     if (now < next || transfers.stream().mapToLong(v -> v[1]).sum() > 12500000)
-      throw new IOException("Quota BnF · réessayer après une minute");
+      throw new IOException(Lang.t("oxygen.detail.quota"));
     if (!transfers.isEmpty()) {
       long wait = 800 - (now - transfers.peekLast()[0]);
       if (wait > 0)
@@ -94,7 +94,7 @@ public final class Gallica {
     try (var in = Resources.get(uri)) {
       var bytes = in.readNBytes(2500001);
       transfers.addLast(new long[] {System.currentTimeMillis(), bytes.length});
-      if (bytes.length > 2500000) throw new IOException("Aperçu trop grand");
+      if (bytes.length > 2500000) throw new IOException(Lang.t("oxygen.detail.preview"));
       return new ByteArrayInputStream(bytes);
     } catch (IOException failure) {
       transfers.addLast(new long[] {System.currentTimeMillis(), 0});

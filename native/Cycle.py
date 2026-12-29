@@ -8,8 +8,8 @@ from xml.etree import ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import sys, subprocess, threading, tempfile, json, re, time
 
-OLD, NEW = '0.37.0','0.38.0'
-PIN = '4113dea9116163509bee95bde9ef8ee63b380691d89bd3511b497991c591f234'
+OLD, NEW = '0.38.0','0.39.0'
+PIN = 'e5af2e9b806dd39302234dfc7223528dffeb97acc87f55c6ff8950ad3389028b'
 NS = '{http://www.oxygenxml.com/ns/extension}'
 ID = 'org.varians.oxygen.viewer'
 def check(ok, label):
@@ -44,7 +44,7 @@ def descriptor(xml,v,qa=False):
 def kit(path,v):
     data=Path(path).read_bytes()
     if v==OLD:
-        check(sha256(data).hexdigest()==PIN,'SHA-256 0.37.0')
+        check(sha256(data).hexdigest()==PIN,'SHA-256 0.38.0')
     with ZipFile(BytesIO(data)) as z:
         xml=z.read('updateSite.xml')
         name=descriptor(xml,v)
@@ -180,10 +180,24 @@ def cycle(old,exe,report,save):
         closed(after)
         check(server.hits==set(validation),'Paquet de recette non téléchargé')
         ticket=session()
-        code=subprocess.run(['node',str(root/'native/Oxygen.cjs'),str(exe)],env=ticket[2],timeout=1300).returncode
+        token=secrets.token_hex(16)
+        result=Path.home()/'Varians-Tests'/('Auto-'+token)/'Bilan.json'
+        check(not result.parent.exists(),'Répertoire de résultat déjà utilisé')
+        code=subprocess.run(['node',str(root/'native/Oxygen.cjs'),str(exe)],env=dict(ticket[2],VARIANS_CYCLE_TOKEN=token),timeout=1300).returncode
         check(code in (0,2),'Recette interrompue')
         pid=find_jvm(ticket)
         inspect_jvm(pid,ticket,True,'qa')
+        check(result.is_file() and not result.is_symlink() and result.stat().st_size<=1000000,'Bilan de recette absent')
+        outcome=json.loads(result.read_text(encoding='utf-8'))
+        check(outcome.get('status')==('PARTIEL' if code else 'OK'),'Statut divergent')
+        data=outcome.get('multiFile') or {}
+        metrics={}
+        for label in ('checks','text','author','imageHashes','capture5Ms','capture10Ms'):
+            value=data.get(label)
+            check(type(value) is int and value>=0,'Mesure absente '+label)
+            metrics[label]=value
+        check([metrics[k] for k in ('checks','text','author','imageHashes')]==[14,7,7,42],'Parcours incomplet')
+        report['measurements']=metrics
         report['steps'].append(dict(version=NEW,profile='qa',download=True,loaded=True,desktop='partial' if code else 'ok'))
         save()
         input('Désinstaller Varians QA, quitter Oxygen puis Entrée. ')

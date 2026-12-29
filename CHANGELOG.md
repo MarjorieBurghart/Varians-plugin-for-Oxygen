@@ -1,3 +1,9 @@
+# 0.39.0 — 29 décembre 2026
+
+- C5. Diagnostics de lecture, de synchronisation et de mémoire dans les sept langues du plugin.
+- C6 et C7. Version du workflow tirée du descripteur du plugin, vérification de la paire de migration et locale UTF-8 dans les tests Linux.
+- Recette finale sur deux grandes éditions fictives en mode Author et bilan de cycle consolidé. Essai sur un poste Oxygen sous licence en attente.
+
 # 0.38.0 — 29 décembre 2026
 
 - C3. Sous-échantillonnage selon le budget mémoire, conservation des coordonnées et nouvel essai après échec de décodage.

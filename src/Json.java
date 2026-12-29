@@ -22,7 +22,7 @@ final class Json {
     try {
       Object result = j.value(0);
       j.space();
-      require(j.i == text.length(), "Fin JSON invalide");
+      require(j.i == text.length(), Lang.t("oxygen.detail.jsonEnd"));
       return result;
     } catch (IllegalArgumentException error) {
       // Oxygen document coordinates count UTF-16 code units, not bytes.
@@ -32,17 +32,17 @@ final class Json {
   }
 
   private char next() {
-    require(i < s.length(), "JSON tronqué");
+    require(i < s.length(), Lang.t("oxygen.detail.truncated"));
     return s.charAt(i++);
   }
 
   private char unicode() {
     int code = 0;
     for (int n = 0; n < 4; n++) {
-      require(i < s.length(), "Séquence Unicode tronquée");
+      require(i < s.length(), Lang.t("oxygen.detail.unicode"));
       char digit = s.charAt(i);
       int value = Character.digit(digit, 16);
-      require(digit <= 127 && value >= 0, "Séquence Unicode invalide");
+      require(digit <= 127 && value >= 0, Lang.t("oxygen.detail.unicode"));
       code = 16 * code + value;
       i++;
     }
@@ -61,45 +61,45 @@ final class Json {
   }
 
   String string() {
-    require(take('"'), "Chaîne attendue");
+    require(take('"'), Lang.t("oxygen.detail.jsonString"));
     var b = new StringBuilder();
     boolean high = false;
     while (i < s.length()) {
       char c = next();
       if (c == '"') {
-        require(!high, "Paire Unicode incomplète");
+        require(!high, Lang.t("oxygen.detail.unicode"));
         return b.toString();
       }
-      require(c >= 32, "Contrôle JSON");
+      require(c >= 32, Lang.t("oxygen.detail.control"));
       if (c == '\\') {
         c = next();
         if (c == 'u') {
           c = unicode();
         } else {
           int k = "\"\\/bfnrt".indexOf(c);
-          require(k >= 0, "Échappement invalide");
+          require(k >= 0, Lang.t("oxygen.detail.escape"));
           c = "\"\\/\b\f\n\r\t".charAt(k);
         }
       }
-      require(high == Character.isLowSurrogate(c), "Paire Unicode invalide");
+      require(high == Character.isLowSurrogate(c), Lang.t("oxygen.detail.unicode"));
       high = Character.isHighSurrogate(c);
       b.append(c);
     }
-    throw new IllegalArgumentException("Chaîne incomplète");
+    throw new IllegalArgumentException(Lang.t("oxygen.detail.truncated"));
   }
 
   Object value(int depth) {
-    require(depth < Safety.JSON_DEPTH, "JSON trop profond");
+    require(depth < Safety.JSON_DEPTH, Lang.t("oxygen.detail.jsonDepth"));
     space();
     if (take('{')) {
       var m = new LinkedHashMap<String, Object>();
       if (!take('}')) {
         do {
           String key = string();
-          require(!m.containsKey(key) && take(':'), "Clé JSON ambiguë");
+          require(!m.containsKey(key) && take(':'), Lang.t("oxygen.detail.jsonKey"));
           m.put(key, value(depth + 1));
         } while (take(','));
-        require(take('}'), "Objet incomplet");
+        require(take('}'), Lang.t("oxygen.detail.truncated"));
       }
       return m;
     }
@@ -109,11 +109,11 @@ final class Json {
         do {
           a.add(value(depth + 1));
         } while (take(','));
-        require(take(']'), "Tableau incomplet");
+        require(take(']'), Lang.t("oxygen.detail.truncated"));
       }
       return a;
     }
-    require(i < s.length(), "Valeur JSON manquante");
+    require(i < s.length(), Lang.t("oxygen.detail.missingValue"));
     if (s.charAt(i) == '"') return string();
     if (s.startsWith("true", i)) {
       i += 4;
@@ -128,7 +128,7 @@ final class Json {
       return null;
     }
     var m = NUMBER.matcher(s).region(i, s.length());
-    require(m.lookingAt(), "Valeur JSON invalide");
+    require(m.lookingAt(), Lang.t("oxygen.detail.invalidJson"));
     i = m.end();
     return new java.math.BigDecimal(m.group());
   }

@@ -145,11 +145,11 @@ final class Reading {
         marks.set(i, new Anchor(xmlAnchor.tag, start, start + xmlAnchor.after - xmlAnchor.start));
       }
     }
-    require(marks.size() == authorNodes.size(), "Jalons Author et XML différents");
+    require(marks.size() == authorNodes.size(), Lang.t("oxygen.detail.anchors"));
     for (int i = 0; i < marks.size(); i++) {
       var xmlAnchor = marks.get(i);
       var authorAnchor = authorNodes.get(i);
-      require(xmlAnchor.tag.equals(authorAnchor.tag), "Désaccord Author au jalon " + (i + 1));
+      require(xmlAnchor.tag.equals(authorAnchor.tag), Lang.t("oxygen.detail.anchor") + " " + (i + 1));
       forward.put(authorAnchor.start, xmlAnchor.start);
       forward.put(authorAnchor.after, xmlAnchor.after);
       reverse.put(xmlAnchor.start, authorAnchor.after);

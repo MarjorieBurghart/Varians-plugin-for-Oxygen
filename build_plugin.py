@@ -17,11 +17,14 @@ for row in Path('sdk.sha256').read_text().splitlines():
         raise ValueError(f'Unreviewed Oxygen SDK artifact {name}')
     artifacts.append(artifact)
 version = etree.parse('plugin/plugin.xml').getroot().get('version')
-if version != '0.38.0' or f'VERSION = "{version}"' not in Path('src/Safety.java').read_text():
+if version != guard.VERSION or f'VERSION = "{version}"' not in Path('src/Safety.java').read_text():
     raise ValueError('Inconsistent release version')
 print('OK reviewed SDK digests and release metadata', flush=True)
 cp=os.pathsep.join(map(str,sorted(artifacts)))
-def run(*a):subprocess.run(a,check=True)
+def run(*a):
+    if a[0]=='java':
+        a=('java','-Dfile.encoding=UTF-8',*a[1:])
+    subprocess.run(a,check=True)
 def compile_to(folder,classpath,*sources):
     run('java','-m','jdk.compiler/com.sun.tools.javac.Main','-encoding','UTF-8','-cp',classpath,'-d',str(folder),*sources)
 def archive(folder,dest,prefix=''):
@@ -45,7 +48,7 @@ with tempfile.TemporaryDirectory() as temp:
     with zipfile.ZipFile(lib/"varians-oxygen.jar","a",8) as z:
         for name in guard.CATALOGS:z.write(name,"varians/"+name)
         for name in ("LICENSE","NOTICE"):z.write(name,"META-INF/"+name)
-    package=tmp/Path('Varians-Oxygen-0.38.0-plugin.zip')
+    package=tmp/guard.PLUGIN
     archive(lib.parent,package,'VariansOxygen/')
     with zipfile.ZipFile(package) as z:
         if z.testzip() or len(z.namelist())!=4:raise ValueError('ZIP')

@@ -12,7 +12,7 @@ public final class Sync {
   /** Rectangle in layout coordinates. The origin may belong to a cropped grid. */
   public record Box(double x, double y, double width, double height) {
     public Box {
-      require(width > 0 && height > 0 && Double.isFinite(x + y + width + height), "Zone invalide");
+      require(width > 0 && height > 0 && Double.isFinite(x + y + width + height), Lang.t("oxygen.detail.zone"));
     }
   }
 
@@ -279,7 +279,7 @@ public final class Sync {
       if ("files".equals(w.type())) for (int i = 0; i < w.images().size(); i++) {
         var im = w.images().get(i);
         String k = or(im.surface(), w.id() + "-p%04d".formatted(i + 1));
-        require(owners.put(k, w.id()) == null, "Surface partagée ambiguë " + k);
+        require(owners.put(k, w.id()) == null, Lang.t("oxygen.detail.surface") + " " + k);
         surfaces.put(k, new Target(k, im.file().toUri().toString(), null));
       }
     var nodes = document.getElementsByTagNameNS(TEI, "surface");
@@ -384,11 +384,11 @@ public final class Sync {
         TEI.equals(root.getNamespaceURI()) && "TEI".equals(root.getLocalName()), "TEI P5 attendue");
     var nodes = document.getElementsByTagName("*");
     var offsets = offsets(xml);
-    require(offsets.size() == nodes.getLength(), "Décalage XML");
+    require(offsets.size() == nodes.getLength(), Lang.t("oxygen.detail.xmlOffset"));
     var ids = new HashSet<String>();
     for (int i = 0; i < nodes.getLength(); i++) {
       String k = id((Element) nodes.item(i));
-      require(k.isEmpty() || ids.add(k), "xml:id répété " + k);
+      require(k.isEmpty() || ids.add(k), Lang.t("oxygen.detail.duplicate") + " " + k);
     }
     for (var w : p.witnesses()) {
       configured.add(w.id());
@@ -553,7 +553,7 @@ public final class Sync {
           try {
             if (!isPivot && pivot.isEmpty())
               throw new IllegalArgumentException(
-                  "Pivot indisponible · vérifier les lb et le JSON de base");
+                  Lang.t("oxygen.detail.pivotMissing"));
             loadAlignment(witness, base, isPivot);
           } catch (Exception failure) {
             if (failure instanceof InterruptedException) throw failure;
@@ -592,19 +592,19 @@ public final class Sync {
    */
   private void loadAlignment(Witness witness, Witness base, boolean isPivot) throws Exception {
     var json = (Map<?, ?>) Json.parse(Safety.text(witness.alignment(), Safety.ALIGNMENT_BYTES));
-    require(json != null && json.get("meta") instanceof Map, "Métadonnées JSON absentes");
+    require(json != null && json.get("meta") instanceof Map, Lang.t("oxygen.detail.meta"));
     var meta = (Map<?, ?>) json.get("meta");
     require(
         "tei-manuscript-alignment".equals(meta.get("format"))
             && "1".equals(String.valueOf(meta.get("format_version"))),
-        "Format JSON non géré");
+        Lang.t("oxygen.detail.format"));
     if (mismatch(witness, witness, meta.get("witness"), "witness_mismatch") && isPivot)
       diagnostics.uncertainBase = true;
     if (!isPivot) mismatch(witness, base, meta.get("base_witness"), "pivot_mismatch");
     int pivotIndex = 0;
     var seenLineKeys = new HashSet<String>();
     var readingOrder = new HashMap<Line, Integer>();
-    require(json.get("pages") instanceof List, "Liste pages absente ou invalide");
+    require(json.get("pages") instanceof List, Lang.t("oxygen.detail.pages"));
     var pages = (List<?>) json.get("pages");
     int pageNumber = 0;
     var rule=bindings.policies.get(witness.id());
@@ -616,10 +616,10 @@ public final class Sync {
     var linkedPivotKeys = new HashSet<String>();
     for (Object obj : (List<?>) json.get("pages")) {
       var page = (Map<?, ?>) obj;
-      require(page.get("id") instanceof String s && !s.isBlank(), "Page sans clé");
+      require(page.get("id") instanceof String s && !s.isBlank(), Lang.t("oxygen.detail.pageId"));
       require(
           !page.containsKey("lines") || page.get("lines") instanceof List,
-          "Liste lines invalide · " + page.get("id"));
+          Lang.t("oxygen.detail.lines") + " " + page.get("id"));
       for (Object item : page.get("lines") == null ? List.of() : (List<?>) page.get("lines")) {
         var row = (Map<?, ?>) item;
         Object lineId =
@@ -627,7 +627,7 @@ public final class Sync {
                 ? row.get("line")
                 : row.get("alto_id");
         String key = page.get("id") + "::" + lineId;
-        require(lineId != null && seenLineKeys.add(key), "Ligne invalide " + key);
+        require(lineId != null && seenLineKeys.add(key), Lang.t("oxygen.detail.line") + " " + key);
         Box sourceBox = readBox(row, witness, key);
         String pageId = page.get("id").toString();
         var layout =
@@ -654,7 +654,7 @@ public final class Sync {
         if (sourceBox == null) diagnostics.note(witness.id(), Lang.t("oxygen.msg.box"), key);
         alerts.add(line, row.get("base_keys"));
         if (isPivot) {
-          require(pivotIndex < pivotOffsets.size(), "Lignes pivot excédentaires");
+          require(pivotIndex < pivotOffsets.size(), Lang.t("oxygen.detail.extraLines"));
           pivot.put(pivotOffsets.get(pivotIndex++), key);
           aligned.put(key, new ArrayList<>(List.of(line)));
         } else {
@@ -677,7 +677,7 @@ public final class Sync {
     if (isPivot)
       require(
           pivotIndex == pivotOffsets.size(),
-          "Nombre de lignes du pivot différent · JSON "
+          Lang.t("oxygen.detail.lineCount") + " "
               + pivotIndex
               + ", XML "
               + pivotOffsets.size());
@@ -691,7 +691,7 @@ public final class Sync {
       try {
         var b = (Map<?, ?>) rawRectangle;
         var candidate = new Box(num(b, "hpos"), num(b, "vpos"), num(b, "width"), num(b, "height"));
-        require(candidate.x() >= 0 && candidate.y() >= 0, "Origine de rectangle négative");
+        require(candidate.x() >= 0 && candidate.y() >= 0, Lang.t("oxygen.detail.negative"));
         sourceBox = candidate;
       } catch (RuntimeException failure) {
         if (!tolerant) throw failure;
@@ -732,7 +732,7 @@ public final class Sync {
       diagnostics.note(witness.id(), Lang.t("oxygen.msg.pivotMissing"), key);
     if (pivotKeys != null)
       for (Object pivotKey : (List<?>) pivotKeys) {
-        require(pivotKey instanceof String, "Clé non textuelle · " + key);
+        require(pivotKey instanceof String, Lang.t("oxygen.detail.keyType") + " " + key);
         if (tolerant && !aligned.containsKey(pivotKey)) {
           diagnostics.note(witness.id(), Lang.t("oxygen.msg.unknown"), key + " → " + pivotKey);
           continue;
