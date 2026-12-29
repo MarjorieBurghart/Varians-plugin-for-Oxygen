@@ -289,6 +289,24 @@ public class Host {
             }
           });
       await();
+      var missing=file.resolveSibling("missing-editor-33.xml").toUri().toURL();
+      SwingUtilities.invokeAndWait(()->{
+        var original=editor;
+        editor=mock(WSEditor.class,(k,a)->switch(k){
+          case "getCurrentPage" -> author;
+          case "getEditorLocation" -> missing;
+          default -> null;
+        });
+        for(int i=0;i<15;i++) ext.poll();
+        editor=original;
+        ext.poll();
+      });
+      await();
+      SwingUtilities.invokeAndWait(()->{
+        ok(ext.policy.report().lines().filter(x->x.endsWith("READ_FAILED")).count()==1,
+            "single event on repeated editor failure");
+        ok(ext.reading!=null && ext.file.equals(file),"automatic return to editor A");
+      });
       SwingUtilities.invokeAndWait(
           () -> {
             ok(ext.reading.frame("A", ext.last).label().equals("p::1"), "Text vers pivot");
