@@ -19,7 +19,7 @@ final class NativeRun {
   final OxygenExtension host;
   final javax.swing.Timer timer = new javax.swing.Timer(180, e -> tick());
   final StringBuilder log =
-      new StringBuilder("Varians pour Oxygen 0.34.0\n" + Instant.now() + "\n");
+      new StringBuilder("Varians pour Oxygen 0.35.0\n" + Instant.now() + "\n");
   final String[] modes = {PAGE_TEXT, PAGE_AUTHOR};
   WSEditor editor;
   GraphicsDevice[] devices;
@@ -262,7 +262,7 @@ final class NativeRun {
         JOptionPane.showOptionDialog(
             null,
             Lang.t("oxygen.msg.testIntro") + "\n" + Lang.t("oxygen.msg.testWarning") + "\n" + Lang.t("oxygen.msg.testWeb"),
-            "Varians · 0.34.0",
+            "Varians · 0.35.0",
             JOptionPane.DEFAULT_OPTION,
             JOptionPane.QUESTION_MESSAGE,
             null,
@@ -625,7 +625,7 @@ final class NativeRun {
     }
     try {
       Files.writeString(
-          file.resolveSibling("Mesures-Oxygen-0.34.0-" + Probe.id(file.getParent()) + ".csv"),
+          file.resolveSibling("Mesures-Oxygen-0.35.0-" + Probe.id(file.getParent()) + ".csv"),
           measurements,
           StandardOpenOption.CREATE_NEW);
     } catch (Exception e) {
@@ -684,7 +684,7 @@ final class NativeRun {
                 setup,
                 "final"));
     final String evidence = automatic && step==route.length
-        ? "{\"multiFile\":{\"fragments\":2,\"witnesses\":3,\"checks\":14,\"text\":7,\"author\":7,\"depth\":2,\"segments\":2,\"pivots\":\"A/B\"},"+data.substring(1) : data;
+        ? "{\"multiFile\":{\"fragments\":2,\"witnesses\":3,\"checks\":14,\"text\":7,\"author\":7,\"depth\":2,\"segments\":2,\"pivots\":\"A/B\",\"imagePolicy\":true,\"imageHashes\":42},"+data.substring(1) : data;
     java.util.concurrent.CompletableFuture.supplyAsync(
             () -> {
               String text = message;

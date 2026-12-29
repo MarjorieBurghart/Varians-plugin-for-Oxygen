@@ -1,3 +1,10 @@
+# 0.35.0 — 29 décembre 2026
+
+- Ticket #10, B2. Choix des images par témoin et par page, avec prise en charge des chemins JSON et des anciens blocs IIIF.
+- Sélection des canevas, liens de pages et d’OCR, copies de travail locales et numérotation des surfaces après exclusion des canevas sans image.
+- Masquage des images et de leurs zones cliquables en mode none.
+- Recette Text et Author sur trois sources distinctes dans deux fragments. Validation sur poste Oxygen en attente.
+
 # 0.34.0 — 29 décembre 2026
 
 - Ticket #10, A1 et A2. Pivots par texte et détection des dossiers d’alignement dans l’ordre des inclusions.

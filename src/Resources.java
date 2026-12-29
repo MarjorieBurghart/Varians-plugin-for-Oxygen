@@ -20,11 +20,14 @@ public final class Resources {
   private Resources() {}
 
   public record Canvas(
-      int ordinal, String id, String image, String service, int version, int width, int height) {
+      int ordinal, String id, String image, String service, int version, int width, int height, String label, String rawPage) {
+    public Canvas(int ordinal,String id,String image,String service,int version,int width,int height) {
+      this(ordinal,id,image,service,version,width,height,"","iiif-%04d".formatted(ordinal));
+    }
     public String url() {
       return !image.isEmpty()
           ? image
-          : service + "/full/" + (version == 3 ? "max" : "full") + "/0/default.jpg";
+          : ImagePolicy.request(service,version);
     }
   }
 
@@ -53,7 +56,8 @@ public final class Resources {
   }
 
   static int dim(Map<?, ?> b, Map<?, ?> c, String k) {
-    return Integer.parseInt(or(str(b.get(k)), or(str(c.get(k)), "0")));
+    try { return new java.math.BigDecimal(or(str(b.get(k)), or(str(c.get(k)), "0"))).intValueExact(); }
+    catch (ArithmeticException | NumberFormatException bad) { return 0; }
   }
 
   /** Read canvas metadata in presentation order from an already available manifest. */
@@ -95,15 +99,16 @@ public final class Resources {
       String image = web(identifier(b));
       if (image.isEmpty() && service.isEmpty()) continue;
       int ver = str(svc).contains("ImageService3") || str(svc).contains("/image/3/") ? 3 : 2;
+      if (str(svc).contains("ImageService1") || str(svc).contains("/image/1/")) ver = 1;
       result.add(
           new Canvas(
-              i,
+              result.size()+1,
               or(identifier(c), "iiif-%04d".formatted(i)),
               image,
               service,
               ver,
               dim(b, c, "width"),
-              dim(b, c, "height")));
+              dim(b, c, "height"), ImagePolicy.labelText(c.get("label")), "iiif-%04d".formatted(i)));
     }
     require(!result.isEmpty(), "Manifeste sans image");
     return List.copyOf(result);

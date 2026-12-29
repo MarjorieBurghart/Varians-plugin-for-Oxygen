@@ -667,10 +667,15 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
   }
 
   void load(String url, BiConsumer<BufferedImage, String> reply, boolean cell) {
+    loadSource(url,reply,cell,reading,true);
+  }
+
+  private void loadSource(String url,BiConsumer<BufferedImage,String> reply,boolean cell,
+                          Reading owner,boolean allowBackup) {
     try {
       var original = URI.create(url);
       var uri = Gallica.resolve(original, width);
-      boolean unscaled =
+      boolean unscaled = !allowBackup ||
           reading != null
               && reading.hits.values().stream()
                   .flatMap(m -> m.getOrDefault(url, List.of()).stream())
@@ -707,6 +712,14 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
                   SwingUtilities.invokeLater(
                       () -> {
                         if (!closed) {
+                          if (error != null && allowBackup && owner!=null && reading==owner) {
+                            String alternate=owner.sync.backup(url);
+                            if(!alternate.isEmpty()){
+                              // Apply the same permission gate to a second host. Never retry a denial.
+                              loadSource(alternate,reply,false,owner,false);
+                              return;
+                            }
+                          }
                           if (error != null) policy.record(SessionSafety.Event.IMAGE_FAILED);
                           reply.accept(image, error == null ? "" : error.getMessage());
                         }

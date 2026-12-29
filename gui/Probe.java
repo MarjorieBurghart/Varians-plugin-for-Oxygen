@@ -21,7 +21,7 @@ final class Probe {
 
   static Path prepare(Path root) throws Exception {
     Files.createDirectories(root);
-    Path dir = Files.createTempDirectory(root, "Recette-0.34.0-");
+    Path dir = Files.createTempDirectory(root, "Recette-0.35.0-");
     for (String name : hashes.keySet()) {
       try (var in = Probe.class.getResourceAsStream("/varians/demo/" + name)) {
         if (in == null) throw new IOException("Démonstration absente du JAR");
@@ -70,6 +70,20 @@ final class Probe {
     Path part=Files.createDirectory(root.resolve("second"));
     String project=Files.readString(config).replace("</project>",
         "<parts><part name='second' base='B'/></parts></project>");
+    project=project.replace("<witness id='A'/>","<witness id='A'><images type='files'><image file='A1.png'/></images></witness>")
+        .replace("<witness id='C'/>","<witness id='C'><images type='iiif' manifest='manifest.json' localCopy='true'/></witness>");
+    Path master=config.resolveSibling("master.xml");
+    Files.writeString(master,Files.readString(master).replace("url=\"","url=\"decoy-"));
+    Files.writeString(config.resolveSibling("manifest.json"),"""
+        {"items":[{"type":"Canvas","items":[]},{"type":"Canvas","id":"https://example.org/c",
+        "items":[{"items":[{"body":{"type":"Image","id":"https://example.org/c.png"}}]}]}]}
+        """);
+    Path cache=Files.createDirectories(config.resolveSibling("iiif/local/C"));
+    String copy="0000000000000000000000000000000c.png";
+    Files.copy(config.resolveSibling("C1.png"),cache.resolve(copy));
+    Files.writeString(cache.resolve("index.json"),"""
+        {"format":"varians-iiif-local-1","images":{"c":{"source":"https://example.org/c.png","file":"%s"}}}
+        """.formatted(copy));
     Files.writeString(config,project,StandardOpenOption.TRUNCATE_EXISTING);
     for(boolean separate:List.of(false,true)){
       String pivot=separate?"B":"A", page=separate?"part":"edition";
@@ -87,6 +101,8 @@ final class Probe {
             "witness":"%s","base_witness":"%s"},
             "pages":[{"id":"%s","tei_surface_id":"%s","lines":[%s]}]}
             """).formatted(id,pivot,page,surface,rows);
+        if(id.equals("B"))json=json.replace("\"lines\":","\"image\":{\"type\":\"file\",\"path\":\""+surface+".png\"},\"lines\":");
+        if(id.equals("C"))json=json.replace("\"lines\":","\"image\":{\"canvas\":\"https://example.org/c\"},\"lines\":");
         Files.writeString((separate?part:root).resolve(id+".json"),json,StandardOpenOption.CREATE_NEW);
       }
     }
@@ -106,7 +122,10 @@ final class Probe {
       var frame=r.frame(id,offset);
       String image=id+(separate && id.equals("B")?"2":"1")+".png";
       int y=171+(id.equals("B")?150*(line%3):128*line);
-      if(!frame.url().endsWith(image) || !frame.label().equals(key)
+      if(id.equals("C"))image="iiif/local/C/0000000000000000000000000000000c.png";
+      String expected=hashes.get(id.equals("C")?"A1.png":image);
+      if(!frame.url().startsWith("file:") || !frame.url().endsWith("/"+image) || !frame.label().equals(key)
+          || !expected.equals(ProjectEdit.hash(Path.of(URI.create(frame.url()))))
           || frame.regions().size()!=1 || frame.regions().get(0).position()!=target
           || frame.regions().get(0).box().y()!=y || !r.sync.positions(id,key).equals(List.of(target)))
         throw new IllegalStateException("Segment inverse "+id+" "+key);
@@ -131,14 +150,14 @@ final class Probe {
 
   static String id(Path dir) {
     String name = dir.getFileName().toString();
-    return name.startsWith("Recette-0.34.0-")
-        ? name.substring("Recette-0.34.0-".length())
+    return name.startsWith("Recette-0.35.0-")
+        ? name.substring("Recette-0.35.0-".length())
         : Long.toString(System.currentTimeMillis());
   }
 
   static Path write(Path dir, String type, String data) throws IOException {
     return Files.writeString(
-        dir.resolve(type + "-0.34.0-" + id(dir) + ".txt"), data, StandardOpenOption.CREATE_NEW);
+        dir.resolve(type + "-0.35.0-" + id(dir) + ".txt"), data, StandardOpenOption.CREATE_NEW);
   }
 
   interface Fetch {
@@ -146,7 +165,7 @@ final class Probe {
   }
 
   static String network(Fetch fetch) {
-    StringBuilder out = new StringBuilder("Varians pour Oxygen 0.34.0 · HTTPS\n");
+    StringBuilder out = new StringBuilder("Varians pour Oxygen 0.35.0 · HTTPS\n");
     String[] names = {"BnF-T2", "BnF-P", "IRHT"};
     String[] urls = {
       "https://gallica.bnf.fr/iiif/ark:/12148/btv1b10510386g/f493/full/full/0/native.jpg",

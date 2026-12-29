@@ -14,10 +14,10 @@
 !/build_plugin.py
 !/guard.py
 !/test_guard.py
-!/Quickstart-0.34.0.md
-!/Guide-Varians-Oxygen-0.34.0.txt
-!/Simulation-Retour-0.34.0.json
-!/Simulation-Swing-0.34.0.csv
+!/Quickstart-0.35.0.md
+!/Guide-Varians-Oxygen-0.35.0.txt
+!/Simulation-Retour-0.35.0.json
+!/Simulation-Swing-0.35.0.csv
 !/plugin/plugin.xml
 !/installer/Installer.html
 !/installer/Resultats.html
@@ -110,3 +110,7 @@
 
 !/src/Segments.java
 !/tests/Segments34.java
+
+!/src/ImagePolicy.java
+!/tests/Images35.java
+!/tests/images35.json

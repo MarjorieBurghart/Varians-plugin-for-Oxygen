@@ -108,13 +108,24 @@ public record Project(Path edition, String base, List<Witness> witnesses) {
       var images = new ArrayList<Image>();
       String type = "auto", manifest = "";
       for (var imagesElement : children(witnessElement, "images")) {
-        type = or(a(imagesElement, "type"), "none");
+        type = or(a(imagesElement, "type").strip(), "none").toLowerCase(Locale.ROOT);
         manifest = a(imagesElement, "manifest");
+        if (!type.equals("files")) continue;
         for (var element : children(imagesElement, "image")) {
           String f = or(a(element, "file"), a(element, "path"));
           if (!f.isEmpty())
             images.add(
                 new Image(dir.resolve(f).normalize(), a(element, "surface"), a(element, "label")));
+        }
+        if (images.isEmpty() && !a(imagesElement,"path").isBlank()) {
+          try (var stream=Files.list(dir.resolve(a(imagesElement,"path")))) {
+            stream.filter(Files::isRegularFile)
+                .filter(f->f.getFileName().toString().matches("(?i).+[.](png|jpe?g|tiff?|bmp|webp)"))
+                .sorted(Comparator.comparing(f->f.getFileName().toString(),String.CASE_INSENSITIVE_ORDER))
+                .forEach(f->images.add(new Image(f.normalize(),"","")));
+          } catch (IOException | UncheckedIOException | InvalidPathException ignored) {
+            images.clear(); // The policy reports missing images without discarding the alignment.
+          }
         }
       }
       list.add(

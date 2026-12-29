@@ -204,6 +204,8 @@ final class Reading {
             stops.get(id).add(pos);
             var t = entry.getValue();
             if (t.box() == null || t.image().isEmpty()) continue;
+            if (sync.lines(pos).stream().anyMatch(l -> id.equals(l.witness()) &&
+                (sync.suppressed(l) || !l.image().isEmpty() && !t.image().equals(l.image())))) continue;
             if (Objects.equals(sync.lastPivot(pos), pos)
                 && sync.lines(pos).stream()
                     .anyMatch(l -> id.equals(l.witness()) && l.box() != null)) continue;
@@ -214,7 +216,7 @@ final class Reading {
       if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
       for (var line : sync.lines(pos)) {
         stops.get(line.witness()).add(pos);
-        if (line.box() == null) continue;
+        if (line.box() == null || sync.suppressed(line)) continue;
         String url = line.image();
         if (url.isEmpty()) {
           var target = sync.pages(pos).get(line.witness());
@@ -319,7 +321,7 @@ final class Reading {
             : options.get(Math.floorMod(pageIndex, options.size()));
     var regions = new ArrayList<Region>();
     for (var line : lines)
-      if (line.box() != null && (line.image().isEmpty() || line.image().equals(url)))
+      if (!sync.suppressed(line) && line.box() != null && (line.image().isEmpty() || line.image().equals(url)))
         regions.add(
             new Region(line.box(), sync.scale(line), sync.lastPivot(xmlOffset), line.key()));
     boolean absent =
