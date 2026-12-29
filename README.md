@@ -98,3 +98,15 @@ Sur main, après la publication de la version, Actions prépare un site limité 
 Le lanceur Python reconnaît chaque nouvelle JVM par un identifiant éphémère transmis seulement à ses processus enfants. Il contrôle la fermeture des sessions, les requêtes HTTP, les deux recettes natives et l’absence de la classe après retrait. Le bilan local distingue les étapes incomplètes, les validations partielles et les parcours terminés. Les confirmations du gestionnaire restent manuelles. Voir [la procédure](native/LISEZ-MOI.txt).
 
 Actions éprouve le diagnostic avec de véritables JVM sous Windows et Linux et des classes du SDK. Les scénarios du gestionnaire sont simulés. Une recette Oxygen indépendante demeure nécessaire.
+
+SUIVI ET DIAGNOSTIC DES ALIGNEMENTS — 0.33.0
+
+Le JSON peut désigner un témoin par son identifiant ou son sigle. Le libellé descriptif ne sert pas à l’identification. Les noms du témoin et du pivot peuvent manquer dans les métadonnées. Le format, sa version, la structure des pages et les liens restent contrôlés.
+
+Si le panneau invite à vérifier l’identité du témoin ou du pivot, consulter le diagnostic. Les mentions witness_mismatch et pivot_mismatch signalent une discordance avec le projet. Le fichier associé par le projet reste utilisé. Vérifier la correspondance avant de s’appuyer sur les données. Une discordance du témoin de base affecte tous les panneaux.
+
+Un ordre entier tel que 2.0 est accepté. Une fraction, une valeur non numérique ou un entier hors limites entraîne la mention invalid_order. La ligne est traitée comme si son ordre était absent. Les positions des erreurs JSON se comptent depuis 1 en unités UTF-16.
+
+Après un changement d’éditeur en échec, revenir sur le fichier valide. En cas d’échec de l’indexation, le plugin réessaie après 1, 2, 4, 8, 16 puis 30 secondes au maximum. Une modification relance le suivi.
+
+Limites connues du ticket nº 10. Les textes synchronisés séparément et les pivots par partie restent hors périmètre. Vérifier les associations d’images, notamment les fichiers locaux et les canevas IIIF dépourvus d’image. Le mode none peut encore afficher un fac-similé provenant de la TEI. Ne pas utiliser cette option pour garantir le masquage d’une image.

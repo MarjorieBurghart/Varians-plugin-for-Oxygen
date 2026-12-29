@@ -1,3 +1,11 @@
+# 0.33.0 — 29 décembre 2026
+
+- Ticket #10, A3. Lecture des identifiants et sigles des témoins, noms facultatifs dans les métadonnées et avertissement visible en cas de discordance.
+- B1. Reprise au retour sur un éditeur accessible. Réindexation différée de 1 à 30 secondes et regroupement des erreurs répétées.
+- C1. Diagnostic JSON avec position UTF-16 et contrôle des paires de substitution Unicode.
+- C2. Acceptation des ordres numériques entiers tels que 2.0. Une valeur invalide est signalée sans suspendre le témoin.
+- Les pivots par texte et la résolution des images restent à corriger. Voir le ticket #10.
+
 # 0.32.0 — 29 décembre 2026
 
 - Identification automatique de chaque JVM et contrôle des fermetures sans saisie de PID.

@@ -177,3 +177,15 @@ PARCOURS XINCLUDE 0.33.0
 Le lanceur ouvre deux fragments inclus dans chapter.xml, lui-même inclus dans master.xml. Il vérifie sept positions en mode Text puis les sept mêmes en mode Author, avec retour au premier fragment dans chaque mode. Le témoin B passe de B1 à B2. A et C restent sur A1 et C1. C possède des identifiants distincts et réutilise une copie de l’image fictive de A.
 Ne pas intervenir pendant le test. En cas d’interruption, vérifier les onglets temporaires. Le parcours classique sur un fichier unique suit ce contrôle. La commande manuelle du menu seule ne lance pas cette étape supplémentaire.
 Le lanceur exige pour une nouvelle exécution 14 contrôles, dont sept par mode, deux fragments, deux niveaux et trois témoins dans multiFile. Un seul moniteur laisse le résultat global partiel. Le lecteur HTML ne vérifie pas ce champ. Utiliser le lanceur ou node Oxygen.cjs --review suivi du chemin du JSON. Une relecture est identifiée par archived.
+
+SUIVI ET DIAGNOSTIC DES ALIGNEMENTS — 0.33.0
+
+Le JSON peut désigner un témoin par son identifiant ou son sigle. Le libellé descriptif ne sert pas à l’identification. Les noms du témoin et du pivot peuvent manquer dans les métadonnées. Le format, sa version, la structure des pages et les liens restent contrôlés.
+
+Si le panneau invite à vérifier l’identité du témoin ou du pivot, consulter le diagnostic. Les mentions witness_mismatch et pivot_mismatch signalent une discordance avec le projet. Le fichier associé par le projet reste utilisé. Vérifier la correspondance avant de s’appuyer sur les données. Une discordance du témoin de base affecte tous les panneaux.
+
+Un ordre entier tel que 2.0 est accepté. Une fraction, une valeur non numérique ou un entier hors limites entraîne la mention invalid_order. La ligne est traitée comme si son ordre était absent. Les positions des erreurs JSON se comptent depuis 1 en unités UTF-16.
+
+Après un changement d’éditeur en échec, revenir sur le fichier valide. En cas d’échec de l’indexation, le plugin réessaie après 1, 2, 4, 8, 16 puis 30 secondes au maximum. Une modification relance le suivi.
+
+Limites connues du ticket nº 10. Les textes synchronisés séparément et les pivots par partie restent hors périmètre. Vérifier les associations d’images, notamment les fichiers locaux et les canevas IIIF dépourvus d’image. Le mode none peut encore afficher un fac-similé provenant de la TEI. Ne pas utiliser cette option pour garantir le masquage d’une image.
