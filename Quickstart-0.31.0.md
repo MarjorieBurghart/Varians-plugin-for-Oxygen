@@ -1,4 +1,4 @@
-# Varians for Oxygen 0.30.0 · Quick start
+# Varians for Oxygen 0.31.0 · Quick start
 
 This experimental plugin was written with generative AI assistance. It targets Oxygen XML Editor 29 desktop. The main controls are available in seven languages. Choose Varians → Language and restart Oxygen. The main diagnostic messages and dialogs use the selected language. Technical logs and some low-level errors remain in French. This release includes the Apache-2.0 license and synthetic examples.
 

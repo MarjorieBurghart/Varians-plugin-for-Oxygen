@@ -1,3 +1,9 @@
+# 0.31.0 — 29 décembre 2026
+
+- Catalogue bilingue et déploiement GitHub Pages séparé des sources privées.
+- Installation, deux mises à jour refusées, migration, retrait et réinstallation en profil temporaire avec le SDK.
+- Recette guidée sur poste avec contrôle des téléchargements, des classes chargées et des rapports des deux versions.
+
 # 0.30.0 — 29 décembre 2026
 
 - Annulation des demandes de navigation différées lorsqu’une nouvelle commande déplace le curseur.
