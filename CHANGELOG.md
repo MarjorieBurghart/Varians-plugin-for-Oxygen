@@ -1,3 +1,10 @@
+# 0.27.0 — 29 décembre 2026
+
+- Installation et lecture des résultats en sept langues. Détails techniques en français.
+- Tests Chrome, contrôles des glyphes et des dimensions des commandes Swing à deux échelles.
+- Vérification aller-retour entre la TEI et six zones de deux folios.
+- Relecture des rapports archivés de 0.24.0 à 0.26.0.
+
 # 0.26.0 — 29 décembre 2026
 
 - Aide intégrée et diagnostics de projet et d’écran dans les sept langues.

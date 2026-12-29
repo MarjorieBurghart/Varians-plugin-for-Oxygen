@@ -14,10 +14,10 @@
 !/build_plugin.py
 !/guard.py
 !/test_guard.py
-!/Quickstart-0.26.0.md
-!/Guide-Varians-Oxygen-0.26.0.txt
-!/Simulation-Retour-0.26.0.json
-!/Simulation-Swing-0.26.0.csv
+!/Quickstart-0.27.0.md
+!/Guide-Varians-Oxygen-0.27.0.txt
+!/Simulation-Retour-0.27.0.json
+!/Simulation-Swing-0.27.0.csv
 !/plugin/plugin.xml
 !/installer/Installer.html
 !/installer/Resultats.html
@@ -98,3 +98,5 @@
 !/tests/native24.cjs
 !/sync_i18n.py
 !/native/LISEZ-MOI.txt
+
+!/tests/web27.py
