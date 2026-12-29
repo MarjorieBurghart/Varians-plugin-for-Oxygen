@@ -1,4 +1,4 @@
-# Varians for Oxygen 0.28.0
+# Varians for Oxygen 0.29.0
 
 Extension pour Oxygen XML Editor 29 de bureau, sous licence [Apache 2.0](LICENSE).
 Elle synchronise les passages TEI avec les images de plusieurs témoins, en modes Text et Author.
@@ -8,7 +8,7 @@ Le développement a bénéficié d’une assistance par IA générative.
 
 Extraire le kit d’installation, ouvrir Installer.html et suivre les indications.
 Pour un premier essai hors ligne, ouvrir demonstration/Deux-temoins.xml et choisir
-**Varians → Suivre la TEI active**. Voir le [guide](Guide-Varians-Oxygen-0.28.0.txt).
+**Varians → Suivre la TEI active**. Voir le [guide](Guide-Varians-Oxygen-0.29.0.txt).
 Le paquet est expérimental et sans certificat éditeur Oxygen.
 
 ## Développement
@@ -54,7 +54,7 @@ Voir aussi [les mentions de tiers](THIRD_PARTY_NOTICES.md).
 
 **Varians → Langue** propose les sept langues de Varians. Le premier lancement utilise la langue d’affichage de Java si elle est prise en charge, sinon le français. Une sélection manuelle s’applique au redémarrage d’Oxygen. Elle est locale au profil Java. Les menus, la barre de navigation, la mosaïque et les principales commandes des panneaux sont traduits. Les confirmations des tests, les avertissements et les principaux diagnostics suivent aussi la langue choisie. Les journaux, les erreurs internes et certains détails techniques conservent leur texte d’origine.
 
-Chaque catalogue XML regroupe 15 chaînes partagées avec Varians et 156 chaînes propres à Oxygen. Sans argument, `python3 sync_i18n.py` vérifie les paramètres, les clés et l’empreinte des 105 libellés de l’instantané de Varians indiqué dans le script. Pour comparer à une nouvelle version, exécuter `python3 sync_i18n.py /chemin/vers/Varians/i18n`. L’option `--apply` met à jour les seules clés partagées après examen des différences. Relire le diff et comparer de nouveau au répertoire externe avant de remplacer la référence et le commit dans sync_i18n.py. Actualiser les empreintes des fichiers approuvés. Aucun accès au projet de l’utilisateur n’est nécessaire.
+Chaque catalogue XML regroupe 15 chaînes partagées avec Varians et 160 chaînes propres à Oxygen. Sans argument, `python3 sync_i18n.py` vérifie les paramètres, les clés et l’empreinte des 105 libellés de l’instantané de Varians indiqué dans le script. Pour comparer à une nouvelle version, exécuter `python3 sync_i18n.py /chemin/vers/Varians/i18n`. L’option `--apply` met à jour les seules clés partagées après examen des différences. Relire le diff et comparer de nouveau au répertoire externe avant de remplacer la référence et le commit dans sync_i18n.py. Actualiser les empreintes des fichiers approuvés. Aucun accès au projet de l’utilisateur n’est nécessaire.
 
 ## Validation
 
@@ -68,7 +68,7 @@ Pour exécuter aussi le contrôle du lecteur natif en local, lancer `node tests/
 
 Après contrôle de main, le workflow dépose les trois archives et SHA256SUMS dans une Release privée. Il relit les pièces jointes avant de publier le brouillon. Une version déjà publiée est conservée. Le numéro de version des paquets et celui du tag avancent ensemble. Les anciennes archives privées de travail ne doivent jamais être ajoutées à la distribution.
 
-## Contrôles 0.28.0
+## Contrôles 0.29.0
 
 Sous Linux, prévoir Xvfb, xauth, une police japonaise (Noto CJK) et Google Chrome.
 Lancer `python3 tests/web27.py` pour tester les deux pages hors ligne à deux largeurs.
@@ -81,3 +81,7 @@ Les tests de navigation cliquent dans les deux folios fictifs B1 et B2.
 
 RACCOURCIS DU PANNEAU TÉMOIN
 Avec le focus dans le panneau, Alt + ↑ ou ↓ rejoint le jalon précédent ou suivant. Maintenir Alt et Maj et appuyer sur L pour cadrer les lignes, P pour la page entière, F pour activer ou suspendre le suivi, N pour changer de page associée, R pour réessayer après un échec et V pour examiner les alertes. Les raccourcis des commandes masquées sont inactifs. Si le système intercepte une combinaison, utiliser Tab puis Espace sur le bouton. Les raccourcis ne sont pas globaux dans Oxygen.
+
+PARCOURS XINCLUDE 0.29.0
+Le lanceur automatique ouvre en mode Text deux fragments fictifs dans un dossier de démonstration isolé. Le plugin suit sept positions et passe du premier fragment au second puis revient au premier. Le témoin A reste sur A1, le témoin B passe de B1 à B2 puis revient à B1. Ne pas modifier les documents pendant le test. En cas d’interruption, vérifier les onglets temporaires avant de les fermer. Le parcours habituel Text et Author sur un fichier unique suit ce contrôle. La commande manuelle du menu seule ne lance pas cette étape supplémentaire.
+Le lanceur exige le champ multiFile du rapport final pour une nouvelle exécution. Un seul écran donne un résultat global partiel même si XInclude réussit. Le lecteur HTML ne vérifie pas ce champ. Pour le contrôler, utiliser le lanceur ou node Oxygen.cjs --review suivi du chemin du JSON. Le résultat de la relecture indique archived.

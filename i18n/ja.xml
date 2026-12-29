@@ -171,4 +171,8 @@
   <string key="oxygen.tech.start">Oxygen で demonstration/Deux-temoins.xml を開き、Varians メニューから「{active}」を選びます。</string>
   <string key="oxygen.tech.navigate">TEI 内でカーソルを移動すると、画像上の対応箇所が表示されます。ページを個別に見るには「{follow}」をオフにします。</string>
   <string key="oxygen.tech.check">画像が表示されない場合は「{diagnose}」を選び、project.xml を開いてローカルパスを確認します。</string>
+  <string key="oxygen.multi.outside">この文書はプロジェクトに含まれていません</string>
+  <string key="oxygen.multi.anchor">Author の位置マーカーが除外または重複しています</string>
+  <string key="oxygen.multi.cycle">循環参照、上限超過、またはフォルダー外の参照です</string>
+  <string key="oxygen.multi.local">ローカル XML の参照が必要です</string>
 </translations>

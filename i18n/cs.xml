@@ -171,4 +171,8 @@
   <string key="oxygen.tech.start">V programu Oxygen otevřete demonstration/Deux-temoins.xml. V nabídce Varians zvolte „{active}“.</string>
   <string key="oxygen.tech.navigate">Pohybem kurzoru v textu TEI sledujte text na snímcích. Pro samostatné prohlížení stránky zrušte zaškrtnutí „{follow}“.</string>
   <string key="oxygen.tech.check">Pokud chybí obrázek, zvolte „{diagnose}“ a otevřete project.xml pro kontrolu místních cest.</string>
+  <string key="oxygen.multi.outside">Dokument není součástí projektu</string>
+  <string key="oxygen.multi.anchor">Vynechaný nebo opakovaný bod v režimu Author</string>
+  <string key="oxygen.multi.cycle">Cyklické nebo nadměrné vložení či odkaz mimo složku</string>
+  <string key="oxygen.multi.local">Je nutné místní vložení XML</string>
 </translations>

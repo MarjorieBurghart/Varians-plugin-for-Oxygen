@@ -171,4 +171,8 @@
   <string key="oxygen.tech.start">Aprire demonstration/Deux-temoins.xml in Oxygen. Nel menu Varians scegliere «{active}».</string>
   <string key="oxygen.tech.navigate">Spostare il cursore nel testo TEI per seguirlo sulle immagini. Deselezionare «{follow}» per esaminare una pagina separatamente.</string>
   <string key="oxygen.tech.check">Se manca un’immagine, scegliere «{diagnose}» e aprire il file project.xml per controllare i percorsi locali.</string>
+  <string key="oxygen.multi.outside">Documento estraneo al progetto</string>
+  <string key="oxygen.multi.anchor">Punto di riferimento Author escluso o ripetuto</string>
+  <string key="oxygen.multi.cycle">Inclusione ciclica, eccessiva o esterna alla cartella</string>
+  <string key="oxygen.multi.local">È richiesta un’inclusione XML locale</string>
 </translations>

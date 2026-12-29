@@ -138,7 +138,7 @@ public final class Assembly {
             && stack.size() < Safety.MAX_DEPTH
             && stack.add(file)
             && ++count <= Safety.MAX_INCLUDES,
-        "Inclusion cyclique, excessive ou hors dossier");
+        Lang.t("oxygen.multi.cycle"));
     require((bytes += Files.size(file)) <= Safety.XML_BYTES, "Partie trop volumineuse");
     String s = live.containsKey(file) ? live.get(file) : Safety.text(file, Safety.XML_BYTES);
     if (stack.size() == 1 && !s.contains(XI) && !s.contains("&#")) {
@@ -176,7 +176,7 @@ public final class Assembly {
       if (range[0] < from || range[0] >= to) continue;
       require(
           or(a(element, "parse"), "xml").equals("xml") && !a(element, "href").isEmpty(),
-          "Inclusion XML locale requise");
+          Lang.t("oxygen.multi.local"));
       append(file, s, from, range[0]);
       Path child =
           Path.of(file.toUri().resolve(a(element, "href").replace(" ", "%20"))).toRealPath();

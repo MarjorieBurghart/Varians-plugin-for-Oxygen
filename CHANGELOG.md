@@ -1,3 +1,9 @@
+# 0.29.0 — 29 décembre 2026
+
+- Test automatique dans Oxygen en mode Text avec deux fragments XInclude et deux témoins.
+- Tests de navigation prolongée, de modification Unicode et de lacune entre fichiers.
+- Quatre diagnostics supplémentaires dans les sept langues.
+
 # 0.28.0 — 29 décembre 2026
 
 - Six raccourcis locaux au panneau témoin et descriptions accessibles.

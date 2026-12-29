@@ -195,7 +195,72 @@ public class Host {
     ok(view.factor == 1 && view.dx == 0, "ajustement");
   }
 
+  // Drive the same async navigation state machine as the installed plugin.
+  static void exerciseFragments() throws Exception {
+    Path dir=Files.createTempDirectory("varians-host-");
+    var plugin=new OxygenExtension();
+    try {
+      var run=new NativeRun(plugin);
+      run.file=Probe.prepare(dir);
+      run.splitConfig=Probe.split(run.file);
+      run.transitionTo(NativeRun.Phase.MULTI);
+      plugin.test=run;
+      var editors=new LinkedHashMap<java.net.URI,WSEditor>();
+      var opened=new ArrayList<String>();
+      var closed=new ArrayList<String>();
+      WSEditor[] active={null};
+      for(String name:List.of("first.xml","second.xml","Deux-temoins.xml")) {
+        var path=run.file.resolveSibling(name);
+        var url=path.toUri().toURL();
+        var doc=new PlainDocument();
+        doc.insertString(0,Files.readString(path),null);
+        int[] cursor={0};
+        var page=mock(WSTextEditorPage.class,(key,args)->switch(key) {
+          case "getDocument" -> doc;
+          case "getCaretOffset" -> cursor[0];
+          case "setCaretPosition" -> { cursor[0]=(int)args[0]; yield null; }
+          default -> null;
+        });
+        editors.put(path.toUri(),mock(WSEditor.class,(key,args)->switch(key) {
+          case "getEditorLocation" -> url;
+          case "getCurrentPage" -> page;
+          default -> null;
+        }));
+      }
+      plugin.workspace=mock(StandalonePluginWorkspace.class,(key,args)->switch(key) {
+        case "getCurrentEditorAccess" -> active[0];
+        case "open","close" -> {
+          var uri=java.net.URI.create(args[0].toString());
+          if(!editors.containsKey(uri)) throw new AssertionError(uri);
+          if(key.equals("open")) active[0]=editors.get(uri);
+          (key.equals("open")?opened:closed).add(Path.of(uri).getFileName().toString());
+          yield true;
+        }
+        default -> null;
+      });
+      var first=run.file.resolveSibling("first.xml");
+      plugin.sessions.put(first,run.splitConfig);
+      plugin.workspace.open(first.toUri().toURL());
+      for(int i=0;i<240;i++) {
+        SwingUtilities.invokeAndWait(()->{
+          try {run.multi();} catch(Exception e){throw new RuntimeException(e);}
+        });
+        if(run.phase==NativeRun.Phase.WAIT_FOR_EDITOR) break;
+        Thread.sleep(40);
+      }
+      ok(run.step==7 && opened.equals(List.of("first.xml","second.xml","first.xml","Deux-temoins.xml"))
+          && closed.equals(List.of("first.xml","second.xml")) && plugin.sessions.isEmpty(),
+          "XInclude editor round trip, 7 checks, cleanup "+opened+" "+closed+" "+run.step);
+    } finally {
+      SwingUtilities.invokeAndWait(()->plugin.applicationClosing());
+      try(var paths=Files.walk(dir)){
+        for(var path:paths.sorted(Comparator.reverseOrder()).toList()) Files.delete(path);
+      }
+    }
+  }
+
   public static void main(String[] args) throws Exception {
+    exerciseFragments();
     try {
       SwingUtilities.invokeAndWait(
           () -> {
