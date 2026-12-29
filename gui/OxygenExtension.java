@@ -556,6 +556,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
   }
 
   void problem(Exception failure) {
+    if (test!=null && test.phase==NativeRun.Phase.MULTI) failure.printStackTrace();
     policy.record(SessionSafety.Event.READ_FAILED);
     reading = null;
     due = 0;

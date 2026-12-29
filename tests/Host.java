@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package varians;
+import static ro.sync.exml.editor.EditorPageConstants.*;
 
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
@@ -238,8 +239,8 @@ public class Host {
         editors.put(path.toUri(),mock(WSEditor.class,(key,args)->switch(key) {
           case "getEditorLocation" -> url;
           case "getCurrentPage" -> authorMode[0]?rich:page;
-          case "getCurrentPageID" -> authorMode[0]?"Author":"Text";
-          case "changePage" -> { authorMode[0]="Author".equals(args[0]); cursor[0]=0; yield null; }
+          case "getCurrentPageID" -> authorMode[0]?PAGE_AUTHOR:PAGE_TEXT;
+          case "changePage" -> { authorMode[0]=PAGE_AUTHOR.equals(args[0]); cursor[0]=0; yield null; }
           case "createContentReader" -> new StringReader(source);
           default -> null;
         }));
@@ -260,7 +261,7 @@ public class Host {
       plugin.workspace.open(first.toUri().toURL());
       for(int i=0;i<240;i++) {
         SwingUtilities.invokeAndWait(()->{
-          try {run.multi();} catch(Exception e){throw new RuntimeException(e);}
+          try {run.multi(); if(run.step<14 && ++run.ticks%40==0) System.out.println("Trace "+run.step+" mode="+plugin.active().getCurrentPageID()+" reading="+(plugin.reading==null?"null":plugin.reading.author)+" navigating="+run.navigating+" caret="+(plugin.page==null?-1:plugin.page.getCaretOffset()));} catch(Exception e){throw new RuntimeException(e);}
         });
         if(run.phase==NativeRun.Phase.WAIT_FOR_EDITOR) break;
         Thread.sleep(40);
