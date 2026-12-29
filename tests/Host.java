@@ -261,7 +261,7 @@ public class Host {
       plugin.workspace.open(first.toUri().toURL());
       for(int i=0;i<240;i++) {
         SwingUtilities.invokeAndWait(()->{
-          try {run.multi(); if(run.step<14 && ++run.ticks%40==0) System.out.println("Trace "+run.step+" mode="+plugin.active().getCurrentPageID()+" reading="+(plugin.reading==null?"null":plugin.reading.author)+" navigating="+run.navigating+" caret="+(plugin.page==null?-1:plugin.page.getCaretOffset()));} catch(Exception e){throw new RuntimeException(e);}
+          try {run.multi();} catch(Exception e){throw new RuntimeException(e);}
         });
         if(run.phase==NativeRun.Phase.WAIT_FOR_EDITOR) break;
         Thread.sleep(40);

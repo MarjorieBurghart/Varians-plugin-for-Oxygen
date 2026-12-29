@@ -1,5 +1,6 @@
 # 0.30.0 — 29 décembre 2026
 
+- Annulation des demandes de navigation différées lorsqu’une nouvelle commande déplace le curseur.
 - Parcours XInclude imbriqué dans les modes Text et Author sur trois témoins.
 - Tests des inclusions répétées et cycliques, de deux contenus en mémoire et du tas Java.
 - Vérification du site de mise à jour et de l’archive interne.
