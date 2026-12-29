@@ -289,6 +289,42 @@ public class Host {
             }
           });
       await();
+      var missing=file.resolveSibling("missing-editor-33.xml").toUri().toURL();
+      SwingUtilities.invokeAndWait(()->{
+        var original=editor;
+        editor=mock(WSEditor.class,(k,a)->switch(k){
+          case "getCurrentPage" -> author;
+          case "getEditorLocation" -> missing;
+          default -> null;
+        });
+        for(int i=0;i<15;i++) ext.poll();
+        editor=original;
+        ext.poll();
+      });
+      await();
+      SwingUtilities.invokeAndWait(()->{
+        ok(ext.policy.report().lines().filter(x->x.endsWith("READ_FAILED")).count()==1,
+            "single event on repeated editor failure");
+        ok(ext.reading!=null && ext.file.equals(file),"automatic return to editor A");
+      });
+      SwingUtilities.invokeAndWait(()->{
+        var failure=new IOException("index temporarily unavailable");
+        for(long delay:new long[]{1000,2000,4000,8000,16000,30000,30000}) {
+          long start=System.currentTimeMillis();
+          ext.problem(failure);
+          ok(ext.due>=start+delay && ext.due<=System.currentTimeMillis()+delay,
+              "retry delay "+delay);
+        }
+        ok(ext.policy.report().lines().filter(x->x.endsWith("READ_FAILED")).count()==2,
+            "single event on repeated indexing failure");
+        ext.dirty();
+        ext.problem(failure);
+        ok(ext.due<=System.currentTimeMillis()+1000,"dirty resets delay");
+      });
+      await();
+      SwingUtilities.invokeAndWait(()->{
+        ok(ext.reading!=null && ext.due==0,"index recovered without manual refresh");
+      });
       SwingUtilities.invokeAndWait(
           () -> {
             ok(ext.reading.frame("A", ext.last).label().equals("p::1"), "Text vers pivot");

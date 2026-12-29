@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plugin SYSTEM "../plugin.dtd">
 <plugin id="org.varians.oxygen.viewer" name="Varians pour Oxygen"
- description="Visualisation synchronisée des témoins TEI" version="0.32.0"
+ description="Visualisation synchronisée des témoins TEI" version="0.33.0"
  vendor="Varians pour Oxygen" class="ro.sync.exml.plugin.Plugin">
  <runtime><librariesFolder name="lib"/></runtime>
  <extension type="WorkspaceAccess" class="varians.OxygenExtension"/>

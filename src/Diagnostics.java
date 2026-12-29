@@ -12,6 +12,9 @@ final class Diagnostics {
   private final Map<String, String> examples = new LinkedHashMap<>();
   final Set<String> unavailable = new LinkedHashSet<>(), secondary = new HashSet<>();
 
+  final Set<String> uncertain = new HashSet<>();
+  boolean uncertainBase;
+
   void note(String id, String reason, String sample) {
     String key = id + " · " + reason;
     counts.merge(key, 1, Integer::sum);

@@ -21,8 +21,13 @@ public record Project(Path edition, String base, List<Witness> witnesses) {
 
   /** One manuscript, its alignment path and its configured image source. */
   public record Witness(
-      String id, String label, Path alignment, String type, String manifest, List<Image> images) {
+      String id, String label, Path alignment, String type, String manifest, List<Image> images,
+      String siglum) {
+    public Witness(String id, String label, Path alignment, String type, String manifest, List<Image> images) {
+      this(id, label, alignment, type, manifest, images, id);
+    }
     public Witness {
+      if (siglum == null || siglum.isBlank()) siglum = id;
       images = List.copyOf(images);
     }
   }
@@ -119,7 +124,7 @@ public record Project(Path edition, String base, List<Witness> witnesses) {
               json == null ? null : json.normalize(),
               type,
               manifest,
-              images));
+              images, a(witnessElement, "siglum")));
     }
     return new Project(
         dir.resolve(

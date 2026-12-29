@@ -175,4 +175,7 @@
   <string key="oxygen.multi.anchor">Vynechaný nebo opakovaný bod v režimu Author</string>
   <string key="oxygen.multi.cycle">Cyklické nebo nadměrné vložení či odkaz mimo složku</string>
   <string key="oxygen.multi.local">Je nutné místní vložení XML</string>
+  <string key="oxygen.msg.identity">Ověřte identitu pramene nebo základního svědka</string>
+  <string key="oxygen.msg.orderIgnored">Pořadí čtení bylo ignorováno</string>
+  <string key="oxygen.msg.jsonPosition">Neplatný JSON na pozici</string>
 </translations>

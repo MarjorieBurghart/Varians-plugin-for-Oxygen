@@ -175,4 +175,7 @@
   <string key="oxygen.multi.anchor">Метка Author исключена или повторяется</string>
   <string key="oxygen.multi.cycle">Циклическое или избыточное включение либо выход за пределы папки</string>
   <string key="oxygen.multi.local">Требуется локальное включение XML</string>
+  <string key="oxygen.msg.identity">Проверьте обозначение свидетеля или основного текста</string>
+  <string key="oxygen.msg.orderIgnored">Порядок чтения не учтён</string>
+  <string key="oxygen.msg.jsonPosition">Некорректный JSON в позиции</string>
 </translations>
