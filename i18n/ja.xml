@@ -177,4 +177,5 @@
   <string key="oxygen.multi.local">ローカル XML の参照が必要です</string>
   <string key="oxygen.msg.identity">証本または底本の識別情報を確認してください</string>
   <string key="oxygen.msg.orderIgnored">読み順を無視しました</string>
+  <string key="oxygen.msg.jsonPosition">JSON のエラー位置</string>
 </translations>

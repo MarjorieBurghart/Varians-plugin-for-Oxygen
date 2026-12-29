@@ -19,10 +19,34 @@ final class Json {
 
   static Object parse(String text) {
     var j = new Json(text);
-    Object result = j.value(0);
-    j.space();
-    require(j.i == text.length(), "Fin JSON invalide");
-    return result;
+    try {
+      Object result = j.value(0);
+      j.space();
+      require(j.i == text.length(), "Fin JSON invalide");
+      return result;
+    } catch (IllegalArgumentException error) {
+      // Oxygen document coordinates count UTF-16 code units, not bytes.
+      throw new IllegalArgumentException(Lang.t("oxygen.msg.jsonPosition") + " " + (j.i + 1)
+          + " (UTF-16) · " + error.getMessage(), error);
+    }
+  }
+
+  private char next() {
+    require(i < s.length(), "JSON tronqué");
+    return s.charAt(i++);
+  }
+
+  private char unicode() {
+    int code = 0;
+    for (int n = 0; n < 4; n++) {
+      require(i < s.length(), "Séquence Unicode tronquée");
+      char digit = s.charAt(i);
+      int value = Character.digit(digit, 16);
+      require(digit <= 127 && value >= 0, "Séquence Unicode invalide");
+      code = 16 * code + value;
+      i++;
+    }
+    return (char) code;
   }
 
   void space() {
@@ -39,21 +63,26 @@ final class Json {
   String string() {
     require(take('"'), "Chaîne attendue");
     var b = new StringBuilder();
+    boolean high = false;
     while (i < s.length()) {
-      char c = s.charAt(i++);
-      if (c == '"') return b.toString();
+      char c = next();
+      if (c == '"') {
+        require(!high, "Paire Unicode incomplète");
+        return b.toString();
+      }
       require(c >= 32, "Contrôle JSON");
       if (c == '\\') {
-        c = s.charAt(i++);
+        c = next();
         if (c == 'u') {
-          c = (char) Integer.parseInt(s.substring(i, i + 4), 16);
-          i += 4;
+          c = unicode();
         } else {
           int k = "\"\\/bfnrt".indexOf(c);
           require(k >= 0, "Échappement invalide");
           c = "\"\\/\b\f\n\r\t".charAt(k);
         }
       }
+      require(high == Character.isLowSurrogate(c), "Paire Unicode invalide");
+      high = Character.isHighSurrogate(c);
       b.append(c);
     }
     throw new IllegalArgumentException("Chaîne incomplète");
@@ -84,6 +113,7 @@ final class Json {
       }
       return a;
     }
+    require(i < s.length(), "Valeur JSON manquante");
     if (s.charAt(i) == '"') return string();
     if (s.startsWith("true", i)) {
       i += 4;
@@ -98,7 +128,7 @@ final class Json {
       return null;
     }
     var m = NUMBER.matcher(s).region(i, s.length());
-    require(m.lookingAt(), "Valeur JSON invalide à " + i);
+    require(m.lookingAt(), "Valeur JSON invalide");
     i = m.end();
     return new java.math.BigDecimal(m.group());
   }

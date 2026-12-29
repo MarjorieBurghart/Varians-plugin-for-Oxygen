@@ -177,4 +177,5 @@
   <string key="oxygen.multi.local">Local XML inclusion required</string>
   <string key="oxygen.msg.identity">Check witness or pivot identity</string>
   <string key="oxygen.msg.orderIgnored">Reading order ignored</string>
+  <string key="oxygen.msg.jsonPosition">Invalid JSON at position</string>
 </translations>
