@@ -44,7 +44,7 @@ final class Probe {
     String ns=" xmlns='http://www.tei-c.org/ns/1.0'";
     String p="<p"+ns+">";
     String include="<xi:include xmlns:xi='http://www.w3.org/2001/XInclude' href='";
-    Files.writeString(dir.resolve("first.xml"),p+xml.substring(body+15,cut)+"</p>",StandardOpenOption.CREATE_NEW);
+    Files.writeString(dir.resolve("first.xml"),p+xml.substring(body+"<text><body><p>".length(),cut)+"</p>",StandardOpenOption.CREATE_NEW);
     Files.writeString(dir.resolve("second.xml"),p+xml.substring(cut,end)+"</p>",StandardOpenOption.CREATE_NEW);
     Files.writeString(dir.resolve("master.xml"),xml.substring(0,body)+"<text><body>"+
         include+"first.xml'/>"+include+"second.xml'/></body></text></TEI>",StandardOpenOption.CREATE_NEW);
