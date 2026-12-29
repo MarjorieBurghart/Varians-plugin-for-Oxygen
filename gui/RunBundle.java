@@ -28,7 +28,7 @@ final class RunBundle {
       boolean requested,
       boolean https) {
     if (!id.matches("[0-9]+")) throw new IllegalArgumentException("Identifiant invalide");
-    return "{\"version\":\"0.27.0\",\"id\":"
+    return "{\"version\":\"0.28.0\",\"id\":"
         + quote(id)
         + ",\"dragRequested\":"
         + requested
@@ -49,7 +49,7 @@ final class RunBundle {
     var values = (Map<?, ?>) Json.parse(data);
     String id = (String) values.get("id");
     if (!id.matches("[0-9]+")) throw new IllegalArgumentException("Identifiant invalide");
-    Path result = dir.resolve("Retour-Varians-Oxygen-0.27.0-" + id + ".json");
+    Path result = dir.resolve("Retour-Varians-Oxygen-0.28.0-" + id + ".json");
     Path tmp = Files.createTempFile(dir, ".varians-", ".tmp");
     try {
       Files.writeString(tmp, data);

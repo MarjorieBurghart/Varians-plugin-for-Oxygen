@@ -1,3 +1,9 @@
+# 0.28.0 — 29 décembre 2026
+
+- Six raccourcis locaux au panneau témoin et descriptions accessibles.
+- Contrôles de dimensions pour les dix boutons du panneau et la liste des témoins.
+- Tests de correspondances multiples, de lacunes et de modifications pendant la lecture.
+
 # 0.27.0 — 29 décembre 2026
 
 - Installation et lecture des résultats en sept langues. Détails techniques en français.

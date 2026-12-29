@@ -219,6 +219,7 @@ final class WitnessPanel extends JPanel {
           pageIndex++;
           refresh();
         });
+    alternate.getAccessibleContext().setAccessibleName(Lang.t("oxygen.alternate"));
     var footer = new JPanel(new BorderLayout());
     review.setVisible(false);
     review.setToolTipText(Lang.t("oxygen.reviewTip"));
@@ -287,6 +288,12 @@ final class WitnessPanel extends JPanel {
           }
           save();
         });
+    shortcut(KeyEvent.VK_L,lines);
+    shortcut(KeyEvent.VK_P,page);
+    shortcut(KeyEvent.VK_F,follow);
+    shortcut(KeyEvent.VK_N,alternate);
+    shortcut(KeyEvent.VK_R,retry);
+    shortcut(KeyEvent.VK_V,review);
     picture.hit =
         points -> {
           if (points.size() == 1) jump(points.get(0));
@@ -298,7 +305,7 @@ final class WitnessPanel extends JPanel {
                     JOptionPane.showInputDialog(
                         this,
                         Lang.t("oxygen.msg.passage"),
-                        "Correspondances",
+                        Lang.t("diagnostics.column.witness"),
                         JOptionPane.QUESTION_MESSAGE,
                         null,
                         entries,
@@ -306,6 +313,27 @@ final class WitnessPanel extends JPanel {
             if (p != null) jump(p.pos());
           }
         };
+  }
+
+  // Scope shortcuts to this witness. Never consume a key in the XML editor.
+  void shortcut(int key, AbstractButton button) {
+    var stroke = KeyStroke.getKeyStroke(key, InputEvent.ALT_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK);
+    String id = "varians.panel." + key;
+    var action = new AbstractAction() {
+      @Override public boolean isEnabled() {
+        return button.isEnabled() && button.isShowing() && !witness.isPopupVisible();
+      }
+      @Override public void actionPerformed(ActionEvent event) {
+        if (isEnabled()) button.doClick(0);
+      }
+    };
+    getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(stroke,id);
+    getActionMap().put(id,action);
+    String label = button.getToolTipText();
+    if (label == null) label = button.getText();
+    String description = label + " (Alt + Shift + " + KeyEvent.getKeyText(key) + ")";
+    button.setToolTipText(description);
+    button.getAccessibleContext().setAccessibleDescription(description);
   }
 
   static void button(JPanel host, String label, String desc, Runnable action) {

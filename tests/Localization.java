@@ -62,11 +62,23 @@ public class Localization {
     System.out.println("OK "+Lang.current+" 7 catalogs x "+keys.size()+" keys, menu, panel, fallback, one-time request");
   }
 
+  static void shortcut(WitnessPanel panel, int key, boolean enabled) {
+    var stroke=KeyStroke.getKeyStroke(key,java.awt.event.InputEvent.ALT_DOWN_MASK |
+        java.awt.event.InputEvent.SHIFT_DOWN_MASK);
+    var action=panel.getActionMap().get(panel.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).get(stroke));
+    if(action==null || action.isEnabled()!=enabled) throw new AssertionError(stroke);
+    if(enabled) action.actionPerformed(null);
+  }
+
   static void desktop() {
     var window = new JFrame("Varians");
     try {
       var p = new WitnessPanel(0,(url,reply)->{},i->{});
       window.add(p);
+      p.review.setVisible(true);
+      p.retry.setVisible(true);
+      p.alternate.setText("1/2 ›");
+      p.alternate.setVisible(true);
       window.setSize(820,550);
       window.setVisible(true);
       for (int width : new int[]{820,440,620}) {
@@ -75,22 +87,33 @@ public class Localization {
         p.doLayout();
         if (!p.isShowing() || p.picture.getHeight()<=0 || p.follow.getWidth()<=0)
           throw new AssertionError("layout "+width);
-        for (AbstractButton item : java.util.List.of(p.follow,p.lines,p.page)) {
+        var buttons=new java.util.ArrayList<AbstractButton>();
+        for(var child:p.follow.getParent().getComponents())
+          if(child instanceof AbstractButton button) buttons.add(button);
+        buttons.addAll(java.util.List.of(p.back,p.nextStop,p.review,p.retry,p.alternate));
+        if(buttons.size()!=10 || p.witness.getVisibleRect().width<p.witness.getPreferredSize().width)
+          throw new AssertionError("toolbar "+buttons.size());
+        for (AbstractButton item : buttons) {
+          if(item.getAccessibleContext().getAccessibleName()==null) throw new AssertionError("missing name");
           var visible=item.getVisibleRect();
           if (!item.isShowing() || visible.width<item.getPreferredSize().width ||
               visible.height<item.getPreferredSize().height ||
               item.getFont().canDisplayUpTo(item.getText())!=-1)
             throw new AssertionError("clipped or unsupported "+item.getText()+" "+visible+" "+item.getPreferredSize());
         }
-        p.page.doClick(0);
+        shortcut(p,'P',true);
         if (p.picture.automatic || !p.page.isSelected()) throw new AssertionError("page");
-        p.lines.doClick(0);
+        shortcut(p,'L',true);
         if (!p.picture.automatic || !p.lines.isSelected()) throw new AssertionError("lines");
-        p.follow.doClick(0);
+        shortcut(p,'F',true);
         if (p.follow.isSelected()) throw new AssertionError("follow");
-        p.follow.doClick(0);
+        shortcut(p,'F',true);
         if (!p.follow.isSelected()) throw new AssertionError("follow reset");
       }
+      p.review.setVisible(false);
+      p.retry.setVisible(false);
+      p.alternate.setVisible(false);
+      for(int key:new int[]{'V','R','N'}) shortcut(p,key,false);
       var d=Lang.help(p);
       d.setVisible(true);
       var pane=(JScrollPane)d.getContentPane().getComponent(0);
