@@ -21,7 +21,7 @@ final class Probe {
 
   static Path prepare(Path root) throws Exception {
     Files.createDirectories(root);
-    Path dir = Files.createTempDirectory(root, "Recette-0.29.0-");
+    Path dir = Files.createTempDirectory(root, "Recette-0.30.0-");
     for (String name : hashes.keySet()) {
       try (var in = Probe.class.getResourceAsStream("/varians/demo/" + name)) {
         if (in == null) throw new IOException("Démonstration absente du JAR");
@@ -37,6 +37,14 @@ final class Probe {
     Path dir=demo.getParent();
     check(dir);
     String xml=Files.readString(demo);
+    // A third synthetic witness has its own surface and line identifiers.
+    String surface=xml.substring(xml.indexOf("<surface"),xml.indexOf("</surface>")+10)
+        .replace("A1","C1").replace("AL","CL");
+    Files.copy(dir.resolve("A1.png"),dir.resolve("C1.png"));
+    xml=xml.replace("</listWit>","<witness xml:id='C'>Exercice C</witness></listWit>")
+        .replace("</facsimile>",surface+"</facsimile>")
+        .replace("<pb edRef=\"#A\"","<pb edRef='#C' facs='#C1'/><pb edRef=\"#A\"")
+        .replaceAll("(<lb edRef=\"#A\" facs=\"#AL([0-5])\"/>)","$1<lb edRef=\"#C\" facs=\"#CL$2\"/>");
     int body=xml.indexOf("<text><body><p>");
     int cut=xml.indexOf("<pb edRef=\"#B\" facs=\"#B2\"");
     int end=xml.indexOf("</p></body></text>");
@@ -46,15 +54,17 @@ final class Probe {
     String include="<xi:include xmlns:xi='http://www.w3.org/2001/XInclude' href='";
     Files.writeString(dir.resolve("first.xml"),p+xml.substring(body+"<text><body><p>".length(),cut)+"</p>",StandardOpenOption.CREATE_NEW);
     Files.writeString(dir.resolve("second.xml"),p+xml.substring(cut,end)+"</p>",StandardOpenOption.CREATE_NEW);
+    Files.writeString(dir.resolve("chapter.xml"),"<div"+ns+">"+
+        include+"first.xml'/>"+include+"second.xml'/></div>",StandardOpenOption.CREATE_NEW);
     Files.writeString(dir.resolve("master.xml"),xml.substring(0,body)+"<text><body>"+
-        include+"first.xml'/>"+include+"second.xml'/></body></text></TEI>",StandardOpenOption.CREATE_NEW);
+        include+"chapter.xml'/></body></text></TEI>",StandardOpenOption.CREATE_NEW);
     return Files.writeString(dir.resolve("project.xml"),
         "<project version='1'><edition file='master.xml'/><witnesses base='A'>"+
-        "<witness id='A'/><witness id='B'/></witnesses></project>",StandardOpenOption.CREATE_NEW);
+        "<witness id='A'/><witness id='B'/><witness id='C'/></witnesses></project>",StandardOpenOption.CREATE_NEW);
   }
 
   static void pair(Reading r,int offset,int line) {
-    for(String id:List.of("A","B")) {
+    for(String id:List.of("A","B","C")) {
       var frame=r.frame(id,offset);
       String image=id+(id.equals("B") && line>=3?"2":"1")+".png";
       if(!frame.url().endsWith(image) || frame.regions().size()!=1 ||
@@ -71,14 +81,14 @@ final class Probe {
 
   static String id(Path dir) {
     String name = dir.getFileName().toString();
-    return name.startsWith("Recette-0.29.0-")
-        ? name.substring("Recette-0.29.0-".length())
+    return name.startsWith("Recette-0.30.0-")
+        ? name.substring("Recette-0.30.0-".length())
         : Long.toString(System.currentTimeMillis());
   }
 
   static Path write(Path dir, String type, String data) throws IOException {
     return Files.writeString(
-        dir.resolve(type + "-0.29.0-" + id(dir) + ".txt"), data, StandardOpenOption.CREATE_NEW);
+        dir.resolve(type + "-0.30.0-" + id(dir) + ".txt"), data, StandardOpenOption.CREATE_NEW);
   }
 
   interface Fetch {
@@ -86,7 +96,7 @@ final class Probe {
   }
 
   static String network(Fetch fetch) {
-    StringBuilder out = new StringBuilder("Varians pour Oxygen 0.29.0 · HTTPS\n");
+    StringBuilder out = new StringBuilder("Varians pour Oxygen 0.30.0 · HTTPS\n");
     String[] names = {"BnF-T2", "BnF-P", "IRHT"};
     String[] urls = {
       "https://gallica.bnf.fr/iiif/ark:/12148/btv1b10510386g/f493/full/full/0/native.jpg",

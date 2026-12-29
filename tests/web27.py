@@ -3,7 +3,7 @@
 import base64, subprocess, tempfile
 from pathlib import Path
 
-fixture=base64.b64encode(Path("Simulation-Retour-0.29.0.json").read_bytes()).decode()
+fixture=base64.b64encode(Path("Simulation-Retour-0.30.0.json").read_bytes()).decode()
 probe="""
 <script>
 (async()=>{

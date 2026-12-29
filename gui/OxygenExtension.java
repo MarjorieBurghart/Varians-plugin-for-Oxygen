@@ -566,8 +566,12 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
     }
   }
 
+  // A delayed cross-document request must never override a newer navigation.
+  private long navigationSequence;
+
   /** Move the caret using the current reading and its editor coordinate mapping. */
   void navigate(int position) {
+    long request = ++navigationSequence;
     try {
       if (reading == null || page == null || active() == null || page != active().getCurrentPage())
         return;
@@ -582,7 +586,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
         var retry = new javax.swing.Timer(125, null);
         retry.addActionListener(
             e -> {
-              if (closed || --remaining[0] == 0 || !origin.file().equals(file)) {
+              if (closed || request != navigationSequence || --remaining[0] == 0 || !origin.file().equals(file)) {
                 retry.stop();
                 return;
               }

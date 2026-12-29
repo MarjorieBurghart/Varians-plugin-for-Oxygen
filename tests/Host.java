@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package varians;
+import static ro.sync.exml.editor.EditorPageConstants.*;
 
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
@@ -61,13 +62,7 @@ public class Host {
     };
   }
 
-  static void setup() throws Exception {
-    file = Path.of("exemple/édition test.xml").toRealPath();
-    xml = Files.readString(file);
-    document = new PlainDocument();
-    document.insertString(0, xml, null);
-    var url = file.toUri().toURL();
-    text = mock(WSTextEditorPage.class, Host::pageCall);
+  static AuthorDocumentController authorController(String xml) throws Exception {
     var nodes = new ArrayList<AuthorNode>();
     for (var a : Reading.anchors(xml)) {
       int start = 10 + nodes.size() * 5;
@@ -96,6 +91,17 @@ public class Host {
         mock(
             AuthorDocumentController.class,
             (k, a) -> k.equals("findNodesByXPath") ? nodes.toArray(AuthorNode[]::new) : null);
+    return controller;
+  }
+
+  static void setup() throws Exception {
+    file = Path.of("exemple/édition test.xml").toRealPath();
+    xml = Files.readString(file);
+    document = new PlainDocument();
+    document.insertString(0, xml, null);
+    var url = file.toUri().toURL();
+    text = mock(WSTextEditorPage.class, Host::pageCall);
+    var controller=authorController(xml);
     author =
         mock(
             WSAuthorEditorPage.class,
@@ -221,9 +227,21 @@ public class Host {
           case "setCaretPosition" -> { cursor[0]=(int)args[0]; yield null; }
           default -> null;
         });
+        var source=Files.readString(path);
+        var controller=authorController(source);
+        var rich=mock(WSAuthorEditorPage.class,(key,args)->switch(key) {
+          case "getDocumentController" -> controller;
+          case "getCaretOffset" -> cursor[0];
+          case "setCaretPosition" -> { cursor[0]=(int)args[0]; yield null; }
+          default -> null;
+        });
+        boolean[] authorMode={false};
         editors.put(path.toUri(),mock(WSEditor.class,(key,args)->switch(key) {
           case "getEditorLocation" -> url;
-          case "getCurrentPage" -> page;
+          case "getCurrentPage" -> authorMode[0]?rich:page;
+          case "getCurrentPageID" -> authorMode[0]?PAGE_AUTHOR:PAGE_TEXT;
+          case "changePage" -> { authorMode[0]=PAGE_AUTHOR.equals(args[0]); cursor[0]=0; yield null; }
+          case "createContentReader" -> new StringReader(source);
           default -> null;
         }));
       }
@@ -248,9 +266,9 @@ public class Host {
         if(run.phase==NativeRun.Phase.WAIT_FOR_EDITOR) break;
         Thread.sleep(40);
       }
-      ok(run.step==7 && opened.equals(List.of("first.xml","second.xml","first.xml","Deux-temoins.xml"))
+      ok(run.step==14 && opened.equals(List.of("first.xml","second.xml","first.xml","second.xml","first.xml","Deux-temoins.xml"))
           && closed.equals(List.of("first.xml","second.xml")) && plugin.sessions.isEmpty(),
-          "XInclude editor round trip, 7 checks, cleanup "+opened+" "+closed+" "+run.step);
+          "XInclude editor round trip, 14 checks Text and Author, cleanup "+opened+" "+closed+" "+run.step);
     } finally {
       SwingUtilities.invokeAndWait(()->plugin.applicationClosing());
       try(var paths=Files.walk(dir)){

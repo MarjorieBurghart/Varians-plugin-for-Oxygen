@@ -27,9 +27,12 @@ public class Stability {
       WitnessPanel.Loader loader=(url,reply)->reply.accept(image,"");
       var a=new WitnessPanel(0,loader,x->{});
       var b=new WitnessPanel(1,loader,x->{});
+      var c=new WitnessPanel(2,loader,x->{});
+      var heap=java.lang.management.ManagementFactory.getMemoryMXBean();
+      long startHeap=heap.getHeapMemoryUsage().getUsed(), peak=startHeap;
       int[] offsets=new int[6];
       for(int i=0;i<6;i++) offsets[i]=NativeRun.mark(readings[0],"BL"+i);
-      for(int i=0;i<1200;i++) {
+      for(int i=0;i<2400;i++) {
         int line=i%6;
         var r=readings[line/3];
         int pos=offsets[line], local=r.toEditor(pos);
@@ -38,12 +41,19 @@ public class Stability {
         Probe.pair(r,pos,line);
         a.update(r,pos);
         b.update(r,pos);
+        c.update(r,pos);
+        if(i%30==0) peak=Math.max(peak,heap.getHeapMemoryUsage().getUsed());
+        if(!c.url.endsWith("C1.png") || c.picture.regions.size()!=1 ||
+            c.picture.regions.get(0).position()!=r.frame("C",pos).regions().get(0).position())
+          throw new AssertionError("Witness C "+i);
         if(!a.url.endsWith("A1.png") || !b.url.endsWith(line<3?"B1.png":"B2.png") ||
             a.picture.regions.size()!=1 || b.picture.regions.size()!=1 ||
             a.picture.regions.get(0).position()!=r.frame("A",pos).regions().get(0).position() ||
             b.picture.regions.get(0).position()!=pos) throw new AssertionError("Panels "+i);
       }
-      ok(true,"1200 synchronized positions, 2 fragments, 2 witness panels");
+      long endHeap=heap.getHeapMemoryUsage().getUsed();
+      System.out.println("Heap bytes start="+startHeap+" sampledMax="+Math.max(peak,endHeap)+" end="+endHeap);
+      ok(true,"2400 synchronized positions, 2 nested fragments, 3 witness panels");
       for(int part=0;part<2;part++) {
         var live=readings[part];
         var nodes=new ArrayList<Reading.Anchor>();
@@ -67,6 +77,32 @@ public class Stability {
       Probe.pair(edited,moved,5);
       ok(edited.toEditor(moved)==edited.source.lastIndexOf("<lb ") && edited.toEditor(offsets[0])==-1,
           "Unicode edit in included document");
+      var first=readings[0];
+      var master=demo.resolveSibling("master.xml");
+      var chapterFile=demo.resolveSibling("chapter.xml");
+      var buffers=Map.of(first.file,first.source.replace("Le gardien","Ω FIRST"),
+                         second.file,second.source.replace("Sur la table","あ SECOND"));
+      var joined=Assembly.open(master,buffers);
+      for(var entry:buffers.entrySet()){
+        String word=entry.getKey().equals(first.file)?"Ω FIRST":"あ SECOND";
+        int pos=joined.xml().indexOf(word);
+        var origin=new Assembly.Position(entry.getKey(),entry.getValue().indexOf(word));
+        ok(pos>=0 && joined.origin(pos).equals(origin) && joined.assembled(origin).equals(List.of(pos))
+            && !Files.readString(entry.getKey()).contains(word),"two unsaved buffers "+word);
+      }
+      String chapterXml=Files.readString(chapterFile);
+      String twice=chapterXml.replace("second.xml","first.xml");
+      var repeated=Assembly.open(master,Map.of(chapterFile,twice));
+      var target=new Assembly.Position(first.file,first.source.indexOf("Le gardien"));
+      var both=repeated.assembled(target);
+      ok(both.size()==2 && both.get(0)<both.get(1) && both.stream().allMatch(n->repeated.origin(n).equals(target)),
+          "repeated inclusion preserves both origins");
+      try {
+        Assembly.open(master,Map.of(chapterFile,chapterXml.replace("second.xml","master.xml")));
+        throw new AssertionError("recursive inclusion accepted");
+      } catch(IllegalArgumentException ex){
+        ok(ex.getMessage().equals(Lang.t("oxygen.multi.cycle")),"cyclic XInclude rejected");
+      }
       var config=Path.of("exemple-02/project.xml").toRealPath();
       var chapter=config.resolveSibling("part.xml");
       var restricted=new Reading(chapter,config,Files.readString(chapter),null);
