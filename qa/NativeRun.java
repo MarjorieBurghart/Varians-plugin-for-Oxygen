@@ -16,10 +16,10 @@ import ro.sync.exml.workspace.api.editor.page.text.WSTextEditorPage;
 /** Opt-in test, confined to a clean copy of the bundled demonstration. */
 final class NativeRun {
   static final String DEMO = "95eb392a579af8fa2e8fc3e76ac84775d65c4ed64cb3f10162b965aa5186cfe7";
-  final OxygenExtension host;
+  final RecipeExtension host;
   final javax.swing.Timer timer = new javax.swing.Timer(180, e -> tick());
   final StringBuilder log =
-      new StringBuilder("Varians pour Oxygen 0.35.0\n" + Instant.now() + "\n");
+      new StringBuilder("Varians pour Oxygen 0.36.0\n" + Instant.now() + "\n");
   final String[] modes = {PAGE_TEXT, PAGE_AUTHOR};
   WSEditor editor;
   GraphicsDevice[] devices;
@@ -105,22 +105,8 @@ final class NativeRun {
         RunJournal.screens(GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()));
   }
 
-  NativeRun(OxygenExtension host) {
+  NativeRun(RecipeExtension host) {
     this.host = host;
-  }
-
-  static Rectangle place(Rectangle bounds, Insets edge) {
-    int w = bounds.width - edge.left - edge.right, h = bounds.height - edge.top - edge.bottom;
-    if (w < 360 || h < 380) throw new IllegalArgumentException("Écran trop petit");
-    int a = Math.min(w, 560), b = Math.min(h, 700);
-    return new Rectangle(
-        bounds.x + edge.left + (w - a) / 2, bounds.y + edge.top + (h - b) / 2, a, b);
-  }
-
-  static boolean inside(Rectangle area, Rectangle window) {
-    return area.contains(window.getCenterX(), window.getCenterY())
-        && window.width >= 350
-        && window.height >= 350;
   }
 
   int view, round;
@@ -262,7 +248,7 @@ final class NativeRun {
         JOptionPane.showOptionDialog(
             null,
             Lang.t("oxygen.msg.testIntro") + "\n" + Lang.t("oxygen.msg.testWarning") + "\n" + Lang.t("oxygen.msg.testWeb"),
-            "Varians · 0.35.0",
+            "Varians · 0.36.0",
             JOptionPane.DEFAULT_OPTION,
             JOptionPane.QUESTION_MESSAGE,
             null,
@@ -334,7 +320,7 @@ final class NativeRun {
       if (choice == 1 || choice == 3)
         net =
             java.util.concurrent.CompletableFuture.supplyAsync(
-                    () -> Probe.network(Resources::image), host.images)
+                    () -> Probe.network(host::authorizedImage), host.images)
                 .completeOnTimeout(
                     "HTTPS incomplet · délai", 90, java.util.concurrent.TimeUnit.SECONDS);
       transitionTo(Phase.WAIT_FOR_EDITOR);
@@ -625,7 +611,7 @@ final class NativeRun {
     }
     try {
       Files.writeString(
-          file.resolveSibling("Mesures-Oxygen-0.35.0-" + Probe.id(file.getParent()) + ".csv"),
+          file.resolveSibling("Mesures-Oxygen-0.36.0-" + Probe.id(file.getParent()) + ".csv"),
           measurements,
           StandardOpenOption.CREATE_NEW);
     } catch (Exception e) {
@@ -734,7 +720,7 @@ final class NativeRun {
     var config = devices[screen].getDefaultConfiguration();
     if (phase == Phase.POSITION_PANEL) {
       window.setBounds(
-          place(config.getBounds(), Toolkit.getDefaultToolkit().getScreenInsets(config)));
+          DockSlot.place(config.getBounds(), Toolkit.getDefaultToolkit().getScreenInsets(config)));
       panel.follow.setSelected(true);
       panel.witness.setSelectedItem("B");
       panel.lines.doClick(0);
@@ -769,7 +755,7 @@ final class NativeRun {
     }
     if (phase == Phase.CHECK_SECOND_IMAGE) {
       if (ticks < 2
-          || !inside(config.getBounds(), window.getBounds())
+          || !DockSlot.inside(config.getBounds(), window.getBounds())
           || window.getGraphicsConfiguration().getDevice() != devices[screen]
           || pic.image == null
           || !panel.url.endsWith("B2.png")

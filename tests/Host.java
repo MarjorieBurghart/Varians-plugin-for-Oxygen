@@ -140,6 +140,10 @@ public class Host {
     mc.customizeMainMenu(bar);
     mc.customizeMainMenu(bar);
     ok(bar.getMenuCount() == 1, "menu sans doublon");
+    for(var item:bar.getMenu(0).getMenuComponents())
+      if(item instanceof JMenuItem action)
+        ok(!action.getText().equals(Lang.t("oxygen.test")) &&
+           !action.getText().equals(Lang.t("oxygen.report")), "production menu");
     for (int i = 1; i <= 32; i++) {
       var info = new ViewInfo("VariansWitness" + i, null, "", null);
       vc.customizeView(info);
@@ -204,8 +208,17 @@ public class Host {
   // Drive the same async navigation state machine as the installed plugin.
   static void exerciseFragments() throws Exception {
     Path dir=Files.createTempDirectory("varians-host-");
-    var plugin=new OxygenExtension();
+    var plugin=new RecipeExtension();
     try {
+      var menu=new JMenu();
+      plugin.extraActions(menu,new JMenuBar());
+      ok(menu.getItemCount()==2 && Lang.t("oxygen.test").equals(menu.getItem(1).getText()),"QA menu isolated");
+      try {
+        plugin.authorizedImage(java.net.URI.create("https://example.invalid/test.png"));
+        throw new AssertionError("unexpected network grant");
+      } catch(java.io.IOException denied) {
+        ok("HTTPS refused".equals(denied.getMessage()),"QA headless HTTPS denied before request");
+      }
       var run=new NativeRun(plugin);
       run.file=Probe.prepare(dir);
       run.splitConfig=Probe.segmented(run.file);

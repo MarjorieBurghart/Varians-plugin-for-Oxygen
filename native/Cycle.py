@@ -8,8 +8,8 @@ from xml.etree import ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import sys, subprocess, threading, tempfile, json, re, time
 
-OLD, NEW = '0.34.0','0.35.0'
-PIN = '99b6480890ead3ebc206148cb241dfd984e3b8c4c036f0fd3bea7a64a7ebb8af'
+OLD, NEW = '0.35.0','0.36.0'
+PIN = 'c99526360e9ec569fdf5c452fa648415061aaa001b55ccfdffc974799d23274e'
 NS = '{http://www.oxygenxml.com/ns/extension}'
 ID = 'org.varians.oxygen.viewer'
 def check(ok, label):
@@ -17,35 +17,40 @@ def check(ok, label):
         raise ValueError(label)
 def package(v):
     return 'Varians-Oxygen-'+v+'-plugin.zip'
-def unpack(data,v):
+def unpack(data,v,qa=False):
     with ZipFile(BytesIO(data)) as z:
         check(sorted(z.namelist())==sorted('VariansOxygen/'+s for s in
               ['plugin.xml','LICENSE','NOTICE','lib/varians-oxygen.jar']), 'ZIP')
         files={n:z.read(n) for n in z.namelist()}
     p=ET.fromstring(files['VariansOxygen/plugin.xml'])
     check(p.get('id')==ID and p.get('version')==v and
-          p.find('extension').get('class')=='varians.OxygenExtension','plugin.xml')
+          p.find('extension').get('class')==('varians.RecipeExtension' if qa else 'varians.OxygenExtension'),'plugin.xml')
     with ZipFile(BytesIO(files['VariansOxygen/lib/varians-oxygen.jar'])) as jar:
         check(jar.testzip() is None and jar.read('varians/OxygenExtension.class').startswith(bytes.fromhex('cafebabe')),'JAR')
+        if v==NEW:
+            for cls in ('RecipeExtension','NativeRun','NativeDrag','AutoRun','AutoCheck','Probe','PaintProbe','RunJournal','RunBundle'):
+                check(('varians/'+cls+'.class' in jar.namelist())==qa,'Profil '+cls)
+            check(('varians/demo/A1.png' in jar.namelist())==qa,'Profil demo')
     return files
-def descriptor(xml,v):
+def descriptor(xml,v,qa=False):
+    name=package(v).replace('-plugin.zip','-validation.zip') if qa else package(v)
     root=ET.fromstring(xml)
     check(root.tag==NS+'extensions' and len(root)==1,'catalogue')
     ext=root[0]
     check(ext.tag==NS+'extension' and ext.get('id')==ID and ext.findtext(NS+'type')=='plugin'
           and ext.findtext(NS+'version')==v and ext.findtext(NS+'oxy_version')=='29.0+'
-          and [x.get('href') for x in ext.findall(NS+'location')]==[package(v)],'extension')
-    return package(v)
+          and [x.get('href') for x in ext.findall(NS+'location')]==[name],'extension')
+    return name
 def kit(path,v):
     data=Path(path).read_bytes()
     if v==OLD:
-        check(sha256(data).hexdigest()==PIN,'SHA-256 0.34.0')
+        check(sha256(data).hexdigest()==PIN,'SHA-256 0.35.0')
     with ZipFile(BytesIO(data)) as z:
         xml=z.read('updateSite.xml')
         name=descriptor(xml,v)
         plugin=z.read(name)
         unpack(plugin,v)
-        return {'updateSite.xml':xml,name:plugin},z.read('native/Oxygen.cjs')
+        return {'updateSite.xml':xml,name:plugin},z.read('native/Oxygen.cjs') if v==OLD else None
 class Handler(BaseHTTPRequestHandler):
     def handle_file(self,body):
         name=self.path[1:].split('?')[0]
@@ -96,11 +101,15 @@ def find_jvm(ticket,timeout=150):
         if found: return found[0]
         time.sleep(1)
     raise ValueError('Aucune JVM marquée. Fermer toute instance avant le test et vérifier le JDK.')
-def inspect_jvm(pid,ticket,expected):
+def inspect_jvm(pid,ticket,expected,profile=None):
     check(ticket[1] in jcmd(pid,'VM.command_line').split(),'Session Java différente')
     classes=jcmd(pid,'VM.class_hierarchy').replace('/','.')
     check('ro.sync.exml.' in classes and 'javax.swing.JFrame' in classes,'JVM Oxygen non identifiée')
     check(('varians.OxygenExtension' in classes)==expected,'Chargement de Varians inattendu')
+    if profile is not None:
+        check(('varians.RecipeExtension' in classes)==(profile=='qa'),'Profil de recette inattendu')
+        if profile=='public':
+            check(not any('varians.'+n in classes for n in ('NativeRun','AutoRun','NativeDrag','Probe','RunJournal')),'Banc de test actif')
 def closed(pid,timeout=120):
     until=time.monotonic()+timeout
     while pid in pids():
@@ -117,6 +126,12 @@ def cycle(old,exe,report,save):
     previous,script=kit(old,OLD)
     current={n:(root/n).read_bytes() for n in ('updateSite.xml',package(NEW))}
     unpack(current[descriptor(current['updateSite.xml'],NEW)],NEW)
+    folder=root/'recette'
+    xml=(folder/'updateSite.xml').read_bytes()
+    name=descriptor(xml,NEW,True)
+    validation={'updateSite.xml':xml,name:(folder/name).read_bytes()}
+    unpack(validation[name],NEW,True)
+    report['recipeHash']=sha256(validation[name]).hexdigest()
     report['packages']={v:sha256(f[package(v)]).hexdigest() for v,f in [(OLD,previous),(NEW,current)]}
     save()
     with tempfile.TemporaryDirectory() as tmp:
@@ -137,6 +152,13 @@ def cycle(old,exe,report,save):
                 check(server.hits==set(files),'Catalogue ou paquet non téléchargé')
                 report['steps'].append(dict(version=v,download=True,priorLoaded=v==NEW))
                 save()
+                if v==NEW:
+                    pid,ticket=launch(exe)
+                    check(input('Vérifier la version '+NEW+' dans Manage add-ons et le menu Varians sans recette. Taper OUI pour confirmer. ').strip()=='OUI','Production non confirmée')
+                    inspect_jvm(pid,ticket,True,'public')
+                    report['steps'][-1].update(loaded=True,desktop='public',menuConfirmed=True)
+                    save()
+                    break
                 ticket=session()
                 code=subprocess.run(['node',str(tool),str(exe)],env=ticket[2],timeout=1300).returncode
                 check(code in (0,2),'Recette native interrompue')
@@ -151,6 +173,29 @@ def cycle(old,exe,report,save):
             closed(pid)
             after,ticket=launch(exe)
             check(input('Après démarrage, vérifier Manage add-ons. Si Varians a disparu, taper ABSENT. ').strip()=='ABSENT','Liste non confirmée')
+            inspect_jvm(after,ticket,False)
+            time.sleep(5)
+            inspect_jvm(after,ticket,False)
+            report['publicRemoval']=dict(loaded=False,checks=2,absentConfirmedByUser=True)
+            save()
+            server.shutdown()
+            server.server_close()
+            server,url=serve(validation)
+            print('Profil de recette uniquement. Help → Install new add-ons → '+url,flush=True)
+            input('Terminer pour '+NEW+' QA, quitter entièrement Oxygen puis Entrée. ')
+            closed(after)
+            check(server.hits==set(validation),'Paquet de recette non téléchargé')
+            ticket=session()
+            code=subprocess.run(['node',str(root/'native/Oxygen.cjs'),str(exe)],env=ticket[2],timeout=1300).returncode
+            check(code in (0,2),'Recette interrompue')
+            pid=find_jvm(ticket)
+            inspect_jvm(pid,ticket,True,'qa')
+            report['steps'].append(dict(version=NEW,profile='qa',download=True,loaded=True,desktop='partial' if code else 'ok'))
+            save()
+            input('Désinstaller Varians QA, quitter Oxygen puis Entrée. ')
+            closed(pid)
+            after,ticket=launch(exe)
+            check(input('Vérifier le retrait de Varians QA dans Manage add-ons. Taper ABSENT. ').strip()=='ABSENT','Retrait QA non confirmé')
             inspect_jvm(after,ticket,False)
             time.sleep(5)
             inspect_jvm(after,ticket,False)

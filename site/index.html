@@ -15,7 +15,8 @@ li{margin:.5em 0}output{display:block;font-size:.9em}strong{color:#963d25}summar
 <main><h1>Varians</h1>
 <p>Suivez un passage de votre édition TEI dans les images de plusieurs témoins, en mode Text ou Author.</p>
 <p>Les parties d’une édition peuvent avoir leurs propres alignements et leur propre témoin pivot.</p>
-<strong>0.35.0 · Version expérimentale non signée</strong>
+<strong>0.36.0 · Version expérimentale non signée</strong>
+<p>La 0.36.0 sépare le plugin du banc d’essai. Le catalogue installe uniquement le plugin courant.</p>
 <p><b>Images par témoin.</b> Choisissez les fichiers locaux ou IIIF dans le projet. Le mode <code>none</code> masque les images dans les panneaux Varians. <a href="https://github.com/MarjorieBurghart/Varians-plugin-for-Oxygen/issues/10">Suivi des corrections</a></p>
 <p>Validation sur poste en cours. Utilisez un profil de test et vérifiez la provenance du paquet avant installation.</p>
 <section><label for="url">Adresse du catalogue · Update site</label>
@@ -25,10 +26,11 @@ li{margin:.5em 0}output{display:block;font-size:.9em}strong{color:#963d25}summar
 <ol><li>Ouvrez <b>Help → Install new add-ons</b>.</li><li>Collez l’adresse ci-dessus dans <b>Show add-ons from</b> et sélectionnez Varians.</li><li>Suivez l’assistant et redémarrez Oxygen. Le menu Varians doit apparaître.</li></ol>
 <p>Pour mettre à jour ou retirer l’extension, ouvrez <b>Help → Manage add-ons</b>, cochez Varians puis choisissez <b>Update</b> ou <b>Uninstall</b>. Redémarrez Oxygen.</p>
 <details lang="en"><summary>Installation instructions in English</summary>
+<p>The public catalogue installs the viewer only. Desktop testing uses a separate package.</p>
 <p>Choose local files or IIIF per witness. The <code>none</code> setting hides images in Varians panels.</p>
 <p>Use separate alignments and pivot witnesses for individual texts. Synchronize your TEI edition with manuscript images in Text and Author modes. Experimental unsigned build. Desktop validation is pending. Use a test profile and verify the package origin.</p>
 <p>Copy the catalogue URL into Help → Install new add-ons → Show add-ons from. Select Varians and follow the wizard. Use Help → Manage add-ons to update or uninstall. Restart Oxygen after each change.</p></details></main>
-<footer><a href="Varians-Oxygen-0.35.0-plugin.zip">Plugin ZIP</a><a href="SHA256SUMS">SHA-256</a><a href="LICENSE">Apache 2.0</a><a href="NOTICE">Notice</a><span>Projet indépendant</span></footer>
+<footer><a href="Varians-Oxygen-0.36.0-plugin.zip">Plugin ZIP</a><a href="SHA256SUMS">SHA-256</a><a href="LICENSE">Apache 2.0</a><a href="NOTICE">Notice</a><span>Projet indépendant</span></footer>
 <script>
 const field=document.querySelector('input');
 field.value=new URL('updateSite.xml',location.href).href;

@@ -17,7 +17,7 @@ for row in Path('sdk.sha256').read_text().splitlines():
         raise ValueError(f'Unreviewed Oxygen SDK artifact {name}')
     artifacts.append(artifact)
 version = etree.parse('plugin/plugin.xml').getroot().get('version')
-if version != '0.35.0' or f'VERSION = "{version}"' not in Path('src/Safety.java').read_text():
+if version != '0.36.0' or f'VERSION = "{version}"' not in Path('src/Safety.java').read_text():
     raise ValueError('Inconsistent release version')
 print('OK reviewed SDK digests and release metadata', flush=True)
 cp=os.pathsep.join(map(str,sorted(artifacts)))
@@ -45,8 +45,7 @@ with tempfile.TemporaryDirectory() as temp:
     with zipfile.ZipFile(lib/"varians-oxygen.jar","a",8) as z:
         for name in guard.CATALOGS:z.write(name,"varians/"+name)
         for name in ("LICENSE","NOTICE"):z.write(name,"META-INF/"+name)
-        for f in ("Deux-temoins.xml","A1.png","B1.png","B2.png"):z.write(Path("demonstration")/f,"varians/demo/"+f)
-    package=tmp/Path('Varians-Oxygen-0.35.0-plugin.zip')
+    package=tmp/Path('Varians-Oxygen-0.36.0-plugin.zip')
     archive(lib.parent,package,'VariansOxygen/')
     with zipfile.ZipFile(package) as z:
         if z.testzip() or len(z.namelist())!=4:raise ValueError('ZIP')
@@ -56,6 +55,16 @@ with tempfile.TemporaryDirectory() as temp:
         if z.testzip() or 'varians/OxygenExtension.class' not in z.namelist() or not all(n.startswith('varians/') or n in ('META-INF/LICENSE','META-INF/NOTICE') for n in z.namelist()):raise ValueError('JAR')
     print('OK relecture ZIP et JAR sans SDK embarqué',flush=True)
     runtime=os.pathsep.join([str(jar),cp])
+    # Compile against the re-extracted production JAR, never against test sources.
+    qa=tmp/'qa'
+    compile_to(qa,runtime,*sorted(Path('qa').glob('*.java')))
+    bench={p.relative_to(qa).as_posix():p.read_bytes() for p in qa.rglob("*.class")}
+    preview=guard.review_recipe(package.read_bytes(),guard.sources(),bench)
+    candidate=guard.readzip(preview["recette/"+guard.PREFIX+"validation.zip"])
+    dtd.assertValid(etree.fromstring(candidate["VariansOxygen/plugin.xml"],etree.XMLParser(no_network=True)))
+    qa_jar=tmp/"recipe.jar"
+    qa_jar.write_bytes(candidate["VariansOxygen/lib/varians-oxygen.jar"])
+    runtime=os.pathsep.join([runtime,str(qa_jar)])
     compile_to(checks,runtime,'tests/Images35.java','tests/Segments34.java','tests/Review33.java','tests/Host.java','tests/Visual.java','tests/Advanced.java','tests/GallicaTest.java','tests/Navigation.java','tests/Stability.java','tests/Localization.java')
     for test in ('Stability','Host','Images35','Segments34','Review33','Visual','Advanced','GallicaTest','Navigation'):
         run('java','-Djava.awt.headless=true','-Djava.util.prefs.userRoot='+str(tmp/test),'-cp',str(checks)+os.pathsep+runtime,'varians.'+test)
@@ -75,7 +84,7 @@ with tempfile.TemporaryDirectory() as temp:
         or ext.findtext(ns+"version")!=version or ext.findtext(ns+"type")!="plugin"
         or ext.findtext(ns+"oxy_version")!="29.0+" or ext.find(ns+"location").get("href")!=package.name):
         raise ValueError("Inconsistent update site")
-    guard.publish(package,compiled)
+    guard.publish(package,compiled,bench)
     with zipfile.ZipFile("dist/"+guard.PREFIX+"installation.zip") as kit:
         if kit.read("updateSite.xml")!=Path("installer/updateSite.xml").read_bytes() or kit.read(package.name)!=package.read_bytes():
             raise ValueError("Invalid local update site")

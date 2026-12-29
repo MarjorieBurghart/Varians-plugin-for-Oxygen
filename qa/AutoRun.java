@@ -25,7 +25,7 @@ final class AutoRun {
     catch(Exception ignored) {}
   }
 
-  static void schedule(OxygenExtension host,JMenuBar bar) {
+  static void schedule(RecipeExtension host,JMenuBar bar) {
     final Path dir;
     try {
       dir=claim(System.getenv("VARIANS_OXYGEN_LOCAL_TEST"),Path.of(System.getProperty("user.home")));

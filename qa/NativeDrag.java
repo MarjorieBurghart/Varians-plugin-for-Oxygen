@@ -11,7 +11,7 @@ import javax.swing.*;
 final class NativeDrag {
   final NativeRun run;
   final Window main;
-  final StringBuilder trace = new StringBuilder("Varians 0.35.0 · glisser\n");
+  final StringBuilder trace = new StringBuilder("Varians 0.36.0 · glisser\n");
   DockSlot slot;
   Window floating;
   Point home, from, to;
@@ -267,7 +267,7 @@ final class NativeDrag {
     var configuration = run.devices[index].getDefaultConfiguration();
     if (state == DragStage.POSITION_WINDOW) {
       floating.setBounds(
-          NativeRun.place(
+          DockSlot.place(
               configuration.getBounds(),
               Toolkit.getDefaultToolkit().getScreenInsets(configuration)));
       state = DragStage.MEASURE_RENDER;
@@ -277,7 +277,7 @@ final class NativeDrag {
     if (wait > 120) throw new IllegalStateException("Délai écran " + (index + 1));
     if (wait < 3
         || floating.getGraphicsConfiguration().getDevice() != run.devices[index]
-        || !NativeRun.inside(configuration.getBounds(), floating.getBounds())) return;
+        || !DockSlot.inside(configuration.getBounds(), floating.getBounds())) return;
     if (probe == null) {
       int position = NativeRun.mark(reading, zone(cycle));
       probe = new PaintProbe(List.of(slot.panel), position);
@@ -316,7 +316,7 @@ final class NativeDrag {
 
   void save(String status) throws Exception {
     Files.writeString(
-        run.file.resolveSibling("Geste-Oxygen-0.35.0-" + Probe.id(run.file.getParent()) + ".txt"),
+        run.file.resolveSibling("Geste-Oxygen-0.36.0-" + Probe.id(run.file.getParent()) + ".txt"),
         trace.toString() + status + "\n",
         StandardOpenOption.CREATE_NEW);
   }

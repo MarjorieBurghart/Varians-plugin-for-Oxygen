@@ -1,4 +1,4 @@
-# Varians for Oxygen 0.35.0
+# Varians for Oxygen 0.36.0
 
 Extension pour Oxygen XML Editor 29 de bureau, sous licence [Apache 2.0](LICENSE).
 Elle synchronise les passages TEI avec les images de plusieurs témoins, en modes Text et Author.
@@ -8,8 +8,14 @@ Le développement a bénéficié d’une assistance par IA générative.
 
 Extraire le kit d’installation, ouvrir Installer.html et suivre les indications.
 Pour un premier essai hors ligne, ouvrir demonstration/Deux-temoins.xml et choisir
-**Varians → Suivre la TEI active**. Voir le [guide](Guide-Varians-Oxygen-0.35.0.txt).
+**Varians → Suivre la TEI active**. Voir le [guide](Guide-Varians-Oxygen-0.36.0.txt).
 Le paquet est expérimental et sans certificat éditeur Oxygen.
+
+## Deux paquets distincts pour Oxygen 29
+
+Pour travailler sur une édition, utiliser le catalogue public ou Varians-Oxygen-0.36.0-installation.zip. Ce plugin ne comporte ni commande de recette, ni pilote de souris, ni lancement automatique de tests.
+
+Pour tester sur un compte dédié sans autre Varians, extraire Varians-Oxygen-0.36.0-recette.zip et lire native/LISEZ-MOI.txt. Le descripteur recette/updateSite.xml installe Varians QA. Les deux profils utilisent le même identifiant et les mêmes vues. Désinstaller l’un avant d’installer l’autre. Les commandes de recette et de consultation des retours décrites ci-dessous concernent uniquement Varians QA. Le parcours automatique est local. Pour un essai HTTPS manuel, chaque hôte doit être autorisé dans la session. Le refus empêche la requête.
 
 ## Développement
 
@@ -29,7 +35,7 @@ node tests/site07.cjs installer/Installer.html
 node tests/report14.cjs
 ```
 
-Pour reconstruire les trois archives, installer lxml et un JDK 21. Préparer
+Pour reconstruire les quatre archives, installer lxml et un JDK 21. Préparer
 un dossier SDK **extérieur** au dépôt avec les sept JAR Oxygen 29.0.0.0
 listés dans sdk.sha256. Le fichier oxygen-29.0.0.0.jar est nommé api.jar,
 les six autres prennent le nom de leur artefact sans version.
@@ -58,17 +64,17 @@ Chaque catalogue XML regroupe 15 chaînes partagées avec Varians et 160 chaîne
 
 ## Validation
 
-Le [workflow GitHub Actions](https://github.com/MarjorieBurghart/Varians-plugin-for-Oxygen/actions/workflows/check.yml) vérifie les sources, les rapports simulés et les empreintes des sept JAR du SDK. Il compile avec Java 21 et exécute les tests Swing hors écran puis dans des fenêtres sur un écran virtuel Xvfb. Pour reproduire cette seconde étape sous Linux, lancer `VARIANS_DISPLAY_TEST=1 python3 build_plugin.py /chemin/vers/SDK`. Il produit les archives du plugin, de l’installation et des sources. Les JAR Oxygen restent extérieurs aux livrables.
+Le [workflow GitHub Actions](https://github.com/MarjorieBurghart/Varians-plugin-for-Oxygen/actions/workflows/check.yml) vérifie les sources, les rapports simulés et les empreintes des sept JAR du SDK. Il compile avec Java 21 et exécute les tests Swing hors écran puis dans des fenêtres sur un écran virtuel Xvfb. Pour reproduire cette seconde étape sous Linux, lancer `VARIANS_DISPLAY_TEST=1 python3 build_plugin.py /chemin/vers/SDK`. Il produit les archives du plugin, de l’installation, de la recette et des sources. Les JAR Oxygen restent extérieurs aux livrables.
 
-Pour le test distinct dans l’application installée, suivre la [procédure sur poste](native/LISEZ-MOI.txt). Sur Windows, lancer native/Test-Oxygen.cmd depuis le kit extrait. Le lanceur emploie Node.js et appelle uniquement la recette locale. Les rapports ne sont jamais transmis automatiquement.
+Pour le test distinct dans l’application installée, suivre la [procédure sur poste](native/LISEZ-MOI.txt). Sur Windows, lancer native/Test-Oxygen.cmd depuis le kit de recette extrait. Le lanceur emploie Node.js et appelle uniquement la recette locale. Les rapports ne sont jamais transmis automatiquement.
 
 Pour exécuter aussi le contrôle du lecteur natif en local, lancer `node tests/native24.cjs`.
 
 ## Livraisons
 
-Après contrôle de main, le workflow dépose les trois archives et SHA256SUMS dans une Release publique. Il relit les pièces jointes avant de publier le brouillon. Une version déjà publiée est conservée. Le numéro de version des paquets et celui du tag avancent ensemble. Les anciennes archives privées de travail ne doivent jamais être ajoutées à la distribution.
+Après contrôle de main, le workflow dépose les quatre archives et SHA256SUMS dans une Release publique. Il relit les pièces jointes avant de publier le brouillon. Une version déjà publiée est conservée. Le numéro de version des paquets et celui du tag avancent ensemble. Les anciennes archives privées de travail ne doivent jamais être ajoutées à la distribution.
 
-## Contrôles 0.35.0
+## Contrôles 0.36.0
 
 Sous Linux, prévoir Xvfb, xauth, une police japonaise (Noto CJK) et Google Chrome.
 Lancer `python3 tests/web27.py` pour tester les deux pages hors ligne à deux largeurs.
@@ -82,7 +88,7 @@ Les tests de navigation cliquent dans les deux folios fictifs B1 et B2.
 RACCOURCIS DU PANNEAU TÉMOIN
 Avec le focus dans le panneau, Alt + ↑ ou ↓ rejoint le jalon précédent ou suivant. Maintenir Alt et Maj et appuyer sur L pour cadrer les lignes, P pour la page entière, F pour activer ou suspendre le suivi, N pour changer de page associée, R pour réessayer après un échec et V pour examiner les alertes. Les raccourcis des commandes masquées sont inactifs. Si le système intercepte une combinaison, utiliser Tab puis Espace sur le bouton. Les raccourcis ne sont pas globaux dans Oxygen.
 
-PARCOURS XINCLUDE 0.35.0
+PARCOURS XINCLUDE 0.36.0
 Le lanceur ouvre deux fragments inclus dans chapter.xml, lui-même inclus dans master.xml. Il vérifie sept positions en mode Text puis les sept mêmes en mode Author, avec retour au premier fragment dans chaque mode. Le témoin B passe de B1 à B2. A et C restent sur A1 et C1. C possède des identifiants distincts et réutilise une copie de l’image fictive de A.
 Ne pas intervenir pendant le test. En cas d’interruption, vérifier les onglets temporaires. Le parcours classique sur un fichier unique suit ce contrôle. La commande manuelle du menu seule ne lance pas cette étape supplémentaire.
 Le lanceur exige pour une nouvelle exécution 14 contrôles, dont sept par mode, deux fragments, deux niveaux et trois témoins dans multiFile. Un seul moniteur laisse le résultat global partiel. Le lecteur HTML ne vérifie pas ce champ. Utiliser le lanceur ou node Oxygen.cjs --review suivi du chemin du JSON. Une relecture est identifiée par archived.
@@ -93,13 +99,13 @@ La [procédure native](native/LISEZ-MOI.txt) distingue les confirmations du gest
 
 Sur main, après la publication de la version, Actions prépare un site limité à index.html, updateSite.xml, au ZIP du plugin, aux empreintes et aux deux fichiers de licence et d’attribution. Le site est indépendant du catalogue officiel. Si nécessaire, activer Settings → Pages → GitHub Actions avec un compte habilité, puis relancer Varians checks via Run workflow sur main au commit de la version. Ne jamais sélectionner la racine du dépôt comme source. Le dépôt et les archives de version sont publics. Les bilans des utilisateurs doivent rester privés.
 
-## 0.35.0 — Cycle de vie
+## 0.36.0 — Cycle de vie
 
 Le lanceur Python reconnaît chaque nouvelle JVM par un identifiant éphémère transmis seulement à ses processus enfants. Il contrôle la fermeture des sessions, les requêtes HTTP, les deux recettes natives et l’absence de la classe après retrait. Le bilan local distingue les étapes incomplètes, les validations partielles et les parcours terminés. Les confirmations du gestionnaire restent manuelles. Voir [la procédure](native/LISEZ-MOI.txt).
 
 Actions éprouve le diagnostic avec de véritables JVM sous Windows et Linux et des classes du SDK. Les scénarios du gestionnaire sont simulés. Une recette Oxygen indépendante demeure nécessaire.
 
-SUIVI ET DIAGNOSTIC DES ALIGNEMENTS — 0.35.0
+SUIVI ET DIAGNOSTIC DES ALIGNEMENTS — 0.36.0
 
 Le JSON peut désigner un témoin par son identifiant ou son sigle. Le libellé descriptif ne sert pas à l’identification. Les noms du témoin et du pivot peuvent manquer dans les métadonnées. Le format, sa version, la structure des pages et les liens restent contrôlés.
 
@@ -109,16 +115,16 @@ Un ordre entier tel que 2.0 est accepté. Une fraction, une valeur non numériqu
 
 Après un changement d’éditeur en échec, revenir sur le fichier valide. En cas d’échec de l’indexation, le plugin réessaie après 1, 2, 4, 8, 16 puis 30 secondes au maximum. Une modification relance le suivi.
 
-Choix des images par témoin (0.35.0, ticket nº 10 B2)
+Choix des images par témoin (0.36.0, ticket nº 10 B2)
 
 auto conserve les images du JSON, y compris les anciens blocs iiif. Un chemin file ou path est relatif au dossier de project.xml. Sans source déclarée, la TEI peut encore fournir une image.
 none conserve les liens de texte mais masque les images et leurs zones cliquables dans les panneaux Varians. Cette option ne modifie ni les données ni l’affichage propre à Oxygen.
 files associe les noms reconnaissables puis distribue les fichiers encore disponibles dans l’ordre déclaré. Sans alignement, les sauts de page du témoin permettent de parcourir les fichiers. Vérifiez cet ordre avant usage.
 iiif utilise le manifeste disponible localement, sa sélection et les liens pageLink et ocrLink. Les surfaces sont numérotées avant sélection en ignorant les canevas sans image. Les identifiants de remplacement iiif-NNNN gardent le rang brut. Une association ambiguë laisse le panneau sans image et signale ambiguous_canvas. Ajoutez un pageLink explicite pour la résoudre. Avec localCopy, une copie indexée disponible est prioritaire. À défaut le panneau peut demander l’image distante. Le service IIIF a priorité sur une vignette directe. Un échec de décodage peut déclencher une demande pour l’image de secours, soumise au même contrôle d’accès. Le plugin ne télécharge pas le manifeste pendant la résolution. Si celui-ci manque, vérifiez manifest_unavailable et les sources du JSON. Une sélection impossible à contrôler est bloquée.
 
-La recette 0.35.0 vérifie aussi le choix des images dans chacun des deux fragments. Les références graphiques TEI de cette copie de test sont volontairement erronées. A utilise la liste locale du projet, B un chemin fourni par son JSON et C une copie locale IIIF avec un premier canevas vide. Le rapport courant doit inclure imagePolicy avec la valeur true et imageHashes égal à 42. Chaque étape vérifie les empreintes des trois fichiers avant de poursuivre. Un rapport simulé ne valide pas Oxygen sur le poste.
+La recette 0.36.0 vérifie aussi le choix des images dans chacun des deux fragments. Les références graphiques TEI de cette copie de test sont volontairement erronées. A utilise la liste locale du projet, B un chemin fourni par son JSON et C une copie locale IIIF avec un premier canevas vide. Le rapport courant doit inclure imagePolicy avec la valeur true et imageHashes égal à 42. Chaque étape vérifie les empreintes des trois fichiers avant de poursuivre. Un rapport simulé ne valide pas Oxygen sur le poste.
 
-TEXTES SYNCHRONISÉS À PART — 0.35.0
+TEXTES SYNCHRONISÉS À PART — 0.36.0
 
 Associer le project.xml de l’édition. Le fichier maître et les parties incluses connues au moment de l’association partagent le même projet pendant la session. Si la liste des inclusions change, associer de nouveau le projet. Enregistrer les autres fragments avant un changement d’onglet. Seul le tampon actif remplace sa version sur disque.
 

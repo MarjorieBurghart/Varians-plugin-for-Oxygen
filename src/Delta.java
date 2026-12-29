@@ -88,7 +88,7 @@ record Delta(int boundary, int shift) {
           paths.add(dir.resolve(or(a(fileElement, "file"), a(fileElement, "path"))));
     var values = new LinkedHashMap<Path, String>();
     for (var path : paths)
-      values.put(path, Files.isRegularFile(path) ? ProjectEdit.hash(path) : "-");
+      values.put(path, Files.isRegularFile(path) ? FileDigest.hash(path) : "-");
     return values;
   }
 }

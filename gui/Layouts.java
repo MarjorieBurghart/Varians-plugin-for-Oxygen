@@ -104,7 +104,7 @@ final class Layouts {
 
   /** Resolve duplicate witness assignments while respecting a deliberate user choice. */
   void reconcile() {
-    if (host.reading == null || host.test != null) return;
+    if (host.reading == null || host.busy()) return;
     var ids = host.reading.displayed;
     var active = live();
     if (active.size() > ids.size()) {
@@ -143,7 +143,7 @@ final class Layouts {
   }
 
   void individual(int n) {
-    if (!ready() || host.test != null) return;
+    if (!ready() || host.busy()) return;
     if (!screens.isEmpty() || host.workspace.isViewShowing(ID)) {
       closeScreens();
       host.workspace.hideView(ID);
@@ -565,7 +565,7 @@ final class Layouts {
   }
 
   void profile(boolean read) {
-    if (host.test != null) return;
+    if (host.busy()) return;
     if (!ready()) return;
     try {
       var path =
