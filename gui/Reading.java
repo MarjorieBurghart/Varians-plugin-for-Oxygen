@@ -76,7 +76,7 @@ final class Reading {
     Path master = config == null ? file : Project.read(config).edition();
     edition = master;
     assembly = Assembly.open(master, Map.of(file, live));
-    require(assembly.files().contains(file), "Ce document ne fait pas partie du projet");
+    require(assembly.files().contains(file), Lang.t("oxygen.multi.outside"));
     String xml = assembly.xml();
     assembledText = xml;
     dependencies = Delta.dependencies(config);
@@ -119,7 +119,7 @@ final class Reading {
       for (int i = 0; i < marks.size(); i++) {
         Anchor xmlAnchor = marks.get(i);
         List<Integer> positions = assembly.assembled(new Assembly.Position(file, xmlAnchor.start));
-        require(positions.size() == 1, "Jalon Author exclu ou répété");
+        require(positions.size() == 1, Lang.t("oxygen.multi.anchor"));
         int start = positions.get(0);
         marks.set(i, new Anchor(xmlAnchor.tag, start, start + xmlAnchor.after - xmlAnchor.start));
       }

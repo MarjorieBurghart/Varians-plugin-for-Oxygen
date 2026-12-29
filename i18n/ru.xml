@@ -171,4 +171,8 @@
   <string key="oxygen.tech.start">Откройте demonstration/Deux-temoins.xml в Oxygen. В меню Varians выберите «{active}».</string>
   <string key="oxygen.tech.navigate">Перемещайте курсор по тексту TEI, чтобы видеть соответствующие фрагменты на изображениях. Снимите флажок «{follow}», чтобы изучать страницу отдельно.</string>
   <string key="oxygen.tech.check">Если изображение отсутствует, выберите «{diagnose}» и откройте project.xml для проверки локальных путей.</string>
+  <string key="oxygen.multi.outside">Документ не входит в проект</string>
+  <string key="oxygen.multi.anchor">Метка Author исключена или повторяется</string>
+  <string key="oxygen.multi.cycle">Циклическое или избыточное включение либо выход за пределы папки</string>
+  <string key="oxygen.multi.local">Требуется локальное включение XML</string>
 </translations>

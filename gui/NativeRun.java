@@ -19,7 +19,7 @@ final class NativeRun {
   final OxygenExtension host;
   final javax.swing.Timer timer = new javax.swing.Timer(180, e -> tick());
   final StringBuilder log =
-      new StringBuilder("Varians pour Oxygen 0.28.0\n" + Instant.now() + "\n");
+      new StringBuilder("Varians pour Oxygen 0.29.0\n" + Instant.now() + "\n");
   final String[] modes = {PAGE_TEXT, PAGE_AUTHOR};
   WSEditor editor;
   GraphicsDevice[] devices;
@@ -50,7 +50,7 @@ final class NativeRun {
     CHECK_RESTORED(11),
     CHECK_PAGE(12),
     CHECK_LINES(13),
-    RETURN_GROUP(14);
+    RETURN_GROUP(14), MULTI(15);
     final int reportCode;
 
     Phase(int reportCode) {
@@ -262,7 +262,7 @@ final class NativeRun {
         JOptionPane.showOptionDialog(
             null,
             Lang.t("oxygen.msg.testIntro") + "\n" + Lang.t("oxygen.msg.testWarning") + "\n" + Lang.t("oxygen.msg.testWeb"),
-            "Varians · 0.28.0",
+            "Varians · 0.29.0",
             JOptionPane.DEFAULT_OPTION,
             JOptionPane.QUESTION_MESSAGE,
             null,
@@ -318,6 +318,16 @@ final class NativeRun {
       setup = RunJournal.screens(devices);
       RunJournal.validate(setup);
       journal = new RunJournal(file.getParent(), exportDir);
+      if (automatic) {
+        splitConfig=Probe.split(file);
+        Path first=file.resolveSibling("first.xml");
+        host.sessions.put(first,splitConfig);
+        checkpoint("XInclude");
+        transitionTo(Phase.MULTI);
+        if(!host.workspace.open(first.toUri().toURL())) throw new IllegalStateException("XInclude");
+        timer.start();
+        return;
+      }
       checkpoint("Ouverture de la démonstration");
       if (!host.workspace.open(file.toUri().toURL()))
         throw new IllegalStateException("Ouverture refusée");
@@ -421,6 +431,60 @@ final class NativeRun {
    * Drive one event-thread iteration. A pending observation yields to Swing instead of blocking the
    * UI.
    */
+  // Drive the actual editor asynchronously. Never close a modified document.
+  final int[] route={0,1,2,3,4,5,2};
+  int step;
+  Path splitConfig;
+  final Map<Path,WSEditor> owned=new LinkedHashMap<>();
+  boolean navigating;
+
+  void multi() throws Exception {
+    int line=route[step];
+    Path part=file.resolveSibling(line<3?"first.xml":"second.xml");
+    var current=host.active();
+    if(current==null || !part.equals(OxygenExtension.location(current))) return;
+    if(current.isModified()) throw new IllegalStateException("Modified");
+    owned.put(part,current);
+    if(!(current.getCurrentPage() instanceof WSTextEditorPage)) {
+      if(!PAGE_TEXT.equals(current.getCurrentPageID())) current.changePage(PAGE_TEXT);
+      return;
+    }
+    host.poll();
+    var r=host.reading;
+    if(r==null || !part.equals(r.file) || r.author || host.page!=current.getCurrentPage()) return;
+    int pos=mark(r,"BL"+line);
+    int target=r.toEditor(pos);
+    if(target<0) throw new IllegalStateException("Missing local anchor");
+    if(!navigating) {
+      navigating=true;
+      host.navigate(pos);
+      return;
+    }
+    if(host.page.getCaretOffset()!=target || r.toXml(target)!=pos) return;
+    Probe.pair(r,pos,line);
+    ticks=0;
+    step++;
+    navigating=false;
+    if(step<route.length) {
+      if((line<3)!=(route[step]<3)) {
+        navigating=true;
+        host.navigate(mark(r,"BL"+route[step]));
+      }
+      return;
+    }
+    for(var e:owned.entrySet())
+      if(e.getValue().isModified() || !e.getKey().equals(OxygenExtension.location(e.getValue())))
+        throw new IllegalStateException("Changed fragment");
+    host.reset("Varians");
+    for(var e:owned.entrySet()) {
+      host.sessions.remove(e.getKey());
+      if(e.getValue().isModified() || !host.workspace.close(e.getKey().toUri().toURL()))
+        throw new IllegalStateException("Fragment still open");
+    }
+    transitionTo(Phase.WAIT_FOR_EDITOR);
+    if(!host.workspace.open(file.toUri().toURL())) throw new IllegalStateException("Demo");
+  }
+
   void tick() {
     try {
       if (host.closed) {
@@ -448,6 +512,7 @@ final class NativeRun {
         return;
       }
       if (++ticks > 120) throw new IllegalStateException("Délai dépassé");
+      if (phase == Phase.MULTI) { multi(); return; }
       if (phase == Phase.WAIT_FOR_EDITOR) {
         var opened = host.active();
         if (opened == null
@@ -507,6 +572,11 @@ final class NativeRun {
   /** Finish the run and restore the workspace even when a test was interrupted. */
   void finish(String result) {
     timer.stop();
+    if (phase==Phase.MULTI) {
+      host.sessions.values().removeIf(config -> Objects.equals(config,splitConfig));
+      if (owned.containsKey(host.file)) host.reset("Varians");
+      AutoRun.fail(exportDir,"XInclude "+step+"/7. Check the two temporary editors.");
+    }
     audit.clear();
     if (drag != null) {
       drag.close();
@@ -551,7 +621,7 @@ final class NativeRun {
     }
     try {
       Files.writeString(
-          file.resolveSibling("Mesures-Oxygen-0.28.0-" + Probe.id(file.getParent()) + ".csv"),
+          file.resolveSibling("Mesures-Oxygen-0.29.0-" + Probe.id(file.getParent()) + ".csv"),
           measurements,
           StandardOpenOption.CREATE_NEW);
     } catch (Exception e) {
@@ -609,6 +679,8 @@ final class NativeRun {
                     net != null),
                 setup,
                 "final"));
+    final String evidence = automatic && step==route.length
+        ? "{\"multiFile\":{\"fragments\":2,\"witnesses\":2,\"checks\":7},"+data.substring(1) : data;
     java.util.concurrent.CompletableFuture.supplyAsync(
             () -> {
               String text = message;
@@ -617,7 +689,7 @@ final class NativeRun {
                 if (journal.fault) text += "\nUne sauvegarde intermédiaire a échoué.";
               }
               try {
-                text += "\nRetour local · " + RunBundle.save(file.getParent(), data);
+                text += "\nRetour local · " + RunBundle.save(file.getParent(), evidence);
                 if (journal != null)
                   try {
                     journal.local.done();
@@ -628,7 +700,7 @@ final class NativeRun {
               }
               if (exportDir != null) {
                 try {
-                  text += "\n" + Lang.t("oxygen.msg.copy") + " · " + RunBundle.save(exportDir, data);
+                  text += "\n" + Lang.t("oxygen.msg.copy") + " · " + RunBundle.save(exportDir, evidence);
                   if (journal != null && journal.copy != null)
                     try {
                       journal.copy.done();
