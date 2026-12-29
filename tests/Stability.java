@@ -44,6 +44,23 @@ public class Stability {
             b.picture.regions.get(0).position()!=pos) throw new AssertionError("Panels "+i);
       }
       ok(true,"1200 synchronized positions, 2 fragments, 2 witness panels");
+      for(int part=0;part<2;part++) {
+        var live=readings[part];
+        var nodes=new ArrayList<Reading.Anchor>();
+        int cursor=40;
+        for(var anchor:Reading.anchors(live.source)) {
+          nodes.add(new Reading.Anchor(anchor.tag(),cursor,cursor+1));
+          cursor+=13;
+        }
+        var author=new Reading(live.file,cfg,live.source,nodes);
+        for(int i=part*3;i<part*3+3;i++) {
+          int end=author.toEditor(offsets[i]);
+          if(end<0 || author.toXml(end)!=Assembly.tagEnd(author.assembledText,offsets[i]))
+            throw new AssertionError("Author mapping "+i);
+          Probe.pair(author,author.toXml(end),i);
+        }
+      }
+      ok(true,"Author simulated anchors across both fragments");
       var second=readings[1];
       var edited=new Reading(second.file,cfg,second.source.replace("Sur la table","日本語 𝔄 Sur la table"),null,second);
       int moved=NativeRun.mark(edited,"BL5");

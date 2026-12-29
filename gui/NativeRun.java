@@ -435,7 +435,7 @@ final class NativeRun {
   final int[] route={0,1,2,3,4,5,2};
   int step;
   Path splitConfig;
-  final Map<Path,WSEditor> owned=new LinkedHashMap<>();
+  final Map<Path,WSEditor> fragmentEditors=new LinkedHashMap<>();
   boolean navigating;
 
   void multi() throws Exception {
@@ -444,7 +444,7 @@ final class NativeRun {
     var current=host.active();
     if(current==null || !part.equals(OxygenExtension.location(current))) return;
     if(current.isModified()) throw new IllegalStateException("Modified");
-    owned.put(part,current);
+    fragmentEditors.put(part,current);
     if(!(current.getCurrentPage() instanceof WSTextEditorPage)) {
       if(!PAGE_TEXT.equals(current.getCurrentPageID())) current.changePage(PAGE_TEXT);
       return;
@@ -472,11 +472,11 @@ final class NativeRun {
       }
       return;
     }
-    for(var e:owned.entrySet())
+    for(var e:fragmentEditors.entrySet())
       if(e.getValue().isModified() || !e.getKey().equals(OxygenExtension.location(e.getValue())))
         throw new IllegalStateException("Changed fragment");
     host.reset("Varians");
-    for(var e:owned.entrySet()) {
+    for(var e:fragmentEditors.entrySet()) {
       host.sessions.remove(e.getKey());
       if(e.getValue().isModified() || !host.workspace.close(e.getKey().toUri().toURL()))
         throw new IllegalStateException("Fragment still open");
@@ -574,7 +574,7 @@ final class NativeRun {
     timer.stop();
     if (phase==Phase.MULTI) {
       host.sessions.values().removeIf(config -> Objects.equals(config,splitConfig));
-      if (owned.containsKey(host.file)) host.reset("Varians");
+      if (fragmentEditors.containsKey(host.file)) host.reset("Varians");
       AutoRun.fail(exportDir,"XInclude "+step+"/7. Check the two temporary editors.");
     }
     audit.clear();
