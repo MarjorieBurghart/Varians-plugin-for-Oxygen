@@ -140,6 +140,10 @@ public class Host {
     mc.customizeMainMenu(bar);
     mc.customizeMainMenu(bar);
     ok(bar.getMenuCount() == 1, "menu sans doublon");
+    for(var item:bar.getMenu(0).getMenuComponents())
+      if(item instanceof JMenuItem action)
+        ok(!action.getText().equals(Lang.t("oxygen.test")) &&
+           !action.getText().equals(Lang.t("oxygen.report")), "production menu");
     for (int i = 1; i <= 32; i++) {
       var info = new ViewInfo("VariansWitness" + i, null, "", null);
       vc.customizeView(info);
@@ -204,7 +208,7 @@ public class Host {
   // Drive the same async navigation state machine as the installed plugin.
   static void exerciseFragments() throws Exception {
     Path dir=Files.createTempDirectory("varians-host-");
-    var plugin=new OxygenExtension();
+    var plugin=new RecipeExtension();
     try {
       var run=new NativeRun(plugin);
       run.file=Probe.prepare(dir);

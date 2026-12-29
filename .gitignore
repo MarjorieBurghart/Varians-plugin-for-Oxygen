@@ -14,10 +14,10 @@
 !/build_plugin.py
 !/guard.py
 !/test_guard.py
-!/Quickstart-0.35.0.md
-!/Guide-Varians-Oxygen-0.35.0.txt
-!/Simulation-Retour-0.35.0.json
-!/Simulation-Swing-0.35.0.csv
+!/Quickstart-0.36.0.md
+!/Guide-Varians-Oxygen-0.36.0.txt
+!/Simulation-Retour-0.36.0.json
+!/Simulation-Swing-0.36.0.csv
 !/plugin/plugin.xml
 !/installer/Installer.html
 !/installer/Resultats.html
@@ -46,18 +46,11 @@
 !/exemple/page.png
 !/exemple/project.xml
 !/exemple/édition test.xml
-!/gui/AutoCheck.java
 !/gui/DisplayPrefs.java
 !/gui/DockSlot.java
 !/gui/Layouts.java
-!/gui/NativeDrag.java
-!/gui/NativeRun.java
 !/gui/OxygenExtension.java
-!/gui/PaintProbe.java
-!/gui/Probe.java
 !/gui/Reading.java
-!/gui/RunBundle.java
-!/gui/RunJournal.java
 !/gui/SessionSafety.java
 !/gui/TileStore.java
 !/gui/WitnessPanel.java
@@ -67,10 +60,8 @@
 !/src/Delta.java
 !/src/Diagnostics.java
 !/src/Gallica.java
-!/src/Inspect.java
 !/src/Json.java
 !/src/Project.java
-!/src/ProjectEdit.java
 !/src/Resources.java
 !/src/Safety.java
 !/src/SaveGuard.java
@@ -84,7 +75,6 @@
 !/tests/report14.cjs
 !/tests/site07.cjs
 !/gui/Lang.java
-!/gui/AutoRun.java
 !/tests/Localization.java
 !/i18n/cs.xml
 !/i18n/de.xml
@@ -114,3 +104,13 @@
 !/src/ImagePolicy.java
 !/tests/Images35.java
 !/tests/images35.json
+!/src/FileDigest.java
+!/qa/AutoCheck.java
+!/qa/AutoRun.java
+!/qa/NativeDrag.java
+!/qa/NativeRun.java
+!/qa/PaintProbe.java
+!/qa/Probe.java
+!/qa/RecipeExtension.java
+!/qa/RunBundle.java
+!/qa/RunJournal.java

@@ -178,15 +178,6 @@ public final class Resources {
     return conn.getInputStream();
   }
 
-  /** Retrieve the manifest and parse it with the requested URI as context. */
-  public static List<Canvas> download(URI uri) throws Exception {
-    try (var in = get(uri)) {
-      byte[] data = in.readNBytes(Safety.MANIFEST_BYTES + 1);
-      require(data.length <= Safety.MANIFEST_BYTES, "Manifeste trop volumineux");
-      return manifest(new String(data, java.nio.charset.StandardCharsets.UTF_8), uri.toString());
-    }
-  }
-
   public static BufferedImage image(URI uri) throws Exception {
     return sampled(uri, 0);
   }

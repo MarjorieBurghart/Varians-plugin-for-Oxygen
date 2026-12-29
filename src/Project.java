@@ -5,9 +5,6 @@ import java.io.*;
 import java.nio.file.*;
 import java.util.*;
 import javax.xml.parsers.*;
-import javax.xml.transform.*;
-import javax.xml.transform.dom.*;
-import javax.xml.transform.stream.*;
 import org.w3c.dom.*;
 import org.xml.sax.InputSource;
 
@@ -144,74 +141,5 @@ public record Project(Path edition, String base, List<Witness> witnesses) {
                 Files.exists(dir.resolve("edition.xml")) ? "edition.xml" : "xml/edition.xml")),
         or(base, role),
         list);
-  }
-
-  private static Element add(Element parent, String name, String... attrs) {
-    var element = parent.getOwnerDocument().createElement(name);
-    for (int i = 0; i < attrs.length; i += 2) element.setAttribute(attrs[i], attrs[i + 1]);
-    parent.appendChild(element);
-    return element;
-  }
-
-  private static String relative(Path dir, Path path) {
-    require(Files.isRegularFile(path), Lang.t("oxygen.tech.absent") + " " + path);
-    return dir.relativize(path.toAbsolutePath().normalize())
-        .toString()
-        .replace(File.separatorChar, '/');
-  }
-
-  // Only for new projects. No serialization of partially understood existing projects.
-  /**
-   * Create a fresh native project. Use ProjectEdit to preserve unknown elements when changing an
-   * existing one.
-   */
-  public Path create(Path directory, String title) throws Exception {
-    Path dir = directory.toAbsolutePath().normalize(), target = dir.resolve("project.xml");
-    if (Files.exists(target, LinkOption.NOFOLLOW_LINKS))
-      throw new FileAlreadyExistsException(target.toString());
-    var document = parse("<teiManuscriptProject version='1'/>");
-    var rootElement = document.getDocumentElement();
-    add(rootElement, "title").setTextContent(title);
-    add(rootElement, "edition", "file", relative(dir, edition));
-    add(rootElement, "rendering", "xsltMode", "builtin");
-    var witnessList = add(rootElement, "witnesses");
-    if (!base.isEmpty()) witnessList.setAttribute("base", base);
-    for (var witness : witnesses) {
-      require(
-          witness.id.matches("[\\p{L}_][\\p{L}\\p{M}0-9._-]*"), Lang.t("oxygen.tech.identifier"));
-      var witnessElement = add(witnessList, "witness", "id", witness.id, "label", witness.label);
-      if (witness.id.equals(base)) witnessElement.setAttribute("role", "base");
-      if (witness.alignment != null)
-        witnessElement.setAttribute("alignment", relative(dir, witness.alignment));
-      require(witness.type.equals("files") || witness.images.isEmpty(), Lang.t("oxygen.tech.images"));
-      require(witness.type.equals("iiif") == !witness.manifest.isBlank(), Lang.t("oxygen.tech.manifest"));
-      if (witness.type.equals("auto")) continue;
-      var imagesElement = add(witnessElement, "images", "type", witness.type);
-      if (witness.type.equals("iiif")) imagesElement.setAttribute("manifest", witness.manifest);
-      for (var i : witness.images)
-        add(
-            imagesElement,
-            "image",
-            "file",
-            relative(dir, i.file),
-            "surface",
-            i.surface,
-            "label",
-            i.label);
-    }
-    Path tmp = Files.createTempFile(dir, ".varians-", ".xml");
-    try {
-      var t = TransformerFactory.newInstance().newTransformer();
-      t.setOutputProperty(OutputKeys.INDENT, "yes");
-      try (var os = Files.newOutputStream(tmp)) {
-        t.transform(new DOMSource(document), new StreamResult(os));
-      }
-      require(read(tmp).equals(this), Lang.t("oxygen.tech.readback"));
-      Sync.open(this);
-      Files.move(tmp, target);
-      return target;
-    } finally {
-      Files.deleteIfExists(tmp);
-    }
   }
 }

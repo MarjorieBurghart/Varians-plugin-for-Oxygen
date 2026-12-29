@@ -8,8 +8,8 @@ from xml.etree import ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import sys, subprocess, threading, tempfile, json, re, time
 
-OLD, NEW = '0.34.0','0.35.0'
-PIN = '99b6480890ead3ebc206148cb241dfd984e3b8c4c036f0fd3bea7a64a7ebb8af'
+OLD, NEW = '0.35.0','0.36.0'
+PIN = 'c99526360e9ec569fdf5c452fa648415061aaa001b55ccfdffc974799d23274e'
 NS = '{http://www.oxygenxml.com/ns/extension}'
 ID = 'org.varians.oxygen.viewer'
 def check(ok, label):
@@ -39,7 +39,7 @@ def descriptor(xml,v):
 def kit(path,v):
     data=Path(path).read_bytes()
     if v==OLD:
-        check(sha256(data).hexdigest()==PIN,'SHA-256 0.34.0')
+        check(sha256(data).hexdigest()==PIN,'SHA-256 0.35.0')
     with ZipFile(BytesIO(data)) as z:
         xml=z.read('updateSite.xml')
         name=descriptor(xml,v)

@@ -6,7 +6,7 @@ from hashlib import sha256
 from zipfile import ZipFile, ZIP_DEFLATED
 import subprocess, sys, re, tempfile, os
 
-PREFIX = "Varians-Oxygen-0.35.0-"
+PREFIX = "Varians-Oxygen-0.36.0-"
 PLUGIN = PREFIX + "plugin.zip"
 META = ("LICENSE", "NOTICE")
 DEMO = ("A1.png", "B1.png", "B2.png", "Deux-temoins.xml")
@@ -73,6 +73,15 @@ def packed(files):
     require(readzip(out.getvalue()) == files, "round trip")
     return out.getvalue()
 
+BENCH = set("NativeRun NativeDrag Probe RunJournal RunBundle AutoRun AutoCheck PaintProbe RecipeExtension".split())
+FORBIDDEN = BENCH | {"Inspect","ProjectEdit"}
+def production(name,data):
+    outer=name.split("/")[-1].split(".")[0].split("$")[0]
+    require(outer not in FORBIDDEN, name)
+    for symbol in [b"java/awt/Robot", b"oxygen.test", b"oxygen.report",
+                   *(("varians/"+k).encode() for k in FORBIDDEN)]:
+        require(symbol not in data, name+" references "+symbol.decode())
+
 def check_plugin(raw, files, compiled):
     package = readzip(raw)
     jarname = "VariansOxygen/lib/varians-oxygen.jar"
@@ -81,15 +90,34 @@ def check_plugin(raw, files, compiled):
     expected.update({"VariansOxygen/"+n:files[n] for n in META})
     require(package == expected,"plugin")
     entries = {"META-INF/"+n:files[n] for n in META}
-    entries.update({"varians/demo/"+n:files["demonstration/"+n] for n in DEMO})
     entries.update({"varians/"+n:files[n] for n in CATALOGS})
     require("varians/OxygenExtension.class" in compiled, "entry point")
     for name,data in compiled.items():
+        production(name,data)
         require(re.fullmatch(r"varians/[A-Za-z0-9_$]+\.class",name)
                 and data.startswith(bytes.fromhex("cafebabe")), name)
     require(jar == {**entries,**compiled},"JAR")
 
-def publish(path, compiled):
+def review_recipe(plugin,files,qa):
+    # Reuse the exact anonymous catalogue binary, adding only the reviewed test payload.
+    package=readzip(plugin)
+    key="VariansOxygen/lib/varians-oxygen.jar"
+    jar=readzip(package[key])
+    names=set()
+    for name,data in qa.items():
+        require(re.fullmatch(r"varians/[A-Za-z0-9_$]+[.]class",name) and name not in jar,name)
+        names.add(name.split("/")[1].split(".")[0].split("$")[0])
+    require(names==BENCH,"validation classes "+repr(names ^ BENCH))
+    jar.update(qa)
+    jar.update({"varians/demo/"+n:files["demonstration/"+n] for n in DEMO})
+    package[key]=packed(jar)
+    descriptor=package["VariansOxygen/plugin.xml"].replace(b"varians.OxygenExtension",b"varians.RecipeExtension").replace(b'name="Varians pour Oxygen"',b'name="Varians QA"')
+    package["VariansOxygen/plugin.xml"]=descriptor
+    name=PREFIX+"validation.zip"
+    xml=files["installer/updateSite.xml"].replace(PLUGIN.encode(),name.encode()).replace(b"<name>Varians pour Oxygen</name>",b"<name>Varians QA</name>")
+    return {"recette/"+name:packed(package),"recette/updateSite.xml":xml}
+
+def publish(path, compiled, qa):
     files = sources()
     plugin = path.read_bytes()
     check_plugin(plugin, files, compiled)
@@ -99,7 +127,9 @@ def publish(path, compiled):
             kit[name] = data
         elif name.startswith("installer/"):
             kit[name.split("/",1)[1]] = data
-    results = {PLUGIN:plugin, PREFIX+"installation.zip":packed(kit), PREFIX+"sources.zip":packed(files)}
+    recipe=review_recipe(plugin,files,qa)
+    recipe.update({n:v for n,v in files.items() if n.startswith("native/") or n in META})
+    results = {PLUGIN:plugin, PREFIX+"recette.zip":packed(recipe), PREFIX+"installation.zip":packed(kit), PREFIX+"sources.zip":packed(files)}
     results["SHA256SUMS"] = "".join(digest(data)+"  "+name+"\n" for name,data in results.items()).encode()
     out = Path("dist")
     require(not out.is_symlink(), "dist")

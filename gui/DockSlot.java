@@ -7,6 +7,20 @@ import javax.swing.*;
 
 /** Stable Oxygen view. Only the plugin-owned child moves between Swing containers. */
 final class DockSlot extends JPanel {
+  static Rectangle place(Rectangle bounds, Insets edge) {
+    int w = bounds.width - edge.left - edge.right, h = bounds.height - edge.top - edge.bottom;
+    if (w < 360 || h < 380) throw new IllegalArgumentException("Écran trop petit");
+    int a = Math.min(w, 560), b = Math.min(h, 700);
+    return new Rectangle(
+        bounds.x + edge.left + (w - a) / 2, bounds.y + edge.top + (h - b) / 2, a, b);
+  }
+
+  static boolean inside(Rectangle area, Rectangle window) {
+    return area.contains(window.getCenterX(), window.getCenterY())
+        && window.width >= 350
+        && window.height >= 350;
+  }
+
   final WitnessPanel panel;
   final JButton toggle = new JButton(Lang.t("oxygen.detach"));
   final int number;
@@ -67,7 +81,7 @@ final class DockSlot extends JPanel {
           });
       moveOut(target);
       d.setBounds(
-          NativeRun.place(
+          DockSlot.place(
               configuration.getBounds(),
               Toolkit.getDefaultToolkit().getScreenInsets(configuration)));
       d.setVisible(true);
@@ -107,6 +121,6 @@ final class DockSlot extends JPanel {
         && panel.getParent() == outside
         && SwingUtilities.getWindowAncestor(panel) == dialog
         && dialog.getGraphicsConfiguration().getDevice() == device
-        && NativeRun.inside(device.getDefaultConfiguration().getBounds(), dialog.getBounds());
+        && DockSlot.inside(device.getDefaultConfiguration().getBounds(), dialog.getBounds());
   }
 }

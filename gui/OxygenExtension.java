@@ -26,7 +26,7 @@ import ro.sync.exml.workspace.api.standalone.*;
  * Oxygen workspace entry point. Tracks active documents on the Swing event thread and delegates
  * parsing and image decoding to workers. Start at poll() to follow a caret change.
  */
-public final class OxygenExtension implements WorkspaceAccessPluginExtension {
+public class OxygenExtension implements WorkspaceAccessPluginExtension {
   static final int COUNT = 32;
   final Layouts layouts = new Layouts(this);
   static final String PREFIX = "VariansWitness";
@@ -70,7 +70,9 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
   final javax.swing.Timer timer = new javax.swing.Timer(130, e -> poll());
   StandalonePluginWorkspace workspace;
   final Map<String, DockSlot> slots = new LinkedHashMap<>();
-  NativeRun test;
+  boolean busy() { return false; }
+  void extraActions(JMenu menu,JMenuBar bar) {}
+  void afterMenu(JMenuBar bar) {}
   WSTextBasedEditorPage page;
   Path file;
   Reading reading, baseline;
@@ -201,7 +203,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
               menu,
               Lang.t("workspace.attach_all"),
               () -> {
-                if (test != null) return;
+                if (busy()) return;
                 reattach(List.copyOf(slots.values()));
               });
           action(
@@ -209,17 +211,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
           menu.addSeparator();
           layouts.menu(menu);
           action(menu, Lang.t("oxygen.window"), this::floating);
-          action(menu, Lang.t("oxygen.report"), () -> RunJournal.choose(bar));
-          action(
-              menu,
-              Lang.t("oxygen.test"),
-              () -> {
-                if (test == null) {
-                  test = new NativeRun(this);
-                  test.main = SwingUtilities.getWindowAncestor(bar);
-                  test.start();
-                }
-              });
+          extraActions(menu,bar);
           menu.addSeparator();
           action(
               menu,
@@ -235,7 +227,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
           Lang.menu(menu);
           action(menu, Lang.t("menu.help"), () -> Lang.help(bar).setVisible(true));
           bar.add(menu);
-          AutoRun.schedule(this, bar);
+          afterMenu(bar);
         });
     timer.start();
   }
@@ -571,7 +563,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
           last = position;
           for (var p : panels()) p.update(reading, position);
         }
-        if (test == null) {
+        if (!busy()) {
           if (openDefaults) {
             openDefaults = false;
             layouts.initial();
@@ -656,7 +648,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
     load(url, reply, true);
   }
 
-  private boolean confirmImages(String source) {
+  boolean confirmImages(String source) {
     return !java.awt.GraphicsEnvironment.isHeadless()
         && JOptionPane.showConfirmDialog(
                 null,
@@ -732,10 +724,6 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
 
   /** Release the editor session and its background resources on shutdown. */
   public boolean applicationClosing() {
-    if (test != null) {
-      test.timer.stop();
-      if (test.drag != null) test.drag.close();
-    }
     slots.values().forEach(DockSlot::attach);
     layouts.closeScreens();
     closed = true;
