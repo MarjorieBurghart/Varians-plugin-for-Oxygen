@@ -8,8 +8,8 @@ from xml.etree import ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import sys, subprocess, threading, tempfile, json, re, time
 
-OLD, NEW = '0.35.0','0.36.0'
-PIN = 'c99526360e9ec569fdf5c452fa648415061aaa001b55ccfdffc974799d23274e'
+OLD, NEW = '0.36.0','0.37.0'
+PIN = '1f5fa49046b9df372cee08b77ee52760d8bdc62b729737e20ae925c5cd950ebe'
 NS = '{http://www.oxygenxml.com/ns/extension}'
 ID = 'org.varians.oxygen.viewer'
 def check(ok, label):
@@ -44,13 +44,13 @@ def descriptor(xml,v,qa=False):
 def kit(path,v):
     data=Path(path).read_bytes()
     if v==OLD:
-        check(sha256(data).hexdigest()==PIN,'SHA-256 0.35.0')
+        check(sha256(data).hexdigest()==PIN,'SHA-256 0.36.0')
     with ZipFile(BytesIO(data)) as z:
         xml=z.read('updateSite.xml')
         name=descriptor(xml,v)
         plugin=z.read(name)
         unpack(plugin,v)
-        return {'updateSite.xml':xml,name:plugin},z.read('native/Oxygen.cjs') if v==OLD else None
+        return {'updateSite.xml':xml,name:plugin},None
 class Handler(BaseHTTPRequestHandler):
     def handle_file(self,body):
         name=self.path[1:].split('?')[0]
@@ -134,77 +134,71 @@ def cycle(old,exe,report,save):
     report['recipeHash']=sha256(validation[name]).hexdigest()
     report['packages']={v:sha256(f[package(v)]).hexdigest() for v,f in [(OLD,previous),(NEW,current)]}
     save()
-    with tempfile.TemporaryDirectory() as tmp:
-        runner=Path(tmp)/'Oxygen.cjs'
-        runner.write_bytes(script)
-        server,url=serve(previous)
-        try:
-            print('Catalogue local',url,flush=True)
-            for v,files,tool in [(OLD,previous,runner),(NEW,current,root/'native/Oxygen.cjs')]:
-                server.hits=set()
-                server.files=files
+    server,url=serve(previous)
+    try:
+        print('Catalogue local',url,flush=True)
+        for v,files in [(OLD,previous),(NEW,current)]:
+            server.hits=set()
+            server.files=files
+            pid,ticket=launch(exe)
+            input('Attendre l’ouverture complète de la fenêtre Oxygen puis Entrée. ')
+            inspect_jvm(pid,ticket,v==NEW)
+            print('Help → Install new add-ons → '+url if v==OLD else 'Help → Manage add-ons → Varians → Update')
+            input('Terminer pour '+v+', quitter entièrement Oxygen puis Entrée. ')
+            closed(pid)
+            check(server.hits==set(files),'Catalogue ou paquet non téléchargé')
+            report['steps'].append(dict(version=v,download=True,priorLoaded=v==NEW))
+            save()
+            if v==NEW:
                 pid,ticket=launch(exe)
-                input('Attendre l’ouverture complète de la fenêtre Oxygen puis Entrée. ')
-                inspect_jvm(pid,ticket,v==NEW)
-                print('Help → Install new add-ons → '+url if v==OLD else 'Help → Manage add-ons → Varians → Update')
-                input('Terminer pour '+v+', quitter entièrement Oxygen puis Entrée. ')
-                closed(pid)
-                check(server.hits==set(files),'Catalogue ou paquet non téléchargé')
-                report['steps'].append(dict(version=v,download=True,priorLoaded=v==NEW))
+                check(input('Vérifier la version '+NEW+' dans Manage add-ons et le menu Varians sans recette. Taper OUI pour confirmer. ').strip()=='OUI','Production non confirmée')
+                inspect_jvm(pid,ticket,True,'public')
+                report['steps'][-1].update(loaded=True,desktop='public',menuConfirmed=True)
                 save()
-                if v==NEW:
-                    pid,ticket=launch(exe)
-                    check(input('Vérifier la version '+NEW+' dans Manage add-ons et le menu Varians sans recette. Taper OUI pour confirmer. ').strip()=='OUI','Production non confirmée')
-                    inspect_jvm(pid,ticket,True,'public')
-                    report['steps'][-1].update(loaded=True,desktop='public',menuConfirmed=True)
-                    save()
-                    break
-                ticket=session()
-                code=subprocess.run(['node',str(tool),str(exe)],env=ticket[2],timeout=1300).returncode
-                check(code in (0,2),'Recette native interrompue')
-                pid=find_jvm(ticket)
-                inspect_jvm(pid,ticket,True)
-                report['steps'][-1].update(loaded=True,desktop='partial' if code else 'ok')
-                save()
-                if v==OLD:
-                    input('Quitter Oxygen puis Entrée pour préparer la mise à jour. ')
-                    closed(pid)
-            input('Help → Manage add-ons → Varians → Uninstall. Quitter entièrement puis Entrée. ')
+                break
+            pid,ticket=launch(exe)
+            input('Attendre le chargement de '+OLD+' puis Entrée. ')
+            inspect_jvm(pid,ticket,True,'public')
+            report['steps'][-1].update(loaded=True,desktop='public')
+            save()
+            input('Quitter Oxygen puis Entrée pour préparer la mise à jour. ')
             closed(pid)
-            after,ticket=launch(exe)
-            check(input('Après démarrage, vérifier Manage add-ons. Si Varians a disparu, taper ABSENT. ').strip()=='ABSENT','Liste non confirmée')
-            inspect_jvm(after,ticket,False)
-            time.sleep(5)
-            inspect_jvm(after,ticket,False)
-            report['publicRemoval']=dict(loaded=False,checks=2,absentConfirmedByUser=True)
-            save()
-            server.shutdown()
-            server.server_close()
-            server,url=serve(validation)
-            print('Profil de recette uniquement. Help → Install new add-ons → '+url,flush=True)
-            input('Terminer pour '+NEW+' QA, quitter entièrement Oxygen puis Entrée. ')
-            closed(after)
-            check(server.hits==set(validation),'Paquet de recette non téléchargé')
-            ticket=session()
-            code=subprocess.run(['node',str(root/'native/Oxygen.cjs'),str(exe)],env=ticket[2],timeout=1300).returncode
-            check(code in (0,2),'Recette interrompue')
-            pid=find_jvm(ticket)
-            inspect_jvm(pid,ticket,True,'qa')
-            report['steps'].append(dict(version=NEW,profile='qa',download=True,loaded=True,desktop='partial' if code else 'ok'))
-            save()
-            input('Désinstaller Varians QA, quitter Oxygen puis Entrée. ')
-            closed(pid)
-            after,ticket=launch(exe)
-            check(input('Vérifier le retrait de Varians QA dans Manage add-ons. Taper ABSENT. ').strip()=='ABSENT','Retrait QA non confirmé')
-            inspect_jvm(after,ticket,False)
-            time.sleep(5)
-            inspect_jvm(after,ticket,False)
-            report['removal']=dict(loaded=False,checks=2,absentConfirmedByUser=True)
-            report['status']='partial' if any(s['desktop']=='partial' for s in report['steps']) else 'complete'
-            save()
-        finally:
-            server.shutdown()
-            server.server_close()
+        input('Help → Manage add-ons → Varians → Uninstall. Quitter entièrement puis Entrée. ')
+        closed(pid)
+        after,ticket=launch(exe)
+        check(input('Après démarrage, vérifier Manage add-ons. Si Varians a disparu, taper ABSENT. ').strip()=='ABSENT','Liste non confirmée')
+        inspect_jvm(after,ticket,False)
+        time.sleep(5)
+        inspect_jvm(after,ticket,False)
+        report['publicRemoval']=dict(loaded=False,checks=2,absentConfirmedByUser=True)
+        save()
+        server.shutdown()
+        server.server_close()
+        server,url=serve(validation)
+        print('Profil de recette uniquement. Help → Install new add-ons → '+url,flush=True)
+        input('Terminer pour '+NEW+' QA, quitter entièrement Oxygen puis Entrée. ')
+        closed(after)
+        check(server.hits==set(validation),'Paquet de recette non téléchargé')
+        ticket=session()
+        code=subprocess.run(['node',str(root/'native/Oxygen.cjs'),str(exe)],env=ticket[2],timeout=1300).returncode
+        check(code in (0,2),'Recette interrompue')
+        pid=find_jvm(ticket)
+        inspect_jvm(pid,ticket,True,'qa')
+        report['steps'].append(dict(version=NEW,profile='qa',download=True,loaded=True,desktop='partial' if code else 'ok'))
+        save()
+        input('Désinstaller Varians QA, quitter Oxygen puis Entrée. ')
+        closed(pid)
+        after,ticket=launch(exe)
+        check(input('Vérifier le retrait de Varians QA dans Manage add-ons. Taper ABSENT. ').strip()=='ABSENT','Retrait QA non confirmé')
+        inspect_jvm(after,ticket,False)
+        time.sleep(5)
+        inspect_jvm(after,ticket,False)
+        report['removal']=dict(loaded=False,checks=2,absentConfirmedByUser=True)
+        report['status']='partial' if any(s['desktop']=='partial' for s in report['steps']) else 'complete'
+        save()
+    finally:
+        server.shutdown()
+        server.server_close()
 def main(old,exe):
     folder=Path.home()/'Varians-Tests'
     folder.mkdir(parents=True,exist_ok=True)

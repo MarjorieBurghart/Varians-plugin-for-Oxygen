@@ -299,7 +299,44 @@ public class Host {
     }
   }
 
+  // The SDK controller here returns precomputed nodes. Report the cost separately from desktop data.
+  static void measureCapture() throws Exception {
+    for(int mb:new int[]{1,5,10}){
+      String xml="<TEI xmlns='http://www.tei-c.org/ns/1.0'><text><body><p>"+
+          ("<lb edRef='#A'/>"+"x".repeat(240)).repeat(mb*4096)+"</p></body></text></TEI>";
+      var ctrl=authorController(xml);
+      var p=mock(WSAuthorEditorPage.class,(k,a)->k.equals("getDocumentController")?ctrl:null);
+      var ed=mock(WSEditor.class,(k,a)->k.equals("createContentReader")?new StringReader(xml):null);
+      SwingUtilities.invokeAndWait(()->{
+        try{
+          long start=System.nanoTime();
+          var live=OxygenExtension.content(ed,p);
+          var marks=OxygenExtension.author(p);
+          long ms=(System.nanoTime()-start)/1_000_000;
+          ok(xml.equals(live)&&marks.size()==4096*mb,"SDK simulated Author MiB="+mb+" captureMs="+ms);
+        }catch(Exception e){throw new RuntimeException(e);}
+      });
+    }
+    ok(OxygenExtension.quietMillis(1,1)==260 && OxygenExtension.quietMillis(5000000,1)==800
+        && OxygenExtension.quietMillis(10000000,1)==1200 && OxygenExtension.quietMillis(1,900)==2000,
+        "Author snapshot backoff");
+    Path f=Files.createTempFile("delta", ".json");
+    try{
+      Files.writeString(f,"abc");
+      var first=Delta.inspect(f,null);
+      ok(first==Delta.inspect(f,first),"unchanged file reuses digest");
+      Files.writeString(f,"def");
+      Files.setLastModifiedTime(f,java.nio.file.attribute.FileTime.fromMillis(first.stamp().modified().toMillis()+10000));
+      var edited=Delta.inspect(f,first);
+      ok(!edited.digest().equals(first.digest()),"same size, different timestamp");
+      Files.writeString(f,"expanded");
+      Files.setLastModifiedTime(f,edited.stamp().modified());
+      ok(!Delta.inspect(f,edited).digest().equals(edited.digest()),"same timestamp, new size");
+    }finally{Files.deleteIfExists(f);}
+  }
+
   public static void main(String[] args) throws Exception {
+    measureCapture();
     exerciseFragments();
     try {
       SwingUtilities.invokeAndWait(

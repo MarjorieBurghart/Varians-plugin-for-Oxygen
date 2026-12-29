@@ -76,6 +76,12 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
   WSTextBasedEditorPage page;
   Path file;
   Reading reading, baseline;
+  int authorChars;
+  long authorMillis, peakAuthorMillis, authorSamples;
+  static int quietMillis(int chars,long duration){
+    int size=chars>=8_000_000?1200:chars>=4_000_000?800:chars>=1_000_000?450:260;
+    return duration<=100?size:(int)Math.max(size,Math.min(2000,4*duration));
+  }
   Runnable detach = () -> {};
   int ticket, last = -2;
   long due;
@@ -390,6 +396,8 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
     detach = () -> {};
     page = null;
     file = null;
+    authorChars=0;
+    authorMillis=0;
     reading = null;
     baseline = null;
     ticket++;
@@ -412,7 +420,7 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
     retryDelay = 1000;
     if (reading != null) baseline = reading;
     ticket++;
-    due = System.currentTimeMillis() + 260;
+    due = System.currentTimeMillis() + (page instanceof WSAuthorEditorPage?quietMillis(authorChars,authorMillis):260);
     reading = null;
     last = -2;
     if (pending != null) pending.cancel(true);
@@ -744,8 +752,15 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
    */
   private void scheduleIndex(WSEditor ed) throws Exception {
     due = 0;
+    long started=System.nanoTime();
     var xml = content(ed, page);
     var markers = page instanceof WSAuthorEditorPage a ? author(a) : null;
+    if(markers!=null){
+      authorChars=xml.length();
+      authorMillis=(System.nanoTime()-started)/1_000_000;
+      peakAuthorMillis=Math.max(peakAuthorMillis,authorMillis);
+      authorSamples++;
+    }
     int caret=page.getCaretOffset();
     int id = ticket;
     Path path = file, config = sessions.get(path);

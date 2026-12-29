@@ -1,3 +1,9 @@
+# 0.37.0 — 29 décembre 2026
+
+- B4. Temporisation adaptative en mode Author, mesures sur des éditions fictives et réutilisation des empreintes des dépendances inchangées.
+- Mise à jour entre deux versions publiques sans lanceur embarqué. Vérification du profil de recette après retrait.
+- Sauvegarde à partir des artefacts Actions vérifiés, sans objets Git temporaires.
+
 # 0.36.0 — 29 décembre 2026
 
 - Ticket #10 B3. Suppression des outils inutilisés d’écriture du projet, de téléchargement de manifeste et d’inspection. Conservation de la vérification des sauvegardes en lecture seule.
