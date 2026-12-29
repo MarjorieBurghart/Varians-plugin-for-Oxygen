@@ -450,7 +450,7 @@ public final class Sync {
         n = n.getParentNode();
       if (!(n instanceof Element)) continue;
       int xmlOffset = offsets.get(i);
-      String facsimile = a(element, "facs"), editionRef = a(element, "edRef");
+      String facsimile = a(element, "facs").strip(), editionRef = a(element, "edRef");
       if (isLineBreak && !project.base().isEmpty() && editionRef.equals("#" + project.base()))
         pivotOffsets.add(xmlOffset);
 
@@ -482,9 +482,20 @@ public final class Sync {
           var keys=sequences.get(witnessId);
           if(!witnessId.equals(owners.get(match))) match=sequenceIndex<keys.size()?keys.get(sequenceIndex):"";
         }
-        if (facsimile.contains(" ")
-            || facsimile.contains("\t")
-            || !owners.getOrDefault(match, witnessId).equals(witnessId)) {
+        if(facsimile.indexOf(' ')>=0 || facsimile.indexOf('\t')>=0 ||
+            facsimile.indexOf('\n')>=0 || facsimile.indexOf('\r')>=0){
+          var candidates=new LinkedHashSet<String>();
+          for(String ref:facsimile.strip().split("\\s+"))
+            if(ref.startsWith("#") && witnessId.equals(owners.get(ref.substring(1))))
+              candidates.add(ref.substring(1));
+          if(candidates.size()!=1){
+            diagnostics.note(witnessId,"multiple_facs · "+Lang.t("oxygen.msg.multiFacs"),facsimile);
+            history.put(xmlOffset,new Target("","",null));
+            continue;
+          }
+          match=candidates.iterator().next();
+        }
+        if (!owners.getOrDefault(match, witnessId).equals(witnessId)) {
           history.put(xmlOffset, new Target("", "", null));
           continue;
         }
@@ -500,6 +511,8 @@ public final class Sync {
           target = folio.lastEntry().getValue();
         if (target == null && !facsimile.isEmpty() && !facsimile.startsWith("#"))
           target = new Target(facsimile, resolve(project, facsimile), null);
+        if(target!=null && target.image().startsWith("http://"))
+          diagnostics.note(witnessId,"http_blocked · "+Lang.t("oxygen.msg.scheme"),target.page());
         if(limited.contains(witnessId) && target!=null && !witnessId.equals(owners.get(target.page())))
           target=new Target("","",null);
         if (!isLineBreak) {
@@ -597,6 +610,9 @@ public final class Sync {
     var rule=bindings.policies.get(witness.id());
     if(rule==null)rule=new ImagePolicy(witness.alignment().toAbsolutePath().getParent(),witness.id(),bindings.warnings);
     String[] pageImages=rule.resolvePages(witness,pages);
+    for(int i=0;i<pageImages.length;i++)
+      if(pageImages[i]!=null && pageImages[i].startsWith("http://"))
+        diagnostics.note(witness.id(),"http_blocked · "+Lang.t("oxygen.msg.scheme"),Integer.toString(i+1));
     var linkedPivotKeys = new HashSet<String>();
     for (Object obj : (List<?>) json.get("pages")) {
       var page = (Map<?, ?>) obj;

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <extensions xmlns="http://www.oxygenxml.com/ns/extension">
   <extension id="org.varians.oxygen.viewer">
-    <location href="Varians-Oxygen-0.37.0-plugin.zip"/>
-    <version>0.37.0</version>
+    <location href="Varians-Oxygen-0.38.0-plugin.zip"/>
+    <version>0.38.0</version>
     <oxy_version>29.0+</oxy_version>
     <type>plugin</type>
     <author>Varians pour Oxygen</author>

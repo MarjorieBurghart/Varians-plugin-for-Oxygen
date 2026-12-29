@@ -180,4 +180,7 @@
   <string key="oxygen.msg.jsonPosition">JSON のエラー位置</string>
   <string key="oxygen.msg.absentText">本文なし</string>
   <string key="oxygen.msg.noImageHere">画像を表示できません</string>
+  <string key="oxygen.msg.doctype">プロジェクトファイルでは DOCTYPE を使用できません</string>
+  <string key="oxygen.msg.versionRead">不明なバージョンです。読み込んだプロジェクトを確認してください</string>
+  <string key="oxygen.msg.multiFacs">複数の参照があり、この伝本の参照先を特定できません</string>
 </translations>

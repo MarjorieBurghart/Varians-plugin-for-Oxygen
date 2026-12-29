@@ -626,7 +626,7 @@ final class WitnessPanel extends JPanel {
     Rectangle2D.Double pixels(Reading.Region r) {
       var sourceBox = r.box();
       var grid = r.scale();
-      double sx = 1, sy = 1, x = sourceBox.x(), y = sourceBox.y();
+      double sx = grid==null?1.0/Resources.strideOf(image):1, sy = sx, x = sourceBox.x(), y = sourceBox.y();
       if (grid != null) {
         sx = image.getWidth() / grid.width();
         sy = image.getHeight() / grid.height();

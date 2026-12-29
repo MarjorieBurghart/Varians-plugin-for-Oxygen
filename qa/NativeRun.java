@@ -19,7 +19,7 @@ final class NativeRun {
   final RecipeExtension host;
   final javax.swing.Timer timer = new javax.swing.Timer(180, e -> tick());
   final StringBuilder log =
-      new StringBuilder("Varians pour Oxygen 0.37.0\n" + Instant.now() + "\n");
+      new StringBuilder("Varians pour Oxygen 0.38.0\n" + Instant.now() + "\n");
   final String[] modes = {PAGE_TEXT, PAGE_AUTHOR};
   WSEditor editor;
   GraphicsDevice[] devices;
@@ -248,7 +248,7 @@ final class NativeRun {
         JOptionPane.showOptionDialog(
             null,
             Lang.t("oxygen.msg.testIntro") + "\n" + Lang.t("oxygen.msg.testWarning") + "\n" + Lang.t("oxygen.msg.testWeb"),
-            "Varians · 0.37.0",
+            "Varians · 0.38.0",
             JOptionPane.DEFAULT_OPTION,
             JOptionPane.QUESTION_MESSAGE,
             null,
@@ -611,7 +611,7 @@ final class NativeRun {
     }
     try {
       Files.writeString(
-          file.resolveSibling("Mesures-Oxygen-0.37.0-" + Probe.id(file.getParent()) + ".csv"),
+          file.resolveSibling("Mesures-Oxygen-0.38.0-" + Probe.id(file.getParent()) + ".csv"),
           measurements,
           StandardOpenOption.CREATE_NEW);
     } catch (Exception e) {

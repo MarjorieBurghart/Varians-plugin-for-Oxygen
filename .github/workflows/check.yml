@@ -64,19 +64,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v0.36.0 --pattern Varians-Oxygen-0.36.0-installation.zip --dir "$RUNNER_TEMP"
-          python3 tests/lifecycle.py dist "$RUNNER_TEMP/catalog" "$RUNNER_TEMP/Varians-Oxygen-0.36.0-installation.zip" "$RUNNER_TEMP/sdk"
+          gh release download v0.37.0 --pattern Varians-Oxygen-0.37.0-installation.zip --dir "$RUNNER_TEMP"
+          python3 tests/lifecycle.py dist "$RUNNER_TEMP/catalog" "$RUNNER_TEMP/Varians-Oxygen-0.37.0-installation.zip" "$RUNNER_TEMP/sdk"
           python3 tests/probe32.py dist "$RUNNER_TEMP/sdk"
-          python3 tests/cycle32.py dist "$RUNNER_TEMP/Varians-Oxygen-0.36.0-installation.zip"
+          python3 tests/cycle32.py dist "$RUNNER_TEMP/Varians-Oxygen-0.37.0-installation.zip"
           (cd "$RUNNER_TEMP/catalog" && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: varians-oxygen-0.37.0
+          name: varians-oxygen-0.38.0
           path: |
-            dist/Varians-Oxygen-0.37.0-plugin.zip
-            dist/Varians-Oxygen-0.37.0-installation.zip
-            dist/Varians-Oxygen-0.37.0-sources.zip
-            dist/Varians-Oxygen-0.37.0-recette.zip
+            dist/Varians-Oxygen-0.38.0-plugin.zip
+            dist/Varians-Oxygen-0.38.0-installation.zip
+            dist/Varians-Oxygen-0.38.0-sources.zip
+            dist/Varians-Oxygen-0.38.0-recette.zip
             dist/SHA256SUMS
           if-no-files-found: error
           retention-days: 14
@@ -94,7 +94,7 @@ jobs:
           java-version: '21'
       - uses: actions/download-artifact@v4
         with:
-          name: varians-oxygen-0.37.0
+          name: varians-oxygen-0.38.0
           path: dist
       - name: Verify the JVM probe on Windows with the Oxygen SDK
         shell: bash
@@ -121,7 +121,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: varians-oxygen-0.37.0
+          name: varians-oxygen-0.38.0
           path: packages
       - name: Publish the tested version once in the public repository
         working-directory: packages
@@ -130,8 +130,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag=v0.37.0
-          files=(Varians-Oxygen-0.37.0-{plugin,installation,sources,recette}.zip SHA256SUMS)
+          tag=v0.38.0
+          files=(Varians-Oxygen-0.38.0-{plugin,installation,sources,recette}.zip SHA256SUMS)
           sha256sum --strict -c SHA256SUMS
           test "$(wc -l < SHA256SUMS)" -eq 4
           for f in "${files[@]:0:4}"; do
@@ -143,7 +143,7 @@ jobs:
             exit 0
           fi
           test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Varians for Oxygen 0.37.0" --notes "Oxygen XML Editor 29 desktop. Extract the installation ZIP and open Installer.html. SHA256SUMS covers all four packages. The separate recette ZIP is for isolated test profiles only. The public plugin has no test driver. Tested with the SDK and a simulated host and Swing windows on Xvfb. Native desktop validation pending." "${files[@]}"
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Varians for Oxygen 0.38.0" --notes "Oxygen XML Editor 29 desktop. Extract the installation ZIP and open Installer.html. SHA256SUMS covers all four packages. The separate recette ZIP is for isolated test profiles only. The public plugin has no test driver. Tested with the SDK and a simulated host and Swing windows on Xvfb. Native desktop validation pending." "${files[@]}"
           gh release download "$tag" --dir "$RUNNER_TEMP/verify"
           for f in "${files[@]}"; do cmp "$f" "$RUNNER_TEMP/verify/$f"; done
           gh release edit "$tag" --draft=false
@@ -172,8 +172,8 @@ jobs:
           set -euo pipefail
           test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = false
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v0.37.0" --jq .sha)" = "$GITHUB_SHA"
-          gh release download v0.37.0 --dir dist
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v0.38.0" --jq .sha)" = "$GITHUB_SHA"
+          gh release download v0.38.0 --dir dist
           (cd dist && sha256sum -c SHA256SUMS)
           python3 tests/lifecycle.py dist "$RUNNER_TEMP/catalog"
           (cd "$RUNNER_TEMP/catalog" && sha256sum -c SHA256SUMS)
@@ -221,7 +221,7 @@ jobs:
         run: |
           set -euo pipefail
           curl --retry 5 --retry-all-errors -fsS "${URL%/}/SHA256SUMS" -o SHA256SUMS
-          for n in LICENSE NOTICE index.html updateSite.xml Varians-Oxygen-0.37.0-plugin.zip; do
+          for n in LICENSE NOTICE index.html updateSite.xml Varians-Oxygen-0.38.0-plugin.zip; do
             curl -fsS "${URL%/}/$n" -o "$n"
             grep -Fxq "$(sha256sum "$n")" SHA256SUMS
           done

@@ -79,13 +79,16 @@ public record Project(Path edition, String base, List<Witness> witnesses) {
    */
   public static Project read(Path file) throws Exception {
     var dir = file.toAbsolutePath().getParent();
-    var rootElement = parse(Safety.text(file, Safety.XML_BYTES)).getDocumentElement();
+    String text=Safety.text(file, Safety.XML_BYTES);
+    Element rootElement;
+    try{rootElement=parse(text).getDocumentElement();}
+    catch(org.xml.sax.SAXParseException error){
+      if(text.contains("<!DOCTYPE"))throw new IllegalArgumentException("doctype_blocked · "+Lang.t("oxygen.msg.doctype"),error);
+      throw error;
+    }
     require(
         Set.of("project", "teiManuscriptProject").contains(rootElement.getTagName()),
         Lang.t("oxygen.tech.root"));
-    require(
-        a(rootElement, "version").isEmpty() || a(rootElement, "version").equals("1"),
-        Lang.t("oxygen.tech.version") + " · " + a(rootElement, "version"));
     require(children(rootElement, "edition").size() == 1, Lang.t("oxygen.tech.edition"));
     require(children(rootElement, "witnesses").size() == 1, Lang.t("oxygen.tech.witnesses"));
     var editionElement = children(rootElement, "edition").get(0);
