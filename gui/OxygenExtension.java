@@ -77,6 +77,8 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
   Runnable detach = () -> {};
   int ticket, last = -2;
   long due;
+  private long retryDelay = 1000;
+  private String lastFailure;
   boolean closed;
 
   Future<?> pending;
@@ -388,6 +390,8 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
   }
 
   void reset(String message) {
+    lastFailure = null;
+    retryDelay = 1000;
     detach.run();
     detach = () -> {};
     page = null;
@@ -410,6 +414,8 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
       SwingUtilities.invokeLater(this::dirty);
       return;
     }
+    if (closed || page == null) return;
+    retryDelay = 1000;
     if (reading != null) baseline = reading;
     ticket++;
     due = System.currentTimeMillis() + 260;
@@ -514,12 +520,13 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
    */
   void poll() {
     if (closed || sessions.isEmpty()) return;
+    WSEditor ed;
     try {
-      var ed = active();
+      ed = active();
       var next = ed == null ? null : ed.getCurrentPage();
       if (next != page || page == null || !file.toUri().equals(ed.getEditorLocation().toURI())) {
         var path = location(ed);
-        if (!sessions.containsKey(path)
+        if (path == null || !sessions.containsKey(path)
             || !(next instanceof WSTextEditorPage || next instanceof WSAuthorEditorPage)) {
           if (page != null) reset(Lang.t("oxygen.msg.chooseTEI"));
           return;
@@ -532,6 +539,16 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
           due = 1;
         }
       }
+    } catch (Exception failure) {
+      // Detach the old editor and invalidate queued callbacks before returning to it.
+      String message = Diagnostics.message(failure);
+      if (page != null || !message.equals(lastFailure)) {
+        reset(Lang.t("oxygen.msg.paused") + " · " + message);
+        recordFailure(message);
+      }
+      return;
+    }
+    try {
       if (due != 0 && System.currentTimeMillis() >= due) {
         scheduleIndex(ed);
       }
@@ -555,14 +572,25 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
     }
   }
 
+  private void recordFailure(String message) {
+    if (!message.equals(lastFailure)) policy.record(SessionSafety.Event.READ_FAILED);
+    lastFailure = message;
+  }
+
   void problem(Exception failure) {
-    policy.record(SessionSafety.Event.READ_FAILED);
+    if (closed || page == null) return;
+    String message = Diagnostics.message(failure);
+    recordFailure(message);
+    ticket++;
+    if (pending != null) pending.cancel(true);
     reading = null;
-    due = 0;
+    baseline = null;
+    due = System.currentTimeMillis() + retryDelay;
+    retryDelay = Math.min(30000, retryDelay * 2);
     last = -2;
     for (var p : panels()) {
       p.update(null, -1);
-      p.clear(Lang.t("oxygen.msg.paused") + " · " + Diagnostics.message(failure));
+      p.clear(Lang.t("oxygen.msg.paused") + " · " + message);
     }
   }
 
@@ -716,6 +744,8 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
                 SwingUtilities.invokeLater(
                     () -> {
                       if (ticket == id && !closed) {
+                        retryDelay = 1000;
+                        lastFailure = null;
                         reading = result;
                         baseline = null;
                         last = -2;
