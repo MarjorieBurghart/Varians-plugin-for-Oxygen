@@ -1,6 +1,6 @@
-# Varians for Oxygen 0.24.0 · Quick start
+# Varians for Oxygen 0.25.0 · Quick start
 
-This experimental plugin was written with generative AI assistance. It targets Oxygen XML Editor 29 desktop. The main controls are available in seven languages. Choose Varians → Language and restart Oxygen. Diagnostics and the test protocol remain partly in French. This release includes the Apache-2.0 license and synthetic examples.
+This experimental plugin was written with generative AI assistance. It targets Oxygen XML Editor 29 desktop. The main controls are available in seven languages. Choose Varians → Language and restart Oxygen. The main diagnostic messages and dialogs use the selected language. Technical logs and some low-level errors remain in French. This release includes the Apache-2.0 license and synthetic examples.
 
 1. Extract the installation ZIP into a local folder. Keep the files together. Open Installer.html in a browser and copy the local catalog URL. In Oxygen's add-on manager, select that catalog and the Varians entry. Oxygen will see an unsigned package. Compare SHA-256 checksums against a trusted copy first. Restart Oxygen. Avoid duplicate installations.
 2. Open the master TEI file of a working copy. Under **Varians**, select **Link a Varians project…** and choose the matching project.xml. For a standalone document with facsimile references choose **Follow active TEI**.

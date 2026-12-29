@@ -35,7 +35,7 @@ final class SessionSafety {
   String report() {
     return "Varians "
         + Safety.VERSION
-        + " · 100 derniers événements au maximum\n"
+        + " · " + Lang.t("oxygen.msg.events") + "\n"
         + String.join("\n", events);
   }
 

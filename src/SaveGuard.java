@@ -73,7 +73,7 @@ final class SaveGuard implements AutoCloseable {
     Path marker = project.resolveSibling(".varians-oxygen.lock");
     if (Files.notExists(marker, LinkOption.NOFOLLOW_LINKS)) return "";
     String warning =
-        "Verrou présent · sauvegarde en cours ou interrompue. Vérifier les autres postes avant toute intervention.";
+        Lang.t("oxygen.msg.locked");
     try {
       if (!Files.isRegularFile(marker, LinkOption.NOFOLLOW_LINKS)) return warning;
       var fields = Safety.text(marker, 256).split("\n");
@@ -84,16 +84,16 @@ final class SaveGuard implements AutoCloseable {
       Path backup = project.resolveSibling(project.getFileName() + "." + id + ".bak");
       if (!Files.isRegularFile(backup, LinkOption.NOFOLLOW_LINKS)
           || !fields[2].equals(ProjectEdit.hash(backup)))
-        return warning + " Sauvegarde non confirmée.";
+        return warning + " " + Lang.t("oxygen.msg.unconfirmed");
       boolean same =
           Files.isRegularFile(project, LinkOption.NOFOLLOW_LINKS)
               && fields[2].equals(ProjectEdit.hash(project));
       return warning
-          + " Sauvegarde vérifiée · "
+          + " " + Lang.t("oxygen.msg.verified") + " · "
           + backup.getFileName()
-          + (same ? " · projet inchangé." : " · comparer les versions.");
+          + (same ? " · " + Lang.t("oxygen.msg.unchanged") : " · " + Lang.t("oxygen.msg.compare"));
     } catch (Exception failure) {
-      return warning + " Contrôle incomplet.";
+      return warning + " " + Lang.t("oxygen.msg.incomplete");
     }
   }
 }

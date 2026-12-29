@@ -129,18 +129,18 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
                 if (current == null) {
                   displayReport(
                       bar,
-                      "Aucune indexation active. Utiliser Diagnostiquer un projet pour vérifier les fichiers sur disque.");
+                      Lang.t("oxygen.msg.inactive"));
                   return;
                 }
                 var rows = current.sync.report();
                 displayReport(
                     bar,
-                    (current.incremental ? "Indexation incrémentale" : "Indexation complète")
+                    (current.incremental ? Lang.t("oxygen.msg.partial") : Lang.t("oxygen.msg.complete"))
                         + " · "
-                        + current.displayed.size()
-                        + " témoin(s)\n"
+                        + Lang.t("oxygen.msg.count") + " · " + current.displayed.size()
+                        + "\n"
                         + (rows.isEmpty()
-                            ? "Aucun avertissement de lecture."
+                            ? Lang.t("oxygen.msg.clear")
                             : String.join("\n", rows)));
               });
           action(
@@ -228,7 +228,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
                 thumbnails.clear();
                 sessions.clear();
                 policy.reset();
-                reset("Suivi arrêté");
+                reset(Lang.t("oxygen.msg.stopped"));
               });
           Lang.menu(menu);
           bar.add(menu);
@@ -248,7 +248,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
     if (JOptionPane.showOptionDialog(
             bar,
             new JScrollPane(text),
-            "Diagnostic Varians",
+            Lang.t("oxygen.msg.diag"),
             JOptionPane.DEFAULT_OPTION,
             JOptionPane.INFORMATION_MESSAGE,
             null,
@@ -262,7 +262,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
         Files.writeString(save.getSelectedFile().toPath(), report, StandardOpenOption.CREATE_NEW);
       } catch (IOException failure) {
         JOptionPane.showMessageDialog(
-            bar, "Enregistrement impossible · choisir un nouveau fichier.");
+            bar, Lang.t("oxygen.msg.saveError"));
       }
   }
 
@@ -310,7 +310,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
   void floating() {
     if (reading == null || layouts.live().size() >= reading.displayed.size()) {
       JOptionPane.showMessageDialog(
-          null, "Aucun témoin supplémentaire. Utiliser Détacher dans la vue voulue.");
+          null, Lang.t("oxygen.msg.extra"));
       return;
     }
     floatingRaw();
@@ -362,7 +362,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
       var editor = active();
       var path = location(editor);
       if (path == null || !(editor.getCurrentPage() instanceof WSTextBasedEditorPage))
-        throw new IOException("Ouvrir une TEI locale enregistrée en Text ou Author.");
+        throw new IOException(Lang.t("oxygen.msg.openLocal"));
       if (config != null) {
         config = config.toRealPath();
         String status = SaveGuard.status(config);
@@ -372,13 +372,13 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
             JOptionPane.showMessageDialog(null, status, "Varians", JOptionPane.WARNING_MESSAGE);
         }
         if (!Assembly.open(Project.read(config).edition()).files().contains(path))
-          throw new IOException("La TEI active ne fait pas partie de cette édition.");
+          throw new IOException(Lang.t("oxygen.msg.outside"));
       }
       sessions.put(path, config);
       folders.add(path.getParent());
       if (config != null) folders.add(config.getParent());
       openDefaults = true;
-      reset("Indexation…");
+      reset(Lang.t("oxygen.msg.index"));
       poll();
     } catch (Exception failure) {
       JOptionPane.showMessageDialog(
@@ -520,11 +520,11 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
         var path = location(ed);
         if (!sessions.containsKey(path)
             || !(next instanceof WSTextEditorPage || next instanceof WSAuthorEditorPage)) {
-          if (page != null) reset("Sélectionner une TEI suivie");
+          if (page != null) reset(Lang.t("oxygen.msg.chooseTEI"));
           return;
         }
         if (page != next || !path.equals(file)) {
-          reset("Indexation…");
+          reset(Lang.t("oxygen.msg.index"));
           page = (WSTextBasedEditorPage) next;
           file = path;
           watch(page);
@@ -561,7 +561,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
     last = -2;
     for (var p : panels()) {
       p.update(null, -1);
-      p.clear("Suivi suspendu · " + Diagnostics.message(failure));
+      p.clear(Lang.t("oxygen.msg.paused") + " · " + Diagnostics.message(failure));
     }
   }
 
@@ -615,7 +615,7 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
     return !java.awt.GraphicsEnvironment.isHeadless()
         && JOptionPane.showConfirmDialog(
                 null,
-                "Autoriser les images de " + source + " pour cette session ?",
+                Lang.t("oxygen.msg.permission").replace("{source}",source),
                 "Varians",
                 JOptionPane.YES_NO_OPTION)
             == JOptionPane.YES_OPTION;
@@ -631,22 +631,22 @@ public final class OxygenExtension implements WorkspaceAccessPluginExtension {
                   .flatMap(m -> m.getOrDefault(url, List.of()).stream())
                   .anyMatch(region -> region.scale() == null);
       if (unscaled && !uri.equals(original))
-        throw new IOException("Dimensions source requises pour Gallica");
+        throw new IOException(Lang.t("oxygen.msg.sourceSize"));
       if ("https".equals(uri.getScheme()) && uri.getHost() != null) {
         String authority = uri.getAuthority();
         if (!policy.remote(uri, () -> confirmImages(authority))) {
-          reply.accept(null, "accès refusé");
+          reply.accept(null, Lang.t("oxygen.msg.denied"));
           return;
         }
       } else if ("file".equals(uri.getScheme()) && uri.getAuthority() == null) {
         var local = Path.of(uri).toRealPath();
         if (!policy.local(local, () -> confirmImages(local.getParent().toString()))) {
-          reply.accept(null, "accès refusé");
+          reply.accept(null, Lang.t("oxygen.msg.denied"));
           return;
         }
         // Decode the canonical path that the operator actually authorized.
         uri = local.toUri();
-      } else throw new IOException("Fichier local ou HTTPS requis");
+      } else throw new IOException(Lang.t("oxygen.msg.scheme"));
       boolean reduce =
           cell
               && economical

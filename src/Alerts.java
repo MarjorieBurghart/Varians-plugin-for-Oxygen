@@ -31,9 +31,9 @@ final class Alerts {
             y = sourceBox.y() / sourceGrid.height(),
             w = sourceBox.width() / sourceGrid.width();
         if (x > .6 && y < .094 && w < Math.min(.22, median * .7))
-          reasons.put(l, "Foliotation possible");
-        else if (y > .88 || y > .81 && w < .125) reasons.put(l, "Marge inférieure");
-        else if (w > .48 && w > median * 1.6) reasons.put(l, "Plusieurs colonnes possibles");
+          reasons.put(l, Lang.t("oxygen.msg.foliation"));
+        else if (y > .88 || y > .81 && w < .125) reasons.put(l, Lang.t("oxygen.msg.bottom"));
+        else if (w > .48 && w > median * 1.6) reasons.put(l, Lang.t("oxygen.msg.columns"));
       }
       // A cluster linked to a single final pivot across different columns.
       int n = page.size(), i = n - 1;
@@ -47,7 +47,7 @@ final class Alerts {
                   .summaryStatistics();
           if (stats.getMax() - stats.getMin() > .25)
             for (var line : page.subList(i, n))
-              reasons.put(line, "Fin de texte sur plusieurs colonnes");
+              reasons.put(line, Lang.t("oxygen.msg.endColumns"));
         }
       }
     }

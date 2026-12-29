@@ -281,10 +281,10 @@ final class Reading {
       return new Frame(
           "",
           gap.end() == null
-              ? "Lacune ouverte · fin non indiquée"
+              ? Lang.t("oxygen.msg.gapOpen")
               : stops.get(id).ceiling(gap.end()) == null
-                  ? "Lacune · aucun jalon après la fin"
-                  : "Lacune · reprise avec ›",
+                  ? Lang.t("oxygen.msg.gapEnd")
+                  : Lang.t("oxygen.msg.gapNext"),
           List.of(),
           true);
     var pageTarget = sync.pages(xmlOffset).get(id);
@@ -320,7 +320,7 @@ final class Reading {
               pageTarget.page()));
     String label =
         lines.isEmpty()
-            ? (pageTarget == null ? "Aucun jalon" : pageTarget.page())
+            ? (pageTarget == null ? Lang.t("oxygen.msg.noMark") : pageTarget.page())
             : String.join(
                 " · ",
                 lines.stream()
@@ -333,14 +333,14 @@ final class Reading {
         && url.isEmpty()
         && !folio.isEmpty()
         && (pageTarget == null || pageTarget.page().isEmpty() || pageTarget.page().equals(folio)))
-      label = "Folio " + folio;
+      label = Lang.t("oxygen.msg.folio") + " " + folio;
     String notice = "";
     if (absent && !explicit)
       notice =
           sync.diagnostics.unavailable.contains(id)
-              ? "Alignement suspendu"
-              : "Aucun lien pour cette ligne";
-    else if (!lines.isEmpty() && regions.isEmpty()) notice = "Sans rectangle";
+              ? Lang.t("oxygen.msg.suspended")
+              : Lang.t("oxygen.msg.unlinked");
+    else if (!lines.isEmpty() && regions.isEmpty()) notice = Lang.t("oxygen.msg.noBox");
     return new Frame(url, label, List.copyOf(regions), false, notice);
   }
 }

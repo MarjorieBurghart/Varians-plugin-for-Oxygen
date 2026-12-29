@@ -440,7 +440,7 @@ public final class Sync {
               .computeIfAbsent(witnessId, z -> new TreeMap<>())
               .put(xmlOffset, name.isEmpty() ? match : name);
           history.putIfAbsent(
-              xmlOffset, new Target(name.isEmpty() ? "" : "Folio " + name, "", null));
+              xmlOffset, new Target(name.isEmpty() ? "" : Lang.t("oxygen.msg.folio") + " " + name, "", null));
         }
         if (!isLineBreak)
           folio.put(xmlOffset, target == null ? new Target(match, "", null) : target);
@@ -485,7 +485,7 @@ public final class Sync {
             diagnostics.unavailable.add(witness.id());
             diagnostics.note(
                 witness.id(),
-                "Alignement suspendu",
+                Lang.t("oxygen.msg.suspended"),
                 witness.alignment() + " · " + Diagnostics.message(failure));
           }
         }
@@ -545,7 +545,7 @@ public final class Sync {
           height = layout.height();
         }
         if (width > 0 && height > 0) lineScale.put(line, new Scale(0, 0, width, height));
-        if (sourceBox == null) diagnostics.note(witness.id(), "Ligne sans rectangle", key);
+        if (sourceBox == null) diagnostics.note(witness.id(), Lang.t("oxygen.msg.box"), key);
         alerts.add(line, row.get("base_keys"));
         if (isPivot) {
           require(pivotIndex < pivotOffsets.size(), "Lignes pivot excédentaires");
@@ -562,7 +562,7 @@ public final class Sync {
       for (var entry : pivot.entrySet())
         if (!linkedPivotKeys.contains(entry.getValue())
             && gap(witness.id(), entry.getKey()) == null)
-          diagnostics.note(witness.id(), "Position pivot non reliée hors lacune", entry.getValue());
+          diagnostics.note(witness.id(), Lang.t("oxygen.msg.orphan"), entry.getValue());
     if (!isPivot)
       for (var group : aligned.values())
         group.sort(
@@ -589,7 +589,7 @@ public final class Sync {
         sourceBox = candidate;
       } catch (RuntimeException failure) {
         if (!tolerant) throw failure;
-        diagnostics.note(witness.id(), "Rectangle invalide ignoré", key);
+        diagnostics.note(witness.id(), Lang.t("oxygen.msg.boxBad"), key);
       }
     return sourceBox;
   }
@@ -646,16 +646,16 @@ public final class Sync {
     Object pivotKeys = row.get("base_keys");
     if (pivotKeys == null || pivotKeys.equals(List.of())) pivotKeys = row.get("keys816");
     if (pivotKeys == null || pivotKeys.equals(List.of()))
-      diagnostics.note(witness.id(), "Ligne sans lien au pivot", key);
+      diagnostics.note(witness.id(), Lang.t("oxygen.msg.pivotMissing"), key);
     if (pivotKeys != null)
       for (Object pivotKey : (List<?>) pivotKeys) {
         require(pivotKey instanceof String, "Clé non textuelle · " + key);
         if (tolerant && !aligned.containsKey(pivotKey)) {
-          diagnostics.note(witness.id(), "Clé pivot inconnue", key + " → " + pivotKey);
+          diagnostics.note(witness.id(), Lang.t("oxygen.msg.unknown"), key + " → " + pivotKey);
           continue;
         }
         linkedPivotKeys.add((String) pivotKey);
-        require(aligned.containsKey(pivotKey), "Clé pivot inconnue " + pivotKey);
+        require(aligned.containsKey(pivotKey), Lang.t("oxygen.msg.unknown") + " " + pivotKey);
         aligned.get(pivotKey).add(line);
       }
   }
