@@ -141,3 +141,7 @@ Diagnostic
 • incomplete_part et duplicate_part — déclaration incomplète ou répétée, ignorée.
 
 La recette automatique vérifie maintenant deux segments avec changement de pivot A/B. Elle contrôle les trois témoins, les positions de ligne et les liens inverses à chaque étape. Le bilan attendu contient segments égal à 2 et pivots égal à A/B dans multiFile.
+
+### Vérifier la concordance avec Varians
+
+La compilation rejoue tests/images35.json avec Images35.java. Les 77 cas fictifs conservent 228 cibles obtenues avec Varians Python (révision 1ead219). Ils comparent le chemin ou l’URL retenus pour une page entière, avant adaptation de la taille à l’écran. Ils couvrent les permutations de trois pages, les liens manuels et OCR, les services IIIF 1 à 3, les conflits, les sélections et les fichiers manquants. Les chemins locaux attendus sont relatifs au dossier du projet de test. Le test ne contacte aucun serveur d’images. Pour actualiser les références, rejouer les cas avec apply_witness_image_policy pour les sources locales et avec parse_manifest puis resolve_pages pour les canevas. Comparer les cibles de page_image_request sans recadrage. Examiner chaque différence avant de modifier les attentes.

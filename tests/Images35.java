@@ -45,6 +45,29 @@ public final class Images35 {
       check(r.sync.lines(pos).size()==1,"retain line "+i);
     }
   }
+  // Synthetic golden data from Varians 1ead219. Only expected targets, no Python runtime.
+  static void parity()throws Exception{
+    var data=Resources.map(Json.parse(Files.readString(Path.of("tests/images35.json"))));
+    Files.writeString(root.resolve("manifest.json"),Resources.str(data.get("manifest")));
+    int total=0;
+    for(Object item:Resources.list(data.get("cases"))){
+      var row=Resources.map(item);
+      Files.writeString(config,"<project version='1'><edition file='xml/main.xml'/><witnesses base='A'><witness id='A'>"
+          +row.get("rule")+"</witness></witnesses></project>");
+      var policy=new Bindings(config).policies.get("A");
+      var urls=policy.resolvePages(Project.read(config).witnesses().get(0),Resources.list(row.get("pages")));
+      var expected=Resources.list(row.get("expected"));
+      if(expected.size()!=urls.length)throw new AssertionError("Page count");
+      for(int i=0;i<urls.length;i++){
+        String target=Resources.str(expected.get(i));
+        if(!target.isEmpty()&&!target.startsWith("https:"))target=root.resolve(target).toUri().toString();
+        check(target.equals(urls[i]),row.get("scenario")+" "+total+" "+urls[i]+" expected "+target);
+        total++;
+      }
+    }
+    if(total!=228)throw new AssertionError("Incomplete matrix");
+  }
+
   static void run()throws Exception{
     config=root.resolve("project.xml");
     edition=Files.createDirectories(root.resolve("xml")).resolve("main.xml");
@@ -97,7 +120,7 @@ public final class Images35 {
   }
   public static void main(String[] args)throws Exception{
     root=Files.createTempDirectory("images 35 ").toRealPath();
-    try { run(); } finally {
+    try { run(); parity(); } finally {
       try(var stream=Files.walk(root)){for(Path p:stream.sorted(Comparator.reverseOrder()).toList())Files.delete(p);}
     }
     if(failures>0)throw new AssertionError(failures+"/"+checks);
