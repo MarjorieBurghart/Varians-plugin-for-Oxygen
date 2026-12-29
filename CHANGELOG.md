@@ -1,3 +1,9 @@
+# 0.32.0 — 29 décembre 2026
+
+- Identification automatique de chaque JVM et contrôle des fermetures sans saisie de PID.
+- Migration depuis la 0.31.0, double contrôle du retrait et bilan JSON progressif.
+- Tests du diagnostic sous Windows et Linux, scénarios négatifs et contrôle HTTP anonyme de Pages.
+
 # 0.31.0 — 29 décembre 2026
 
 - Catalogue bilingue et déploiement GitHub Pages séparé des sources privées.

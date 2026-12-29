@@ -8,8 +8,8 @@ from xml.etree import ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import sys, subprocess, threading, tempfile, json, re, time
 
-OLD, NEW = '0.30.0','0.31.0'
-PIN = '2f8020cc007c8e632b221c480eed66da1ba556912aa7d73a957aacd4a065899e'
+OLD, NEW = '0.31.0','0.32.0'
+PIN = '827db6bee0bd7c7380557fc1af8790aaf7605167f9c8a849bed6f3a98b6c59a3'
 NS = '{http://www.oxygenxml.com/ns/extension}'
 ID = 'org.varians.oxygen.viewer'
 def check(ok, label):
@@ -39,7 +39,7 @@ def descriptor(xml,v):
 def kit(path,v):
     data=Path(path).read_bytes()
     if v==OLD:
-        check(sha256(data).hexdigest()==PIN,'SHA-256 0.30.0')
+        check(sha256(data).hexdigest()==PIN,'SHA-256 0.31.0')
     with ZipFile(BytesIO(data)) as z:
         xml=z.read('updateSite.xml')
         name=descriptor(xml,v)
@@ -69,52 +69,116 @@ def serve(files):
     threading.Thread(target=s.serve_forever,daemon=True).start()
     return s,'http://127.0.0.1:%d/updateSite.xml'%s.server_port
 
-def inspect_jvm(expected):
-    pid=input('PID Java du processus Oxygen 29 prêt (jcmd -l) ? ').strip()
-    check(re.fullmatch('[1-9][0-9]*',pid),'PID')
-    text=subprocess.check_output(['jcmd',pid,'VM.class_hierarchy'],timeout=60).decode(errors='replace')
-    check('ro.sync.exml.' in text and 'javax.swing.JFrame' in text,'JVM Oxygen non identifiée')
-    check(('varians.OxygenExtension' in text)==expected,'Chargement de Varians inattendu')
-    return pid
+import os, secrets, shutil
 
-def main(old,exe):
+def jcmd(*args):
+    return subprocess.check_output(['jcmd',*args],stderr=subprocess.DEVNULL,
+                                   timeout=30).decode(errors='replace')
+def pids():
+    return {s.split()[0] for s in jcmd('-l').splitlines() if s.split() and s.split()[0].isdigit() and 'sun.tools.jcmd.JCmd' not in s}
+def session():
+    mark='-Dvarians.cycle='+secrets.token_hex(16)
+    env=os.environ.copy()
+    env['JAVA_TOOL_OPTIONS']=(env.get('JAVA_TOOL_OPTIONS','')+' '+mark).strip()
+    return pids(),mark,env
+def find_jvm(ticket,timeout=150):
+    before,mark,_=ticket
+    until=time.monotonic()+timeout
+    while time.monotonic()<until:
+        found=[]
+        for pid in pids()-before:
+            try:
+                if mark in jcmd(pid,'VM.command_line').split():
+                    found.append(pid)
+            except (subprocess.CalledProcessError,subprocess.TimeoutExpired):
+                continue
+        check(len(found)<2,'Plusieurs JVM marquées')
+        if found: return found[0]
+        time.sleep(1)
+    raise ValueError('Aucune JVM marquée. Fermer toute instance avant le test et vérifier le JDK.')
+def inspect_jvm(pid,ticket,expected):
+    check(ticket[1] in jcmd(pid,'VM.command_line').split(),'Session Java différente')
+    classes=jcmd(pid,'VM.class_hierarchy').replace('/','.')
+    check('ro.sync.exml.' in classes and 'javax.swing.JFrame' in classes,'JVM Oxygen non identifiée')
+    check(('varians.OxygenExtension' in classes)==expected,'Chargement de Varians inattendu')
+def closed(pid,timeout=120):
+    until=time.monotonic()+timeout
+    while pid in pids():
+        check(time.monotonic()<until,'Oxygen encore ouvert')
+        time.sleep(1)
+def launch(exe):
+    ticket=session()
+    subprocess.Popen([str(exe)],env=ticket[2])
+    return find_jvm(ticket),ticket
+
+def cycle(old,exe,report,save):
     exe=Path(exe).resolve(strict=True)
     root=Path(__file__).resolve().parent.parent
     previous,script=kit(old,OLD)
     current={n:(root/n).read_bytes() for n in ('updateSite.xml',package(NEW))}
     unpack(current[descriptor(current['updateSite.xml'],NEW)],NEW)
-    report=Path.home()/'Varians-Tests'/('Cycle-'+str(time.time_ns()))
-    report.mkdir(parents=True)
-    print(report)
+    report['packages']={v:sha256(f[package(v)]).hexdigest() for v,f in [(OLD,previous),(NEW,current)]}
+    save()
     with tempfile.TemporaryDirectory() as tmp:
         runner=Path(tmp)/'Oxygen.cjs'
         runner.write_bytes(script)
         server,url=serve(previous)
         try:
-            print(url)
+            print('Catalogue local',url,flush=True)
             for v,files,tool in [(OLD,previous,runner),(NEW,current,root/'native/Oxygen.cjs')]:
+                server.hits=set()
                 server.files=files
+                pid,ticket=launch(exe)
+                input('Attendre l’ouverture complète de la fenêtre Oxygen puis Entrée. ')
+                inspect_jvm(pid,ticket,v==NEW)
                 print('Help → Install new add-ons → '+url if v==OLD else 'Help → Manage add-ons → Varians → Update')
-                input('Terminer l’assistant pour '+v+', quitter entièrement Oxygen puis Entrée. ')
+                input('Terminer pour '+v+', quitter entièrement Oxygen puis Entrée. ')
+                closed(pid)
                 check(server.hits==set(files),'Catalogue ou paquet non téléchargé')
-                code=subprocess.run(['node',str(tool),str(exe)]).returncode
+                report['steps'].append(dict(version=v,download=True,priorLoaded=v==NEW))
+                save()
+                ticket=session()
+                code=subprocess.run(['node',str(tool),str(exe)],env=ticket[2],timeout=1300).returncode
                 check(code in (0,2),'Recette native interrompue')
-                pid=inspect_jvm(True)
-                (report/(v+'.json')).write_text(json.dumps(dict(version=v,loaded=True,desktop='partial' if code else 'ok')))
+                pid=find_jvm(ticket)
+                inspect_jvm(pid,ticket,True)
+                report['steps'][-1].update(loaded=True,desktop='partial' if code else 'ok')
+                save()
                 if v==OLD:
-                    input('Quitter Oxygen. Entrée pour relancer avec le nouveau catalogue. ')
-                    server.hits=set()
-                    server.files=current
-                    subprocess.Popen([str(exe)])
+                    input('Quitter Oxygen puis Entrée pour préparer la mise à jour. ')
+                    closed(pid)
             input('Help → Manage add-ons → Varians → Uninstall. Quitter entièrement puis Entrée. ')
-            subprocess.Popen([str(exe)])
-            after=inspect_jvm(False)
-            check(after!=pid,'Redémarrage non établi')
-            input('Vérifier l’absence de Varians dans Manage add-ons. ')
-            check(input('Taper ABSENT pour confirmer la liste vide de Varians. ')=='ABSENT','Liste non confirmée')
-            (report/'removal.json').write_text(json.dumps(dict(loaded=False,absentConfirmedByUser=True)))
+            closed(pid)
+            after,ticket=launch(exe)
+            check(input('Après démarrage, vérifier Manage add-ons. Si Varians a disparu, taper ABSENT. ').strip()=='ABSENT','Liste non confirmée')
+            inspect_jvm(after,ticket,False)
+            time.sleep(5)
+            inspect_jvm(after,ticket,False)
+            report['removal']=dict(loaded=False,checks=2,absentConfirmedByUser=True)
+            report['status']='partial' if any(s['desktop']=='partial' for s in report['steps']) else 'complete'
+            save()
         finally:
             server.shutdown()
             server.server_close()
+def main(old,exe):
+    folder=Path.home()/'Varians-Tests'
+    folder.mkdir(parents=True,exist_ok=True)
+    target=folder/('Retour-Varians-Cycle-'+NEW+'-'+str(time.time_ns())+'.json')
+    print('Retour local',target,flush=True)
+    report=dict(status='incomplete',steps=[],version=NEW)
+    def save():
+        tmp=target.with_suffix('.tmp')
+        tmp.write_text(json.dumps(report,indent=2),encoding='utf-8')
+        tmp.replace(target)
+    save()
+    try:
+        for tool in ('node','jcmd'):
+            check(shutil.which(tool),tool+' introuvable')
+        cycle(old,exe,report,save)
+    except (Exception,KeyboardInterrupt) as e:
+        report.update(status='incomplete',error=type(e).__name__)
+        save()
+        raise
+    print(report['status'],target)
 if __name__=='__main__':
     main(*sys.argv[1:])
