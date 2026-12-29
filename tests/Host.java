@@ -210,6 +210,15 @@ public class Host {
     Path dir=Files.createTempDirectory("varians-host-");
     var plugin=new RecipeExtension();
     try {
+      var menu=new JMenu();
+      plugin.extraActions(menu,new JMenuBar());
+      ok(menu.getItemCount()==2 && Lang.t("oxygen.test").equals(menu.getItem(1).getText()),"QA menu isolated");
+      try {
+        plugin.authorizedImage(java.net.URI.create("https://example.invalid/test.png"));
+        throw new AssertionError("unexpected network grant");
+      } catch(java.io.IOException denied) {
+        ok("HTTPS refused".equals(denied.getMessage()),"QA headless HTTPS denied before request");
+      }
       var run=new NativeRun(plugin);
       run.file=Probe.prepare(dir);
       run.splitConfig=Probe.segmented(run.file);

@@ -5,7 +5,13 @@ LANGUE ET RECETTE SUR POSTE
 
 Dans Varians → Langue, choisir Français, English, Čeština, Deutsch, Italiano, 日本語 ou Русский, puis redémarrer Oxygen. Les indications de ce guide utilisent les libellés français. La langue du projet édité ne change pas.
 
-Pour la recette locale assistée, consulter native/LISEZ-MOI.txt dans le kit extrait. Sous Windows, après installation du plugin, quitter Oxygen et lancer native/Test-Oxygen.cmd. Le parcours complet sur plusieurs écrans nécessite un bureau étendu. Les tests GitHub utilisent un éditeur simulé.
+Deux paquets distincts pour Oxygen 29
+
+Pour travailler sur une édition, utiliser le catalogue public ou Varians-Oxygen-0.36.0-installation.zip. Ce plugin ne comporte ni commande de recette, ni pilote de souris, ni lancement automatique de tests.
+
+Pour tester sur un compte dédié sans autre Varians, extraire Varians-Oxygen-0.36.0-recette.zip et lire native/LISEZ-MOI.txt. Le descripteur recette/updateSite.xml installe Varians QA. Les deux profils utilisent le même identifiant et les mêmes vues. Désinstaller l’un avant d’installer l’autre. Les commandes de recette et de consultation des retours décrites ci-dessous concernent uniquement Varians QA. Le parcours automatique est local. Pour un essai HTTPS manuel, chaque hôte doit être autorisé dans la session. Le refus empêche la requête.
+
+Pour la recette locale assistée, consulter native/LISEZ-MOI.txt dans le kit de recette extrait. Sous Windows, après installation du plugin, quitter Oxygen et lancer native/Test-Oxygen.cmd. Le parcours complet sur plusieurs écrans nécessite un bureau étendu. Les tests GitHub utilisent un éditeur simulé.
 
 Version expérimentale pour Oxygen XML Editor 29.0 de bureau, compilée avec Java 21. Les tests de l’interface utilisent le SDK avec un éditeur simulé. Le chargement sur poste, les fenêtres flottantes et le comportement de la version installée restent à confirmer.
 

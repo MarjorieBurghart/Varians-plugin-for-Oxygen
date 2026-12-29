@@ -11,6 +11,12 @@ Pour un premier essai hors ligne, ouvrir demonstration/Deux-temoins.xml et chois
 **Varians → Suivre la TEI active**. Voir le [guide](Guide-Varians-Oxygen-0.36.0.txt).
 Le paquet est expérimental et sans certificat éditeur Oxygen.
 
+## Deux paquets distincts pour Oxygen 29
+
+Pour travailler sur une édition, utiliser le catalogue public ou Varians-Oxygen-0.36.0-installation.zip. Ce plugin ne comporte ni commande de recette, ni pilote de souris, ni lancement automatique de tests.
+
+Pour tester sur un compte dédié sans autre Varians, extraire Varians-Oxygen-0.36.0-recette.zip et lire native/LISEZ-MOI.txt. Le descripteur recette/updateSite.xml installe Varians QA. Les deux profils utilisent le même identifiant et les mêmes vues. Désinstaller l’un avant d’installer l’autre. Les commandes de recette et de consultation des retours décrites ci-dessous concernent uniquement Varians QA. Le parcours automatique est local. Pour un essai HTTPS manuel, chaque hôte doit être autorisé dans la session. Le refus empêche la requête.
+
 ## Développement
 
 Après clonage, activer le contrôle local avant tout commit avec
@@ -29,7 +35,7 @@ node tests/site07.cjs installer/Installer.html
 node tests/report14.cjs
 ```
 
-Pour reconstruire les trois archives, installer lxml et un JDK 21. Préparer
+Pour reconstruire les quatre archives, installer lxml et un JDK 21. Préparer
 un dossier SDK **extérieur** au dépôt avec les sept JAR Oxygen 29.0.0.0
 listés dans sdk.sha256. Le fichier oxygen-29.0.0.0.jar est nommé api.jar,
 les six autres prennent le nom de leur artefact sans version.
@@ -58,15 +64,15 @@ Chaque catalogue XML regroupe 15 chaînes partagées avec Varians et 160 chaîne
 
 ## Validation
 
-Le [workflow GitHub Actions](https://github.com/MarjorieBurghart/Varians-plugin-for-Oxygen/actions/workflows/check.yml) vérifie les sources, les rapports simulés et les empreintes des sept JAR du SDK. Il compile avec Java 21 et exécute les tests Swing hors écran puis dans des fenêtres sur un écran virtuel Xvfb. Pour reproduire cette seconde étape sous Linux, lancer `VARIANS_DISPLAY_TEST=1 python3 build_plugin.py /chemin/vers/SDK`. Il produit les archives du plugin, de l’installation et des sources. Les JAR Oxygen restent extérieurs aux livrables.
+Le [workflow GitHub Actions](https://github.com/MarjorieBurghart/Varians-plugin-for-Oxygen/actions/workflows/check.yml) vérifie les sources, les rapports simulés et les empreintes des sept JAR du SDK. Il compile avec Java 21 et exécute les tests Swing hors écran puis dans des fenêtres sur un écran virtuel Xvfb. Pour reproduire cette seconde étape sous Linux, lancer `VARIANS_DISPLAY_TEST=1 python3 build_plugin.py /chemin/vers/SDK`. Il produit les archives du plugin, de l’installation, de la recette et des sources. Les JAR Oxygen restent extérieurs aux livrables.
 
-Pour le test distinct dans l’application installée, suivre la [procédure sur poste](native/LISEZ-MOI.txt). Sur Windows, lancer native/Test-Oxygen.cmd depuis le kit extrait. Le lanceur emploie Node.js et appelle uniquement la recette locale. Les rapports ne sont jamais transmis automatiquement.
+Pour le test distinct dans l’application installée, suivre la [procédure sur poste](native/LISEZ-MOI.txt). Sur Windows, lancer native/Test-Oxygen.cmd depuis le kit de recette extrait. Le lanceur emploie Node.js et appelle uniquement la recette locale. Les rapports ne sont jamais transmis automatiquement.
 
 Pour exécuter aussi le contrôle du lecteur natif en local, lancer `node tests/native24.cjs`.
 
 ## Livraisons
 
-Après contrôle de main, le workflow dépose les trois archives et SHA256SUMS dans une Release publique. Il relit les pièces jointes avant de publier le brouillon. Une version déjà publiée est conservée. Le numéro de version des paquets et celui du tag avancent ensemble. Les anciennes archives privées de travail ne doivent jamais être ajoutées à la distribution.
+Après contrôle de main, le workflow dépose les quatre archives et SHA256SUMS dans une Release publique. Il relit les pièces jointes avant de publier le brouillon. Une version déjà publiée est conservée. Le numéro de version des paquets et celui du tag avancent ensemble. Les anciennes archives privées de travail ne doivent jamais être ajoutées à la distribution.
 
 ## Contrôles 0.36.0
 

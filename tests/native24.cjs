@@ -73,6 +73,11 @@ const name34=name.replace('0.36.0','0.34.0');
 assert.throws(()=>verify(archived34,name34,0));
 assert.equal(verify(archived34,name34,0,'0.34.0').status,'OK');
 
+const archived35=JSON.stringify(fixture).replaceAll('0.36.0','0.35.0');
+const name35=name.replace('0.36.0','0.35.0');
+assert.throws(()=>verify(archived35,name35,0));
+assert.equal(verify(archived35,name35,0,'0.35.0').status,'OK');
+
 const multiFile={fragments:2,witnesses:3,checks:14,text:7,author:7,depth:2,segments:2,pivots:"A/B",imagePolicy:true,imageHashes:42};
 assert.throws(()=>check(fixture,name,1),/XInclude/);
 for (const bad of [{imageHashes:41},{imagePolicy:false},{imagePolicy:undefined},{segments:1},{pivots:"A/A"},{author:0},{text:0},{depth:1},{checks:6},{fragments:1},{witnesses:1}])

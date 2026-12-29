@@ -123,12 +123,12 @@ def publish(path, compiled, qa):
     check_plugin(plugin, files, compiled)
     kit = {PLUGIN:plugin}
     for name,data in files.items():
-        if name.startswith(("Quarante/","demonstration/","native/","Guide-","Quickstart-")) or name in (*META,"THIRD_PARTY_NOTICES.md"):
+        if name.startswith(("Quarante/","demonstration/","Guide-","Quickstart-")) or name in (*META,"THIRD_PARTY_NOTICES.md"):
             kit[name] = data
         elif name.startswith("installer/"):
             kit[name.split("/",1)[1]] = data
     recipe=review_recipe(plugin,files,qa)
-    recipe.update({n:v for n,v in files.items() if n.startswith("native/") or n in META})
+    recipe.update({n:v for n,v in files.items() if n.startswith("native/") or n in META or n=="installer/Resultats.html"})
     results = {PLUGIN:plugin, PREFIX+"recette.zip":packed(recipe), PREFIX+"installation.zip":packed(kit), PREFIX+"sources.zip":packed(files)}
     results["SHA256SUMS"] = "".join(digest(data)+"  "+name+"\n" for name,data in results.items()).encode()
     out = Path("dist")

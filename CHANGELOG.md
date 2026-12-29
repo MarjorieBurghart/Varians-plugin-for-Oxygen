@@ -1,3 +1,9 @@
+# 0.36.0 — 29 décembre 2026
+
+- Ticket #10 B3. Suppression des outils inutilisés d’écriture du projet, de téléchargement de manifeste et d’inspection. Conservation de la vérification des sauvegardes en lecture seule.
+- Profil Varians QA distinct. Le catalogue et le kit d’installation contiennent le plugin public sans banc d’essai. Les tests réseau facultatifs utilisent les autorisations de la session.
+- Vérification des deux profils en JVM, contrôle de l’absence de menu de recette et double cycle de retrait. Validation native sur poste sous licence en attente.
+
 # 0.35.0 — 29 décembre 2026
 
 - Ticket #10, B2. Choix des images par témoin et par page, avec prise en charge des chemins JSON et des anciens blocs IIIF.
