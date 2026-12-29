@@ -3,10 +3,10 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {randomBytes}=require('node:crypto'),{spawn}=require('node:child_process');
-const version='0.27.0';
+const version='0.28.0';
 function verify(raw, name, started, expected=version) {
   const v=JSON.parse(raw);
-  if(!['0.24.0','0.25.0','0.26.0',version].includes(expected) || v.version!==expected || v.stage!=='final' || v.dragRequested!==false || v.httpsRequested!==false
+  if(!['0.24.0','0.25.0','0.26.0','0.27.0',version].includes(expected) || v.version!==expected || v.stage!=='final' || v.dragRequested!==false || v.httpsRequested!==false
       || /SIMULATION/i.test(v.test) || !/^Oxygen 29(?:\D|$)/m.test(v.test)
       || name!=='Retour-Varians-Oxygen-'+expected+'-'+v.id+'.json'
       || !(Date.parse(v.saved)>=started && Date.parse(v.saved)<=Date.now()+5000))
@@ -37,7 +37,7 @@ async function run(exe) {
       if(files.includes('failure.txt')) throw Error(fs.readFileSync(path.join(dir,'failure.txt'),'utf8'));
       if(files.includes('request.txt') && Date.now()-started>180000)
         throw Error('Pas de réponse du plugin. Vérifier la version, les autres instances et le démarrage.');
-      const name=files.find(n=>/^Retour-Varians-Oxygen-0\.27\.0-\d+\.json$/.test(n));
+      const name=files.find(n=>/^Retour-Varians-Oxygen-0\.28\.0-\d+\.json$/.test(n));
       if(name){
         const p=path.join(dir,name);
         if(fs.statSync(p).size>1000000)throw Error('Rapport trop volumineux.');
@@ -57,7 +57,7 @@ function review(file) {
   if(!stat.isFile() || stat.size>1000000) throw Error('Invalid report file');
   const raw=fs.readFileSync(file,'utf8');
   const report=JSON.parse(raw);
-  if(!['0.24.0','0.25.0','0.26.0',version].includes(report.version))throw Error('Unsupported report');
+  if(!['0.24.0','0.25.0','0.26.0','0.27.0',version].includes(report.version))throw Error('Unsupported report');
   return {...verify(raw,path.basename(file),0,report.version),version:report.version,archived:true};
 }
 module.exports={verify,review};
@@ -72,7 +72,7 @@ if(require.main===module) main().catch(e=>{console.error(e.message);process.exit
 // Shared reader follows
 
 function group(names){
- const ids=names.map(name=>name.match(/^(?:(?:Test-Oxygen|Geste-Oxygen|Test-HTTPS)-0\.27\.0-(\d+)\.txt|Mesures-Oxygen-0\.27\.0-(\d+)\.csv)$/));
+ const ids=names.map(name=>name.match(/^(?:(?:Test-Oxygen|Geste-Oxygen|Test-HTTPS)-0\.28\.0-(\d+)\.txt|Mesures-Oxygen-0\.28\.0-(\d+)\.csv)$/));
  if(!ids.length||ids.some(x=>!x)||new Set(ids.map(x=>x[1]||x[2])).size!==1)throw Error('Choisir uniquement les relevés d’une même exécution.');
 }
 function controlLog(text,n){
@@ -97,7 +97,7 @@ function controlLog(text,n){
 }
 function bundle(data){
  const v=JSON.parse(data);
- if(!v||!['0.16.0','0.17.0','0.18.0','0.19.0','0.20.0','0.21.0','0.22.0','0.23.0','0.24.0','0.25.0','0.26.0','0.27.0'].includes(v.version)||typeof v.id!=='string'||!/^\d+$/.test(v.id)||
+ if(!v||!['0.16.0','0.17.0','0.18.0','0.19.0','0.20.0','0.21.0','0.22.0','0.23.0','0.24.0','0.25.0','0.26.0','0.27.0','0.28.0'].includes(v.version)||typeof v.id!=='string'||!/^\d+$/.test(v.id)||
    ['test','csv','gesture','https'].some(k=>typeof v[k]!=='string')||
    typeof v.dragRequested!=='boolean'||typeof v.httpsRequested!=='boolean'||
    (!v.dragRequested&&v.gesture)||(!v.httpsRequested&&v.https))throw Error('Retour JSON incohérent.');
@@ -114,7 +114,7 @@ function bundle(data){
   }
  }
  const r=analyse(v.test,v.csv,v.https,v.gesture,old?null:v.screens,v.version);
- if(['0.20.0','0.21.0','0.22.0','0.23.0','0.24.0','0.25.0','0.26.0','0.27.0'].includes(v.version))r.summary+='\n'+controlLog(v.controls,v.screens.length);
+ if(['0.20.0','0.21.0','0.22.0','0.23.0','0.24.0','0.25.0','0.26.0','0.27.0','0.28.0'].includes(v.version))r.summary+='\n'+controlLog(v.controls,v.screens.length);
  else r.summary+='\nVersion antérieure · nouveaux contrôles de zoom et de rattachement indisponibles.';
  if(old)r.summary+='\nAncien format · limites des écrans non consignées.';
  else r.summary+='\n'+v.screens.map(([x,y,w,h,sx,sy],i)=>'Écran '+(i+1)+' · '+w+' × '+h+' à ('+x+', '+y+') · échelle '+sx+' × '+sy).join('\n');
@@ -123,7 +123,7 @@ function bundle(data){
  r.summary=label+r.summary;
  return r;
 }
-function analyse(text,csv,https,gesture,screens=null,version='0.27.0'){
+function analyse(text,csv,https,gesture,screens=null,version='0.28.0'){
  const require=(v,m)=>{if(!v)throw Error(m)};
  const lines=s=>s.trim().replace(/^\uFEFF/,'').split(/\r?\n/);
  const t=lines(text),m=t[2]?.match(/^Oxygen (.+) \| écrans ([1-9]\d*)$/);

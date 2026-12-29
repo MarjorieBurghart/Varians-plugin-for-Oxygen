@@ -1,4 +1,4 @@
-# Varians for Oxygen 0.27.0
+# Varians for Oxygen 0.28.0
 
 Extension pour Oxygen XML Editor 29 de bureau, sous licence [Apache 2.0](LICENSE).
 Elle synchronise les passages TEI avec les images de plusieurs témoins, en modes Text et Author.
@@ -8,7 +8,7 @@ Le développement a bénéficié d’une assistance par IA générative.
 
 Extraire le kit d’installation, ouvrir Installer.html et suivre les indications.
 Pour un premier essai hors ligne, ouvrir demonstration/Deux-temoins.xml et choisir
-**Varians → Suivre la TEI active**. Voir le [guide](Guide-Varians-Oxygen-0.27.0.txt).
+**Varians → Suivre la TEI active**. Voir le [guide](Guide-Varians-Oxygen-0.28.0.txt).
 Le paquet est expérimental et sans certificat éditeur Oxygen.
 
 ## Développement
@@ -68,7 +68,7 @@ Pour exécuter aussi le contrôle du lecteur natif en local, lancer `node tests/
 
 Après contrôle de main, le workflow dépose les trois archives et SHA256SUMS dans une Release privée. Il relit les pièces jointes avant de publier le brouillon. Une version déjà publiée est conservée. Le numéro de version des paquets et celui du tag avancent ensemble. Les anciennes archives privées de travail ne doivent jamais être ajoutées à la distribution.
 
-## Contrôles 0.27.0
+## Contrôles 0.28.0
 
 Sous Linux, prévoir Xvfb, xauth, une police japonaise (Noto CJK) et Google Chrome.
 Lancer `python3 tests/web27.py` pour tester les deux pages hors ligne à deux largeurs.
@@ -78,3 +78,6 @@ technique et le guide long restent en français. Le choix du navigateur est ind�
 de la langue du plugin. Les fenêtres Swing sont testées à 1280 × 800 (100 %) et
 1920 × 1200 (200 %). Les assertions de largeur portent sur Suivre, Lignes et Page.
 Les tests de navigation cliquent dans les deux folios fictifs B1 et B2.
+
+RACCOURCIS DU PANNEAU TÉMOIN
+Avec le focus dans le panneau, Alt + ↑ ou ↓ rejoint le jalon précédent ou suivant. Maintenir Alt et Maj et appuyer sur L pour cadrer les lignes, P pour la page entière, F pour activer ou suspendre le suivi, N pour changer de page associée, R pour réessayer après un échec et V pour examiner les alertes. Les raccourcis des commandes masquées sont inactifs. Si le système intercepte une combinaison, utiliser Tab puis Espace sur le bouton. Les raccourcis ne sont pas globaux dans Oxygen.

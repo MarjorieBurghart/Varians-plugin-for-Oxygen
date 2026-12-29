@@ -8,7 +8,7 @@ import java.nio.file.*;
 
 /** Shared ceilings for individual resources. The host also owns memory outside these caches. */
 final class Safety {
-  static final String VERSION = "0.27.0";
+  static final String VERSION = "0.28.0";
   static final int XML_BYTES = 64_000_000;
   static final int XML_CHARS = 32_000_000;
   static final int ALIGNMENT_BYTES = 64_000_000;

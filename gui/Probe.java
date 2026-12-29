@@ -21,7 +21,7 @@ final class Probe {
 
   static Path prepare(Path root) throws Exception {
     Files.createDirectories(root);
-    Path dir = Files.createTempDirectory(root, "Recette-0.27.0-");
+    Path dir = Files.createTempDirectory(root, "Recette-0.28.0-");
     for (String name : hashes.keySet()) {
       try (var in = Probe.class.getResourceAsStream("/varians/demo/" + name)) {
         if (in == null) throw new IOException("Démonstration absente du JAR");
@@ -40,14 +40,14 @@ final class Probe {
 
   static String id(Path dir) {
     String name = dir.getFileName().toString();
-    return name.startsWith("Recette-0.27.0-")
-        ? name.substring("Recette-0.27.0-".length())
+    return name.startsWith("Recette-0.28.0-")
+        ? name.substring("Recette-0.28.0-".length())
         : Long.toString(System.currentTimeMillis());
   }
 
   static Path write(Path dir, String type, String data) throws IOException {
     return Files.writeString(
-        dir.resolve(type + "-0.27.0-" + id(dir) + ".txt"), data, StandardOpenOption.CREATE_NEW);
+        dir.resolve(type + "-0.28.0-" + id(dir) + ".txt"), data, StandardOpenOption.CREATE_NEW);
   }
 
   interface Fetch {
@@ -55,7 +55,7 @@ final class Probe {
   }
 
   static String network(Fetch fetch) {
-    StringBuilder out = new StringBuilder("Varians pour Oxygen 0.27.0 · HTTPS\n");
+    StringBuilder out = new StringBuilder("Varians pour Oxygen 0.28.0 · HTTPS\n");
     String[] names = {"BnF-T2", "BnF-P", "IRHT"};
     String[] urls = {
       "https://gallica.bnf.fr/iiif/ark:/12148/btv1b10510386g/f493/full/full/0/native.jpg",
