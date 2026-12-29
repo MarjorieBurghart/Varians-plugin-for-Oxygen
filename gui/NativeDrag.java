@@ -11,7 +11,7 @@ import javax.swing.*;
 final class NativeDrag {
   final NativeRun run;
   final Window main;
-  final StringBuilder trace = new StringBuilder("Varians 0.24.0 · glisser\n");
+  final StringBuilder trace = new StringBuilder("Varians 0.25.0 · glisser\n");
   DockSlot slot;
   Window floating;
   Point home, from, to;
@@ -155,8 +155,8 @@ final class NativeDrag {
     JOptionPane.showMessageDialog(
         main,
         back
-            ? "Rattachez la vue Varians · 1 par sa barre de titre à la fenêtre principale d’Oxygen.\nLe test vérifie automatiquement le retour. Échap pour arrêter."
-            : "Après OK, faites glisser l’onglet Varians · 1 hors de la fenêtre Oxygen et relâchez.\nNe touchez plus la souris pendant les mesures. Échap pour arrêter.");
+            ? Lang.t("oxygen.msg.dockBack")
+            : Lang.t("oxygen.msg.dragOut"));
     if (!run.host.closed) run.timer.start();
   }
 
@@ -316,7 +316,7 @@ final class NativeDrag {
 
   void save(String status) throws Exception {
     Files.writeString(
-        run.file.resolveSibling("Geste-Oxygen-0.24.0-" + Probe.id(run.file.getParent()) + ".txt"),
+        run.file.resolveSibling("Geste-Oxygen-0.25.0-" + Probe.id(run.file.getParent()) + ".txt"),
         trace.toString() + status + "\n",
         StandardOpenOption.CREATE_NEW);
   }

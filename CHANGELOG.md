@@ -1,3 +1,10 @@
+# 0.25.0 — 29 décembre 2026
+
+- 78 messages supplémentaires dans les sept langues. Dialogues, sécurité, navigation et diagnostics.
+- Relecture locale de rapports de test 0.24 et 0.25 avec séparation des nouvelles exécutions.
+- Publication privée des trois archives et du manifeste après succès des tests sur main.
+- Maintien des jeux de démonstration fictifs et des contrôles d’exclusion.
+
 # 0.24.0 — 28 décembre 2026
 
 - Menu Langue et sept catalogues XML. Vérification des libellés communs à partir d’une copie locale de Varians.

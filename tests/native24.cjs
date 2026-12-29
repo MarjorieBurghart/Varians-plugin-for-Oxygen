@@ -3,9 +3,9 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
 const {verify}=require('../native/Oxygen.cjs');
 const source=fs.readFileSync('native/Oxygen.cjs','utf8');
 assert.equal(source.split('// Shared reader follows\n')[1],fs.readFileSync('installer/Resultats.html','utf8').split('<script>')[1].split('</script>')[0]);
-const original=JSON.parse(fs.readFileSync('Simulation-Retour-0.24.0.json','utf8'));
+const original=JSON.parse(fs.readFileSync('Simulation-Retour-0.25.0.json','utf8'));
 const test={...original,dragRequested:false,httpsRequested:false,gesture:'',https:'',saved:new Date().toISOString()};
-const name='Retour-Varians-Oxygen-0.24.0-'+test.id+'.json';
+const name='Retour-Varians-Oxygen-0.25.0-'+test.id+'.json';
 const check=(v,n=name,start=0)=>verify(JSON.stringify(v),n,start);
 assert.throws(()=>check(test));
 // Fabricated in memory for unit testing only. Never persist as evidence.
@@ -16,3 +16,10 @@ for(const invalid of [{stage:'checkpoint'},{version:'0.23.0'},{controls:''},{csv
 assert.throws(()=>check(fixture,'wrong.json'));
 assert.throws(()=>check(fixture,name,Date.now()+5000));
 console.log('OK native reader unit tests only, simulated and incomplete reports rejected');
+
+const old=JSON.stringify(fixture).replaceAll('0.25.0','0.24.0');
+const oldName=name.replace('0.25.0','0.24.0');
+assert.throws(()=>verify(old,oldName,0));
+assert.equal(verify(old,oldName,0,'0.24.0').status,'OK');
+assert.throws(()=>verify(old,oldName,0,'0.22.0'));
+console.log('OK archived 0.24 reports isolated from current runs');

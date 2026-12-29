@@ -1,17 +1,17 @@
 <!doctype html>
 <html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Varians 0.24.0 · Résultats de la recette</title>
+<title>Varians 0.25.0 · Résultats de la recette</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#18323a;background:#f1f3ef;font:16px/1.6 system-ui}main{max-width:980px;margin:5vh auto;padding:clamp(16px,5vw,54px);background:white;border-top:6px solid #16655e}h1{font:normal clamp(26px,4vw,42px) Georgia;margin:.4em 0}small{letter-spacing:.12em;color:#16655e}input{width:100%;margin:12px 0;padding:16px;background:#edf6f3;border:1px dashed #16655e}input::file-selector-button{padding:.75em 1em;color:white;border:0;background:#16655e;cursor:pointer}pre{white-space:pre-wrap;font:600 16px/1.5 system-ui}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #ccd7d3;padding:.55em}th:first-child,td:first-child{text-align:left}th{background:#edf6f3}div{overflow:auto}footer{margin-top:24px;color:#425962;font-size:14px}
 </style>
-<main><small>VARIANS POUR OXYGEN · 0.24.0</small><h1>Comparer les écrans</h1>
-<p>Ouvre un seul JSON de retour 0.16.0 à 0.24.0. Un fichier <b>Etape</b> indique uniquement la progression enregistrée. À défaut, dans le dossier de recette de Varians-Tests, sélectionne ensemble le fichier Test-Oxygen, le CSV Mesures-Oxygen et, selon l’option, Geste-Oxygen ou Test-HTTPS. Les fichiers restent sur cet ordinateur.</p>
+<main><small>VARIANS POUR OXYGEN · 0.25.0</small><h1>Comparer les écrans</h1>
+<p>Ouvre un seul JSON de retour 0.16.0 à 0.25.0. Un fichier <b>Etape</b> indique uniquement la progression enregistrée. À défaut, dans le dossier de recette de Varians-Tests, sélectionne ensemble le fichier Test-Oxygen, le CSV Mesures-Oxygen et, selon l’option, Geste-Oxygen ou Test-HTTPS. Les fichiers restent sur cet ordinateur.</p>
 <label for="files">Relevés d’une même exécution</label><input id="files" type="file" multiple accept=".json,.txt,.csv">
 <pre id="status" role="status">En attente des relevés.</pre><div><table id="output"></table></div>
 <footer>Les délais vont de la demande de navigation à la fin du dessin Swing du bon folio. Le décalage entre écrans est la différence entre le premier et le dernier rendu du même cycle. Ces mesures n’incluent pas le rafraîchissement physique des moniteurs. Le contrôle vérifie la cohérence des fichiers et ne certifie pas leur origine.</footer></main>
 <script>
 function group(names){
- const ids=names.map(name=>name.match(/^(?:(?:Test-Oxygen|Geste-Oxygen|Test-HTTPS)-0\.24\.0-(\d+)\.txt|Mesures-Oxygen-0\.24\.0-(\d+)\.csv)$/));
+ const ids=names.map(name=>name.match(/^(?:(?:Test-Oxygen|Geste-Oxygen|Test-HTTPS)-0\.25\.0-(\d+)\.txt|Mesures-Oxygen-0\.25\.0-(\d+)\.csv)$/));
  if(!ids.length||ids.some(x=>!x)||new Set(ids.map(x=>x[1]||x[2])).size!==1)throw Error('Choisir uniquement les relevés d’une même exécution.');
 }
 function controlLog(text,n){
@@ -36,7 +36,7 @@ function controlLog(text,n){
 }
 function bundle(data){
  const v=JSON.parse(data);
- if(!v||!['0.16.0','0.17.0','0.18.0','0.19.0','0.20.0','0.21.0','0.22.0','0.23.0','0.24.0'].includes(v.version)||typeof v.id!=='string'||!/^\d+$/.test(v.id)||
+ if(!v||!['0.16.0','0.17.0','0.18.0','0.19.0','0.20.0','0.21.0','0.22.0','0.23.0','0.24.0','0.25.0'].includes(v.version)||typeof v.id!=='string'||!/^\d+$/.test(v.id)||
    ['test','csv','gesture','https'].some(k=>typeof v[k]!=='string')||
    typeof v.dragRequested!=='boolean'||typeof v.httpsRequested!=='boolean'||
    (!v.dragRequested&&v.gesture)||(!v.httpsRequested&&v.https))throw Error('Retour JSON incohérent.');
@@ -53,7 +53,7 @@ function bundle(data){
   }
  }
  const r=analyse(v.test,v.csv,v.https,v.gesture,old?null:v.screens,v.version);
- if(['0.20.0','0.21.0','0.22.0','0.23.0','0.24.0'].includes(v.version))r.summary+='\n'+controlLog(v.controls,v.screens.length);
+ if(['0.20.0','0.21.0','0.22.0','0.23.0','0.24.0','0.25.0'].includes(v.version))r.summary+='\n'+controlLog(v.controls,v.screens.length);
  else r.summary+='\nVersion antérieure · nouveaux contrôles de zoom et de rattachement indisponibles.';
  if(old)r.summary+='\nAncien format · limites des écrans non consignées.';
  else r.summary+='\n'+v.screens.map(([x,y,w,h,sx,sy],i)=>'Écran '+(i+1)+' · '+w+' × '+h+' à ('+x+', '+y+') · échelle '+sx+' × '+sy).join('\n');
@@ -62,7 +62,7 @@ function bundle(data){
  r.summary=label+r.summary;
  return r;
 }
-function analyse(text,csv,https,gesture,screens=null,version='0.24.0'){
+function analyse(text,csv,https,gesture,screens=null,version='0.25.0'){
  const require=(v,m)=>{if(!v)throw Error(m)};
  const lines=s=>s.trim().replace(/^\uFEFF/,'').split(/\r?\n/);
  const t=lines(text),m=t[2]?.match(/^Oxygen (.+) \| écrans ([1-9]\d*)$/);
@@ -154,7 +154,7 @@ input.onchange=async()=>{
   }else{
   group(files.map(f=>f.name));
   const read=async(prefix,optional=false)=>{
-   const a=files.filter(f=>f.name.startsWith(prefix+'-0.24.0'));
+   const a=files.filter(f=>f.name.startsWith(prefix+'-0.25.0'));
    if(!a.length&&optional)return '';
    if(a.length!==1||a[0].size>1000000)throw Error('Sélectionner un seul fichier '+prefix+' de cette version.');
    return a[0].text();

@@ -8,6 +8,10 @@ public class Localization {
   public static void main(String[] args) throws Exception {
     if (!Lang.current.equals(args[0])) throw new AssertionError(Lang.current);
     var keys=Lang.catalogs.get("fr").keySet();
+    if (keys.size()!=148) throw new AssertionError(keys.size());
+    var reason=Diagnostics.message(new NoSuchFileException("échantillon.xml"));
+    if (!reason.equals(Lang.t("oxygen.msg.missing")+" · échantillon.xml")) throw new AssertionError(reason);
+    if (!Lang.t("oxygen.msg.permission").contains("{source}")) throw new AssertionError();
     for (String code : Lang.codes) {
       var map=Lang.catalogs.get(code);
       if (map==null || !keys.equals(map.keySet()) || !map.get("manuscript.image_failed").contains("{detail}"))
@@ -21,6 +25,9 @@ public class Localization {
       var panel=new WitnessPanel(0,(url,reply)->{},i->{});
       if (!panel.follow.getText().equals(Lang.t("oxygen.follow"))) throw new AssertionError();
     });
+    String report=Diagnostics.inspect(Path.of("exemple/project.xml"));
+    if (!report.contains(Lang.t("oxygen.msg.projectName")) ||
+        !report.endsWith(Lang.t("oxygen.msg.localOnly"))) throw new AssertionError(report);
     Path home=Files.createTempDirectory("varians-launch-");
     try {
       String token="ab".repeat(16);

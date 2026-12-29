@@ -297,7 +297,7 @@ final class WitnessPanel extends JPanel {
                 (Choice)
                     JOptionPane.showInputDialog(
                         this,
-                        "Choisir le passage XML",
+                        Lang.t("oxygen.msg.passage"),
                         "Correspondances",
                         JOptionPane.QUESTION_MESSAGE,
                         null,

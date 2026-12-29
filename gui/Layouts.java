@@ -52,7 +52,7 @@ final class Layouts {
 
   boolean ready() {
     if (host.reading != null && !host.reading.displayed.isEmpty()) return true;
-    JOptionPane.showMessageDialog(null, "Activer le suivi d’une TEI avec témoins.");
+    JOptionPane.showMessageDialog(null, Lang.t("oxygen.msg.start"));
     return false;
   }
 
@@ -150,7 +150,7 @@ final class Layouts {
     }
     if (host.workspace.isViewShowing(PREFIX + n) || live().size() < host.reading.displayed.size())
       host.workspace.showView(PREFIX + n, true);
-    else JOptionPane.showMessageDialog(null, "Tous les témoins synchronisés sont déjà affichés.");
+    else JOptionPane.showMessageDialog(null, Lang.t("oxygen.msg.shown"));
   }
 
   void menu(JMenu menu) {
@@ -364,7 +364,7 @@ final class Layouts {
       WitnessPanel.button(
           header,
           "×",
-          "Retirer ce panneau",
+          Lang.t("oxygen.msg.remove"),
           () -> {
             panel.visibility(false);
             grid.remove(wrapper);
@@ -579,7 +579,7 @@ final class Layouts {
       else saveProfile(path);
     } catch (Exception failure) {
       JOptionPane.showMessageDialog(
-          null, "Disposition absente ou inaccessible · " + failure.getClass().getSimpleName());
+          null, Lang.t("oxygen.msg.layoutError") + " · " + failure.getClass().getSimpleName());
     }
   }
 
@@ -619,7 +619,7 @@ final class Layouts {
     } finally {
       Files.deleteIfExists(tmp);
     }
-    JOptionPane.showMessageDialog(null, "Disposition mémorisée pour cette édition.");
+    JOptionPane.showMessageDialog(null, Lang.t("oxygen.msg.stored"));
     return;
   }
 

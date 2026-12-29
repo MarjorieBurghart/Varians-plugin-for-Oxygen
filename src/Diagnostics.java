@@ -26,47 +26,47 @@ final class Diagnostics {
 
   static String message(Exception failure) {
     if (failure instanceof org.xml.sax.SAXParseException x)
-      return "XML ligne "
+      return Lang.t("oxygen.msg.xmlLine") + " "
           + x.getLineNumber()
-          + ", colonne "
+          + ", " + Lang.t("oxygen.msg.column") + " "
           + x.getColumnNumber()
           + " · "
           + x.getMessage();
-    if (failure instanceof NoSuchFileException) return "Fichier absent · " + failure.getMessage();
+    if (failure instanceof NoSuchFileException) return Lang.t("oxygen.msg.missing") + " · " + failure.getMessage();
     if (failure instanceof ClassCastException || failure instanceof NullPointerException)
-      return "Structure incompatible · vérifier les types et les champs obligatoires";
+      return Lang.t("oxygen.msg.invalid");
     return Objects.toString(failure.getMessage(), failure.getClass().getSimpleName());
   }
 
   static String inspect(Path config) {
-    StringBuilder text = new StringBuilder("Projet · " + config + "\n");
+    StringBuilder text = new StringBuilder(Lang.t("oxygen.msg.projectName") + " · " + config + "\n");
     try {
       String recovery = SaveGuard.status(config);
       if (!recovery.isEmpty()) text.append(recovery).append('\n');
       var project = Project.read(config);
-      text.append("Pivot · ")
+      text.append(Lang.t("oxygen.msg.pivot") + " · ")
           .append(project.base())
-          .append("\nÉdition · ")
+          .append("\n" + Lang.t("oxygen.msg.edition") + " · ")
           .append(project.edition())
           .append('\n');
       for (var witness : project.witnesses()) {
         text.append(witness.id())
             .append(" · ")
-            .append(witness.alignment() == null ? "sans alignement déclaré" : witness.alignment())
+            .append(witness.alignment() == null ? Lang.t("oxygen.msg.none") : witness.alignment())
             .append('\n');
         for (var im : witness.images())
           if (!Files.isRegularFile(im.file()))
-            text.append("Image locale absente · ").append(im.file()).append('\n');
+            text.append(Lang.t("oxygen.msg.imageMissing") + " · ").append(im.file()).append('\n');
       }
       var sync = Sync.consult(config, Assembly.open(project.edition()).xml());
-      text.append("Lignes pivot utilisables · ").append(sync.pivotPositions().size()).append('\n');
+      text.append(Lang.t("oxygen.msg.validLines") + " · ").append(sync.pivotPositions().size()).append('\n');
       var rows = sync.report();
-      if (rows.isEmpty()) text.append("Aucune anomalie détectée dans les ressources contrôlées.\n");
+      if (rows.isEmpty()) text.append(Lang.t("oxygen.msg.clean") + "\n");
       else for (var row : rows) text.append(row).append('\n');
     } catch (Exception failure) {
-      text.append("Lecture bloquée · ").append(message(failure)).append('\n');
+      text.append(Lang.t("oxygen.msg.blocked") + " · ").append(message(failure)).append('\n');
     }
-    return text.append("Contrôle local sur disque, sans téléchargement ni modification.")
+    return text.append(Lang.t("oxygen.msg.localOnly"))
         .toString();
   }
 }

@@ -19,7 +19,7 @@ final class NativeRun {
   final OxygenExtension host;
   final javax.swing.Timer timer = new javax.swing.Timer(180, e -> tick());
   final StringBuilder log =
-      new StringBuilder("Varians pour Oxygen 0.24.0\n" + Instant.now() + "\n");
+      new StringBuilder("Varians pour Oxygen 0.25.0\n" + Instant.now() + "\n");
   final String[] modes = {PAGE_TEXT, PAGE_AUTHOR};
   WSEditor editor;
   GraphicsDevice[] devices;
@@ -261,10 +261,8 @@ final class NativeRun {
     var choice =
         JOptionPane.showOptionDialog(
             null,
-            "Créer une copie de démonstration et le relevé dans Varians-Tests du dossier personnel.\n"
-                + "Mémoriser la disposition et rattacher les panneaux avant le test. Il remplace les mosaïques, détache puis rattache 32 panneaux. Ne pas intervenir.\n"
-                + "L’option HTTPS demande deux aperçus BnF et un IRHT sans les enregistrer.",
-            "Varians · 0.24.0",
+            Lang.t("oxygen.msg.testIntro") + "\n" + Lang.t("oxygen.msg.testWarning") + "\n" + Lang.t("oxygen.msg.testWeb"),
+            "Varians · 0.25.0",
             JOptionPane.DEFAULT_OPTION,
             JOptionPane.QUESTION_MESSAGE,
             null,
@@ -285,9 +283,9 @@ final class NativeRun {
     if (choice == 3) {
       var folder = new JFileChooser();
       folder.setDialogTitle(
-          "Copier les JSON d’étape et de retour dans un dossier synchronisé · sans TEI ni images");
+          Lang.t("oxygen.msg.export"));
       folder.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-      if (folder.showDialog(main, "Choisir ce dossier") != JFileChooser.APPROVE_OPTION) {
+      if (folder.showDialog(main, Lang.t("oxygen.msg.chooseFolder")) != JFileChooser.APPROVE_OPTION) {
         host.test = null;
         return;
       }
@@ -296,8 +294,8 @@ final class NativeRun {
     if (requested
         && JOptionPane.showConfirmDialog(
                 main,
-                "Après les essais locaux, piloter la souris pour déplacer l’onglet Varians · 1 ?\nFermez les fenêtres superposées, ancrez cette vue et laissez la souris libre.\nUne aide apparaît si le geste doit être fait à la main. Échap arrête la phase de glissement. La disposition peut changer.",
-                "Glisser-déposer Oxygen",
+                Lang.t("oxygen.msg.mouse") + "\n" + Lang.t("oxygen.msg.mouseHelp"),
+                Lang.t("oxygen.msg.dragTitle"),
                 JOptionPane.OK_CANCEL_OPTION)
             != JOptionPane.OK_OPTION) {
       host.test = null;
@@ -547,13 +545,13 @@ final class NativeRun {
       if (automatic) { AutoRun.fail(exportDir,"Demo preparation failed"); return; }
       JOptionPane.showMessageDialog(
           null,
-          "Vérifier que tous les panneaux sont rattachés et le dossier personnel accessible.\n"
+          Lang.t("oxygen.msg.prepare") + "\n"
               + log);
       return;
     }
     try {
       Files.writeString(
-          file.resolveSibling("Mesures-Oxygen-0.24.0-" + Probe.id(file.getParent()) + ".csv"),
+          file.resolveSibling("Mesures-Oxygen-0.25.0-" + Probe.id(file.getParent()) + ".csv"),
           measurements,
           StandardOpenOption.CREATE_NEW);
     } catch (Exception e) {
@@ -630,7 +628,7 @@ final class NativeRun {
               }
               if (exportDir != null) {
                 try {
-                  text += "\nCopie · " + RunBundle.save(exportDir, data);
+                  text += "\n" + Lang.t("oxygen.msg.copy") + " · " + RunBundle.save(exportDir, data);
                   if (journal != null && journal.copy != null)
                     try {
                       journal.copy.done();

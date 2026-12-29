@@ -1,4 +1,4 @@
-# Varians for Oxygen 0.24.0
+# Varians for Oxygen 0.25.0
 
 Extension pour Oxygen XML Editor 29 de bureau, sous licence [Apache 2.0](LICENSE).
 Elle synchronise les passages TEI avec les images de plusieurs témoins, en modes Text et Author.
@@ -8,7 +8,7 @@ Le développement a bénéficié d’une assistance par IA générative.
 
 Extraire le kit d’installation, ouvrir Installer.html et suivre les indications.
 Pour un premier essai hors ligne, ouvrir demonstration/Deux-temoins.xml et choisir
-**Varians → Suivre la TEI active**. Voir le [guide](Guide-Varians-Oxygen-0.24.0.txt).
+**Varians → Suivre la TEI active**. Voir le [guide](Guide-Varians-Oxygen-0.25.0.txt).
 Le paquet est expérimental et sans certificat éditeur Oxygen.
 
 ## Développement
@@ -52,9 +52,9 @@ Voir aussi [les mentions de tiers](THIRD_PARTY_NOTICES.md).
 
 ## Interface multilingue
 
-**Varians → Langue** propose les sept langues de Varians. Le premier lancement utilise la langue d’affichage de Java si elle est prise en charge, sinon le français. Une sélection manuelle s’applique au redémarrage d’Oxygen. Elle est locale au profil Java. Les menus, la barre de navigation, la mosaïque et les principales commandes des panneaux sont traduits. Des messages détaillés, les confirmations de la recette et les journaux techniques restent en français.
+**Varians → Langue** propose les sept langues de Varians. Le premier lancement utilise la langue d’affichage de Java si elle est prise en charge, sinon le français. Une sélection manuelle s’applique au redémarrage d’Oxygen. Elle est locale au profil Java. Les menus, la barre de navigation, la mosaïque et les principales commandes des panneaux sont traduits. Les confirmations des tests, les avertissements et les principaux diagnostics suivent aussi la langue choisie. Les journaux, les erreurs internes et certains détails techniques conservent leur texte d’origine.
 
-Chaque catalogue XML regroupe 14 chaînes partagées avec Varians et 56 chaînes propres à Oxygen. Pour contrôler les libellés communs, exécuter `python3 sync_i18n.py /chemin/vers/Varians/i18n`. L’option `--apply` met à jour les seules clés partagées après examen des différences. Relire le diff et actualiser les empreintes des fichiers approuvés. Aucun accès au projet de l’utilisateur n’est nécessaire.
+Chaque catalogue XML regroupe 14 chaînes partagées avec Varians et 134 chaînes propres à Oxygen. Pour contrôler les libellés communs, exécuter `python3 sync_i18n.py /chemin/vers/Varians/i18n`. L’option `--apply` met à jour les seules clés partagées après examen des différences. Relire le diff et actualiser les empreintes des fichiers approuvés. Aucun accès au projet de l’utilisateur n’est nécessaire.
 
 ## Validation
 
@@ -63,3 +63,7 @@ Le [workflow GitHub Actions](https://github.com/MarjorieBurghart/Varians-plugin-
 Pour le test distinct dans l’application installée, suivre la [procédure sur poste](native/LISEZ-MOI.txt). Sur Windows, lancer native/Test-Oxygen.cmd depuis le kit extrait. Le lanceur emploie Node.js et appelle uniquement la recette locale. Les rapports ne sont jamais transmis automatiquement.
 
 Pour exécuter aussi le contrôle du lecteur natif en local, lancer `node tests/native24.cjs`.
+
+## Livraisons
+
+Après contrôle de main, le workflow dépose les trois archives et SHA256SUMS dans une Release privée. Il relit les pièces jointes avant de publier le brouillon. Une version déjà publiée est conservée. Le numéro de version des paquets et celui du tag avancent ensemble. Les anciennes archives privées de travail ne doivent jamais être ajoutées à la distribution.
