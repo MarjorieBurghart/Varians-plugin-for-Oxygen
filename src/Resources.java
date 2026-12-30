@@ -134,17 +134,22 @@ public final class Resources {
 
   /** Request a preview for display and retain the original URI as the resource identity. */
   public static BufferedImage optimized(URI uri, int width) throws Exception {
+    return optimized(uri,width,Resources::image);
+  }
+
+  /** Recheck a user's grant on each attempt, including the full-resolution fallback. */
+  static BufferedImage optimized(URI uri,int width,Gallica.Fetch fetch) throws Exception {
     var bnf = Gallica.resolve(uri, width);
-    if (Gallica.api(bnf)) return Gallica.load(bnf, Resources::image);
+    if (Gallica.api(bnf)) return Gallica.load(bnf, fetch);
     var smaller = preview(uri, width);
     if (!smaller.equals(uri)) {
       try {
-        return image(smaller);
+        return fetch.get(smaller);
       } catch (IOException | IllegalArgumentException failure) {
         /* full-resolution fallback */
       }
     }
-    return image(uri);
+    return fetch.get(uri);
   }
 
   static final class HttpFailure extends IOException {

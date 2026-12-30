@@ -55,7 +55,20 @@ public class Servers42 {
       try {p.read(backup);throw new AssertionError();}
       catch(java.io.IOException denied){check(hits.get()==1);}
       check(p.remote(backup,()->true,Servers42::unexpected));
-      check(p.revoke(SessionSafety.origin(first)));
+      URI full=first.resolve("/image/full/max/0/default.jpg");
+      int[] attempts={0};
+      try {
+        Resources.optimized(full,960,uri->{
+          if (++attempts[0]==1) {
+            check(!uri.equals(full) && uri.getPath().contains("/960,/"));
+            check(p.revoke(SessionSafety.origin(first)));
+            throw new java.io.IOException("Simulated preview failure");
+          }
+          check(uri.equals(full));
+          return p.read(uri);
+        });
+        throw new AssertionError("Revoked full-size fallback");
+      } catch(java.io.IOException denied) { check(attempts[0]==2 && hits.get()==1); }
       try {p.read(first);throw new AssertionError();}
       catch(java.io.IOException denied){check(hits.get()==1);}
       check(p.read(backup).getHeight()>0 && hits.get()==2);

@@ -62,7 +62,7 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
             int w = width;
             return Gallica.api(uri)
                 ? Gallica.load(uri, this::authorizedRead)
-                : w == 0 ? Resources.image(uri) : Resources.optimized(uri, w);
+                : w == 0 ? authorizedRead(uri) : Resources.optimized(uri, w, this::authorizedRead);
           });
   volatile boolean economical = true;
   final TileStore thumbnails =
