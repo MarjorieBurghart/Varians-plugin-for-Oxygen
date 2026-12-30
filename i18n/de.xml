@@ -12,6 +12,8 @@
   <string key="workspace.horizontal">Nebeneinander</string>
   <string key="workspace.vertical">Untereinander</string>
   <string key="manuscript.image_failed">Bild konnte nicht geladen werden{detail}</string>
+  <string key="oxygen.closeAll">Alle Varians-Ansichten schließen</string>
+  <string key="oxygen.msg.extended">Jeder Test umfasst zwei TEI-Fragmente, drei Textzeugen und zwei Beispieleditionen mit 5 und 10 MiB im Author-Modus.</string>
   <string key="oxygen.active">Aktiver TEI-Datei folgen</string>
   <string key="oxygen.link">Varians-Projekt verknüpfen…</string>
   <string key="oxygen.diagnose">Projekt prüfen…</string>

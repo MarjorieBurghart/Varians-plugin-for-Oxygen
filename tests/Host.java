@@ -94,6 +94,8 @@ public class Host {
     return controller;
   }
 
+  static final Set<String> visible = new HashSet<>();
+  static JMenuItem closeAll;
   static void setup() throws Exception {
     file = Path.of("exemple/édition test.xml").toRealPath();
     xml = Files.readString(file);
@@ -123,6 +125,9 @@ public class Host {
             StandalonePluginWorkspace.class,
             (k, a) ->
                 switch (k) {
+                  case "hideView" -> visible.remove((String)a[0]);
+                  case "showView" -> visible.add((String)a[0]);
+                  case "isViewShowing" -> visible.contains((String)a[0]);
                   case "addMenuBarCustomizer" -> {
                     mc = (MenuBarCustomizer) a[0];
                     yield null;
@@ -159,6 +164,22 @@ public class Host {
     var mosaic = new ViewInfo("VariansMosaic", null, "", null);
     vc.customizeView(mosaic);
     ok(mosaic.getComponent() == ext.layouts.dock, "vue ancrable de mosaïque");
+    closeAll = bar.getMenu(0).getItem(2);
+    ok(closeAll.getText().equals(Lang.t("oxygen.closeAll")), "close all action");
+    visible.addAll(List.of("VariansWitness1","VariansWitness2","VariansWitness3","VariansMosaic","Other"));
+  }
+
+  static void closeAndResume() {
+    ok(visible.equals(Set.of("Other")), "restored Varians views hidden at startup");
+    ext.activate(file.resolveSibling("project.xml"));
+    visible.addAll(List.of("VariansWitness1","VariansWitness32","VariansMosaic"));
+    int before = ext.ticket;
+    closeAll.doClick(0);
+    closeAll.doClick(0);
+    ext.poll();
+    ok(visible.equals(Set.of("Other")) && ext.sessions.isEmpty() && ext.page==null &&
+        ext.ticket>before && ext.reading==null && !ext.closed && !ext.openDefaults &&
+        ext.active()==editor,"close all cancels work and preserves editor");
     ext.activate(file.resolveSibling("project.xml"));
   }
 
@@ -220,6 +241,7 @@ public class Host {
         ok("HTTPS refused".equals(denied.getMessage()),"QA headless HTTPS denied before request");
       }
       var run=new NativeRun(plugin);
+      ok(run.withMeasurements("{}").equals("{}"),"unfinished run has no measurements");
       run.file=Probe.prepare(dir);
       run.splitConfig=Probe.segmented(run.file);
       run.transitionTo(NativeRun.Phase.MULTI);
@@ -281,6 +303,13 @@ public class Host {
         if(run.phase==NativeRun.Phase.WAIT_FOR_EDITOR) break;
         Thread.sleep(40);
       }
+      String report=run.withMeasurements("{\"stage\":\"final\"}");
+      ok(!run.automatic && Json.parse(report) instanceof Map<?,?> m &&
+          m.get("multiFile") instanceof Map<?,?> metrics && metrics.get("capture10Ms")!=null &&
+          metrics.get("capture5Ms")!=null && metrics.get("imageHashes").toString().equals("42"),
+          "interactive multi-file report");
+      run.automatic=true;
+      ok(report.equals(run.withMeasurements("{\"stage\":\"final\"}")),"same automated report");
       ok(run.step==14 && run.measured==2 && run.captureMs[0]>=0 && run.captureMs[1]>=0 && opened.equals(List.of("first.xml","second.xml","first.xml","second.xml","first.xml","author-5.xml","author-10.xml","Deux-temoins.xml"))
           && closed.equals(List.of("first.xml","second.xml","author-5.xml","author-10.xml")) && plugin.sessions.isEmpty(),
           "XInclude editor round trip, 14 checks Text and Author, two segments A/B, cleanup "+opened+" "+closed+" "+run.step);
@@ -349,6 +378,7 @@ public class Host {
               throw new RuntimeException(e);
             }
           });
+      SwingUtilities.invokeAndWait(Host::closeAndResume);
       await();
       var missing=file.resolveSibling("missing-editor-33.xml").toUri().toURL();
       SwingUtilities.invokeAndWait(()->{

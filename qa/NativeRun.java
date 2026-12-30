@@ -19,7 +19,7 @@ final class NativeRun {
   final RecipeExtension host;
   final javax.swing.Timer timer = new javax.swing.Timer(180, e -> tick());
   final StringBuilder log =
-      new StringBuilder("Varians pour Oxygen 0.39.0\n" + Instant.now() + "\n");
+      new StringBuilder("Varians pour Oxygen 0.40.0\n" + Instant.now() + "\n");
   final String[] modes = {PAGE_TEXT, PAGE_AUTHOR};
   WSEditor editor;
   GraphicsDevice[] devices;
@@ -247,8 +247,8 @@ final class NativeRun {
     var choice =
         JOptionPane.showOptionDialog(
             null,
-            Lang.t("oxygen.msg.testIntro") + "\n" + Lang.t("oxygen.msg.testWarning") + "\n" + Lang.t("oxygen.msg.testWeb"),
-            "Varians · 0.39.0",
+            Lang.t("oxygen.msg.extended") + "\n" + Lang.t("oxygen.msg.testIntro") + "\n" + Lang.t("oxygen.msg.testWarning") + "\n" + Lang.t("oxygen.msg.testWeb"),
+            "Varians · 0.40.0",
             JOptionPane.DEFAULT_OPTION,
             JOptionPane.QUESTION_MESSAGE,
             null,
@@ -304,26 +304,18 @@ final class NativeRun {
       setup = RunJournal.screens(devices);
       RunJournal.validate(setup);
       journal = new RunJournal(file.getParent(), exportDir);
-      if (automatic) {
-        splitConfig=Probe.segmented(file);
-        Path first=file.resolveSibling("first.xml");
-        host.sessions.put(first,splitConfig);
-        checkpoint("XInclude");
-        transitionTo(Phase.MULTI);
-        if(!host.workspace.open(first.toUri().toURL())) throw new IllegalStateException("XInclude");
-        timer.start();
-        return;
-      }
-      checkpoint("Ouverture de la démonstration");
-      if (!host.workspace.open(file.toUri().toURL()))
-        throw new IllegalStateException("Ouverture refusée");
       if (choice == 1 || choice == 3)
         net =
             java.util.concurrent.CompletableFuture.supplyAsync(
                     () -> Probe.network(host::authorizedImage), host.images)
                 .completeOnTimeout(
                     "HTTPS incomplet · délai", 90, java.util.concurrent.TimeUnit.SECONDS);
-      transitionTo(Phase.WAIT_FOR_EDITOR);
+      splitConfig=Probe.segmented(file);
+      Path first=file.resolveSibling("first.xml");
+      host.sessions.put(first,splitConfig);
+      checkpoint("XInclude");
+      transitionTo(Phase.MULTI);
+      if(!host.workspace.open(first.toUri().toURL())) throw new IllegalStateException("XInclude");
       timer.start();
     } catch (Exception e) {
       failure = e instanceof IllegalArgumentException ? e.getMessage() : "Préparation impossible";
@@ -609,9 +601,9 @@ final class NativeRun {
   void finish(String result) {
     timer.stop();
     if (phase==Phase.MULTI) {
-      host.sessions.values().removeIf(config -> Objects.equals(config,splitConfig));
+      if (splitConfig!=null) host.sessions.values().removeIf(config -> splitConfig.equals(config));
       if (fragmentEditors.containsKey(host.file)) host.reset("Varians");
-      AutoRun.fail(exportDir,"XInclude "+step+"/14. Check the two temporary editors.");
+      if (automatic) AutoRun.fail(exportDir,"XInclude "+step+"/14. Check the two temporary editors.");
     }
     audit.clear();
     if (drag != null) {
@@ -657,7 +649,7 @@ final class NativeRun {
     }
     try {
       Files.writeString(
-          file.resolveSibling("Mesures-Oxygen-0.39.0-" + Probe.id(file.getParent()) + ".csv"),
+          file.resolveSibling("Mesures-Oxygen-0.40.0-" + Probe.id(file.getParent()) + ".csv"),
           measurements,
           StandardOpenOption.CREATE_NEW);
     } catch (Exception e) {
@@ -677,6 +669,9 @@ final class NativeRun {
       summary = "Copier ce relevé\n" + log;
     }
     checkpoint("Fin du parcours · export en attente");
+    if (measured==2 && step==route.length)
+      summary += "\nXInclude 14/14 · Text 7/7 · Author 7/7 · SHA-256 42/42"
+          +"\nAuthor · 5 MiB "+captureMs[0]+" ms · 10 MiB "+captureMs[1]+" ms";
     final String message = summary + (failure.isEmpty() ? "" : "\n" + failure);
     if (net == null) {
       bundle(message, "");
@@ -715,8 +710,16 @@ final class NativeRun {
                     net != null),
                 setup,
                 "final"));
-    final String evidence = automatic && step==route.length && measured==2
+    final String evidence = withMeasurements(data);
+    writeEvidence(message,evidence);
+  }
+
+  String withMeasurements(String data) {
+    return step==route.length && measured==2
         ? "{\"multiFile\":{\"fragments\":2,\"witnesses\":3,\"checks\":14,\"text\":7,\"author\":7,\"depth\":2,\"segments\":2,\"pivots\":\"A/B\",\"imagePolicy\":true,\"imageHashes\":42,\"capture5Ms\":"+captureMs[0]+",\"capture10Ms\":"+captureMs[1]+",\"authorSamples\":"+host.authorSamples+",\"maxSnapshotMs\":"+host.peakAuthorMillis+"},"+data.substring(1) : data;
+  }
+
+  void writeEvidence(String message,String evidence) {
     java.util.concurrent.CompletableFuture.supplyAsync(
             () -> {
               String text = message;

@@ -130,6 +130,14 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
                 if (picker.showOpenDialog(bar) == JFileChooser.APPROVE_OPTION)
                   activate(picker.getSelectedFile().toPath());
               });
+          var stop = new JMenuItem(Lang.t("oxygen.closeAll"));
+          stop.addActionListener(event -> stopFollowing());
+          menu.add(stop);
+          menu.addMenuListener(new javax.swing.event.MenuListener() {
+            public void menuSelected(javax.swing.event.MenuEvent event) { stop.setEnabled(!busy()); }
+            public void menuDeselected(javax.swing.event.MenuEvent event) {}
+            public void menuCanceled(javax.swing.event.MenuEvent event) {}
+          });
           action(menu, Lang.t("oxygen.diagnose"), () -> diagnose(bar));
           action(
               menu,
@@ -223,6 +231,7 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
               menu,
               Lang.t("oxygen.stop"),
               () -> {
+                if (busy()) return;
                 store.clear();
                 originals.clear();
                 thumbnails.clear();
@@ -233,6 +242,12 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
           Lang.menu(menu);
           action(menu, Lang.t("menu.help"), () -> Lang.help(bar).setVisible(true));
           bar.add(menu);
+          if (!startupScheduled) {
+            startupScheduled = true;
+            SwingUtilities.invokeLater(() -> {
+              if (!closed && !busy() && sessions.isEmpty()) hideAllViews();
+            });
+          }
           afterMenu(bar);
         });
     timer.start();
@@ -294,7 +309,36 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
     return p;
   }
 
-  boolean openDefaults;
+  boolean openDefaults, startupScheduled;
+
+  // Oxygen may restore a previous perspective even for views declared initially hidden.
+  void hideAllViews() {
+    layouts.closeScreens();
+    layouts.dock.empty();
+    layouts.edition = null;
+    layouts.assigned.clear();
+    slots.values().forEach(DockSlot::attach);
+    for (var dialog : List.copyOf(windows.keySet())) {
+      windows.remove(dialog).visibility(false);
+      dialog.dispose();
+    }
+    for (int i = 1; i <= COUNT; i++) workspace.hideView(PREFIX + i);
+    workspace.hideView(Layouts.ID);
+  }
+
+  /** End tracking without closing documents or shutting down the reusable plugin. */
+  void stopFollowing() {
+    if (busy() || closed) return;
+    navigationSequence++;
+    policy.reset();
+    sessions.clear();
+    openDefaults = false;
+    reset("");
+    hideAllViews();
+    store.clear();
+    originals.clear();
+    thumbnails.clear();
+  }
 
   /**
    * Return plugin-owned children to their original slots and ask Oxygen to reveal the corresponding
