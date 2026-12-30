@@ -95,6 +95,12 @@
   <string key="oxygen.msg.index">Indexing…</string>
   <string key="oxygen.msg.chooseTEI">Select a tracked TEI file</string>
   <string key="oxygen.msg.paused">Following paused</string>
+  <string key="oxygen.servers">Allowed HTTPS servers…</string>
+  <string key="oxygen.trust">Always allow images from {source} for all your Varians projects on this computer?</string>
+  <string key="oxygen.allow">Always allow</string>
+  <string key="oxygen.deny">Deny</string>
+  <string key="oxygen.noServers">No HTTPS servers are currently allowed.</string>
+  <string key="oxygen.revoke">Revoke permission</string>
   <string key="oxygen.msg.permission">Allow images from {source} for this session?</string>
   <string key="oxygen.msg.denied">access denied</string>
   <string key="oxygen.msg.sourceSize">Gallica requires source dimensions</string>

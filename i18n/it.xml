@@ -95,6 +95,12 @@
   <string key="oxygen.msg.index">Indicizzazione…</string>
   <string key="oxygen.msg.chooseTEI">Seleziona un file TEI collegato</string>
   <string key="oxygen.msg.paused">Collegamento sospeso</string>
+  <string key="oxygen.servers">Server HTTPS autorizzati…</string>
+  <string key="oxygen.trust">Autorizzare sempre le immagini da {source} per tutti i tuoi progetti Varians su questo computer?</string>
+  <string key="oxygen.allow">Autorizza sempre</string>
+  <string key="oxygen.deny">Rifiuta</string>
+  <string key="oxygen.noServers">Nessun server HTTPS autorizzato.</string>
+  <string key="oxygen.revoke">Revoca autorizzazione</string>
   <string key="oxygen.msg.permission">Consentire le immagini da {source} per questa sessione?</string>
   <string key="oxygen.msg.denied">accesso negato</string>
   <string key="oxygen.msg.sourceSize">Gallica richiede le dimensioni originali</string>

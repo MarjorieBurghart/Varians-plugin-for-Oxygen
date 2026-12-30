@@ -27,10 +27,10 @@ public final class RecipeExtension extends OxygenExtension {
 
   BufferedImage authorizedImage(URI uri) throws Exception {
     var grant=new FutureTask<Boolean>(() -> !closed &&
-        policy.remote(uri,()->confirmImages(uri.getAuthority())));
+        authorizeServer(uri));
     SwingUtilities.invokeAndWait(grant);
     if(!grant.get()) throw new java.io.IOException("HTTPS refused");
-    return Resources.image(uri);
+    return authorizedRead(uri);
   }
 
   @Override public boolean applicationClosing() {

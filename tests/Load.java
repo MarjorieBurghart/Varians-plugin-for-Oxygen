@@ -8,7 +8,7 @@ class Load {
       var v = Class.forName("varians.Safety").getDeclaredField("VERSION");
       v.setAccessible(true);
       if (!args[0].equals(v.get(null))) throw new AssertionError("Wrong binary");
-      if ("0.41.0".equals(args[0])) {
+      if ("0.42.0".equals(args[0])) {
         for (String name : "NativeRun NativeDrag Probe RunJournal RunBundle AutoRun AutoCheck PaintProbe RecipeExtension Inspect ProjectEdit".split(" ")) {
           try {
             Class.forName("varians."+name,false,c.getClassLoader());

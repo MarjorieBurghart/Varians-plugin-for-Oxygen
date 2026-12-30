@@ -95,6 +95,12 @@
   <string key="oxygen.msg.index">Indexation…</string>
   <string key="oxygen.msg.chooseTEI">Sélectionner une TEI suivie</string>
   <string key="oxygen.msg.paused">Suivi suspendu</string>
+  <string key="oxygen.servers">Serveurs HTTPS autorisés…</string>
+  <string key="oxygen.trust">Autoriser durablement les images de {source} pour tous vos projets Varians sur ce poste ?</string>
+  <string key="oxygen.allow">Toujours autoriser</string>
+  <string key="oxygen.deny">Refuser</string>
+  <string key="oxygen.noServers">Aucun serveur HTTPS autorisé.</string>
+  <string key="oxygen.revoke">Révoquer l’autorisation</string>
   <string key="oxygen.msg.permission">Autoriser les images de {source} pour cette session ?</string>
   <string key="oxygen.msg.denied">accès refusé</string>
   <string key="oxygen.msg.sourceSize">Dimensions source requises pour Gallica</string>

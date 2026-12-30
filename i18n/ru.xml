@@ -95,6 +95,12 @@
   <string key="oxygen.msg.index">Индексация…</string>
   <string key="oxygen.msg.chooseTEI">Выберите отслеживаемый файл TEI</string>
   <string key="oxygen.msg.paused">Отслеживание приостановлено</string>
+  <string key="oxygen.servers">Разрешённые серверы HTTPS…</string>
+  <string key="oxygen.trust">Всегда разрешать загрузку изображений с {source} для всех ваших проектов Varians на этом компьютере?</string>
+  <string key="oxygen.allow">Всегда разрешать</string>
+  <string key="oxygen.deny">Отказать</string>
+  <string key="oxygen.noServers">Нет разрешённых серверов HTTPS.</string>
+  <string key="oxygen.revoke">Отозвать разрешение</string>
   <string key="oxygen.msg.permission">Разрешить изображения из {source} на время сеанса?</string>
   <string key="oxygen.msg.denied">доступ запрещён</string>
   <string key="oxygen.msg.sourceSize">Для Gallica нужны исходные размеры</string>

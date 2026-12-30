@@ -95,6 +95,12 @@
   <string key="oxygen.msg.index">Indexování…</string>
   <string key="oxygen.msg.chooseTEI">Vyberte sledovaný soubor TEI</string>
   <string key="oxygen.msg.paused">Sledování pozastaveno</string>
+  <string key="oxygen.servers">Povolené servery HTTPS…</string>
+  <string key="oxygen.trust">Trvale povolit obrázky ze serveru {source} pro všechny vaše projekty Varians na tomto počítači?</string>
+  <string key="oxygen.allow">Vždy povolit</string>
+  <string key="oxygen.deny">Odmítnout</string>
+  <string key="oxygen.noServers">Není povolen žádný server HTTPS.</string>
+  <string key="oxygen.revoke">Odvolat oprávnění</string>
   <string key="oxygen.msg.permission">Povolit pro tuto relaci obrázky z {source}?</string>
   <string key="oxygen.msg.denied">přístup odepřen</string>
   <string key="oxygen.msg.sourceSize">Gallica vyžaduje původní rozměry</string>

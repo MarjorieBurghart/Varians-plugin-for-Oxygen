@@ -27,7 +27,7 @@ def check_local():
             if not key.startswith("oxygen."):
                 shared.append((path.stem,key,node.text))
         catalogs[path.stem] = keys
-    if set(catalogs) != set("cs de en fr it ja ru".split()) or len(catalogs["fr"]) != 242:
+    if set(catalogs) != set("cs de en fr it ja ru".split()) or len(catalogs["fr"]) != 248:
         raise ValueError("language set or key count")
     for lang,keys in catalogs.items():
         if keys != catalogs["fr"]:
@@ -36,7 +36,7 @@ def check_local():
     digest = hashlib.sha256(raw).hexdigest()
     if len(shared)!=105 or digest != REFERENCE:
         raise ValueError(("review shared translations against upstream before updating REFERENCE",digest))
-    print("OK 7 x 242 keys and placeholders, 105 shared labels match the Varians snapshot")
+    print("OK 7 x 248 keys and placeholders, 105 shared labels match the Varians snapshot")
 
 
 def main():

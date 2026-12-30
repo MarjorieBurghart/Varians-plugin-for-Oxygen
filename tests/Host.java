@@ -164,6 +164,9 @@ public class Host {
     var mosaic = new ViewInfo("VariansMosaic", null, "", null);
     vc.customizeView(mosaic);
     ok(mosaic.getComponent() == ext.layouts.dock, "vue ancrable de mosaïque");
+    ok(Arrays.stream(bar.getMenu(0).getMenuComponents()).anyMatch(item ->
+        item instanceof JMenuItem action && action.getText().equals(Lang.t("oxygen.servers"))),
+        "HTTPS permissions menu");
     closeAll = bar.getMenu(0).getItem(4);
     ok(closeAll.getText().equals(Lang.t("oxygen.closeAll")), "close all action");
     visible.addAll(List.of("VariansWitness1","VariansWitness2","VariansWitness3","VariansMosaic","Other"));
