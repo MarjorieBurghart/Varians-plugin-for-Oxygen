@@ -130,6 +130,8 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
                 if (picker.showOpenDialog(bar) == JFileChooser.APPROVE_OPTION)
                   activate(picker.getSelectedFile().toPath());
               });
+          action(menu,Lang.t("oxygen.resume"),()->savedProject(false));
+          action(menu,Lang.t("oxygen.forget"),()->savedProject(true));
           var stop = new JMenuItem(Lang.t("oxygen.closeAll"));
           stop.addActionListener(event -> stopFollowing());
           menu.add(stop);
@@ -235,6 +237,7 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
                 store.clear();
                 originals.clear();
                 thumbnails.clear();
+                pauseLinks();
                 sessions.clear();
                 policy.reset();
                 reset(Lang.t("oxygen.msg.stopped"));
@@ -309,6 +312,85 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
     return p;
   }
 
+  final ProjectLinks links=new ProjectLinks();
+  long lookup;
+  private WSEditor observed;
+  private String observedUrl;
+  private boolean hadViews;
+  private long noViewsSince;
+
+  void persisted(boolean saved) {
+    if (!saved && !java.awt.GraphicsEnvironment.isHeadless())
+      JOptionPane.showMessageDialog(null,Lang.t("oxygen.storage"));
+  }
+
+  void pauseLinks() {
+    lookup++;
+    hadViews=false;
+    noViewsSince=0;
+    for (Path config:new HashSet<>(sessions.values()))
+      if (config!=null) persisted(links.pause(config));
+  }
+
+  void savedProject(boolean forget) {
+    if (busy() || closed) return;
+    try {
+      Path current=location(active());
+      var options=links.choices(current);
+      if (options.isEmpty()) {
+        JOptionPane.showMessageDialog(null,Lang.t("oxygen.noLink"));
+        return;
+      }
+      Path config=options.size()==1 ? options.get(0) :
+          (Path)JOptionPane.showInputDialog(null,Lang.t("oxygen.project"),"Varians",
+          JOptionPane.QUESTION_MESSAGE,null,options.toArray(),options.get(0));
+      if (config==null) return;
+      if (!forget) { activate(config); return; }
+      if (JOptionPane.showConfirmDialog(null,Lang.t("oxygen.forget")+"\n"+config,
+            "Varians",JOptionPane.OK_CANCEL_OPTION)!=JOptionPane.OK_OPTION) return;
+      lookup++;
+      if (sessions.containsValue(config)) stopFollowing();
+      persisted(links.forget(config));
+    } catch (Exception ex) { JOptionPane.showMessageDialog(null,Lang.t("oxygen.noLink")); }
+  }
+
+  // Check only on an editor or URL change. Read saved project files off the Swing thread.
+  void observe(WSEditor editor,Object next) throws Exception {
+    if (busy() || links.empty()) return;
+    var url=editor==null ? null : editor.getEditorLocation();
+    var address=url==null ? null : url.toExternalForm();
+    if (!(next instanceof WSTextEditorPage || next instanceof WSAuthorEditorPage)) {
+      if (observed!=null) lookup++;
+      observed=null;
+      observedUrl=null;
+      return;
+    }
+    if (editor==observed && Objects.equals(address,observedUrl)) return;
+    observed=editor;
+    observedUrl=address;
+    long request=++lookup;
+    if (url==null || !"file".equals(url.getProtocol())) return;
+    Path path=Path.of(url.toURI()).toAbsolutePath().normalize();
+    if (sessions.containsKey(path)) return;
+    Path config=links.automatic(path);
+    if (config==null) return;
+    worker.submit(()->{
+      try {
+        if (!path.equals(path.toRealPath()) || !SaveGuard.status(config).isEmpty()) return;
+        var members=ProjectLinks.validate(config,path);
+        if (members.isEmpty()) return;
+        SwingUtilities.invokeLater(()->{
+          if (closed || busy() || request!=lookup || active()!=editor ||
+              !config.equals(links.automatic(path)) || editor.getEditorLocation()==null ||
+              !address.equals(editor.getEditorLocation().toExternalForm())) return;
+          follow(path,config,members);
+        });
+      } catch (Exception ignored) {
+        // A missing or moved project must not interrupt editing. Manual resume reports details.
+      }
+    });
+  }
+
   boolean openDefaults, startupScheduled;
 
   // Oxygen may restore a previous perspective even for views declared initially hidden.
@@ -329,6 +411,7 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
   /** End tracking without closing documents or shutting down the reusable plugin. */
   void stopFollowing() {
     if (busy() || closed) return;
+    pauseLinks();
     navigationSequence++;
     policy.reset();
     sessions.clear();
@@ -408,6 +491,8 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
       var path = location(editor);
       if (path == null || !(editor.getCurrentPage() instanceof WSTextBasedEditorPage))
         throw new IOException(Lang.t("oxygen.msg.openLocal"));
+      lookup++;
+      Set<Path> members=Set.of(path);
       if (config != null) {
         config = config.toRealPath();
         String status = SaveGuard.status(config);
@@ -416,21 +501,30 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
           if (!java.awt.GraphicsEnvironment.isHeadless())
             JOptionPane.showMessageDialog(null, status, "Varians", JOptionPane.WARNING_MESSAGE);
         }
-        var members=Assembly.open(Project.read(config).edition()).files();
+        members=Assembly.open(Project.read(config).edition()).files();
         if (!members.contains(path)) throw new IOException(Lang.t("oxygen.msg.outside"));
-        // Direct tab switches must work even before the first cross-file navigation.
-        for (var member:members) sessions.put(member,config);
+        if (!busy()) persisted(links.remember(config,members));
       }
-      sessions.put(path, config);
-      folders.add(path.getParent());
-      if (config != null) folders.add(config.getParent());
-      openDefaults = true;
-      reset(Lang.t("oxygen.msg.index"));
-      poll();
+      follow(path,config,members);
     } catch (Exception failure) {
       JOptionPane.showMessageDialog(
           null, failure.getMessage(), "Varians", JOptionPane.WARNING_MESSAGE);
     }
+  }
+
+  void follow(Path path,Path config,Set<Path> members) {
+    if (config!=null) {
+      sessions.values().removeIf(config::equals);
+      for (Path member:members) sessions.put(member,config);
+      folders.add(config.getParent());
+    }
+    sessions.put(path,config);
+    folders.add(path.getParent());
+    openDefaults=true;
+    hadViews=false;
+    noViewsSince=0;
+    reset(Lang.t("oxygen.msg.index"));
+    poll();
   }
 
   void reset(String message) {
@@ -565,11 +659,13 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
    * React to document changes, pending indexing work and cursor motion on the Swing event thread.
    */
   void poll() {
-    if (closed || sessions.isEmpty()) return;
+    if (closed || (sessions.isEmpty() && links.empty())) return;
     WSEditor ed;
     try {
       ed = active();
       var next = ed == null ? null : ed.getCurrentPage();
+      observe(ed,next);
+      if (sessions.isEmpty()) return;
       if (next != page || page == null || !file.toUri().equals(ed.getEditorLocation().toURI())) {
         var path = location(ed);
         if (path == null || !sessions.containsKey(path)
@@ -621,6 +717,14 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
             layouts.initial();
           }
           layouts.reconcile();
+          // Ignore brief transitions when Oxygen moves a view between docks.
+          if (!layouts.live().isEmpty()) {
+            hadViews=true;
+            noViewsSince=0;
+          } else if (hadViews && sessions.get(file)!=null) {
+            if (noViewsSince==0) noViewsSince=System.nanoTime();
+            else if (System.nanoTime()-noViewsSince>1_500_000_000L) stopFollowing();
+          }
         } else openDefaults = false;
       }
     } catch (Exception failure) {

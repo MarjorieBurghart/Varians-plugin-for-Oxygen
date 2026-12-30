@@ -1,3 +1,9 @@
+# 0.41.0 — 30 décembre 2026
+
+- Mémorisation locale des projets associés et reprise automatique pour les fichiers maîtres et les fragments connus.
+- Suspension après fermeture explicite, reprise et oubli depuis le menu Varians. Aucun changement dans les éditions partagées.
+- Validation sur poste de la nouvelle version en attente.
+
 # 0.40.0 — 30 décembre 2026
 
 - Fermeture de toutes les vues Varians sans fermer les documents. Masquage au démarrage et reprise à la demande.

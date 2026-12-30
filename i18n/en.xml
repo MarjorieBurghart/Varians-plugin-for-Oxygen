@@ -14,6 +14,10 @@
   <string key="manuscript.image_failed">Image could not be loaded{detail}</string>
   <string key="oxygen.closeAll">Close all Varians views</string>
   <string key="oxygen.msg.extended">Every test includes two TEI fragments, three witnesses and two sample editions of 5 and 10 MiB in Author mode.</string>
+  <string key="oxygen.resume">Resume linked project</string>
+  <string key="oxygen.forget">Forget project association…</string>
+  <string key="oxygen.noLink">No project saved for this document. Link a Varians project first.</string>
+  <string key="oxygen.storage">This setting could not be saved locally.</string>
   <string key="oxygen.active">Follow active TEI</string>
   <string key="oxygen.link">Link a Varians project…</string>
   <string key="oxygen.diagnose">Check a project…</string>
