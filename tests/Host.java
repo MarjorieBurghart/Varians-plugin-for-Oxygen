@@ -164,7 +164,7 @@ public class Host {
     var mosaic = new ViewInfo("VariansMosaic", null, "", null);
     vc.customizeView(mosaic);
     ok(mosaic.getComponent() == ext.layouts.dock, "vue ancrable de mosaïque");
-    closeAll = bar.getMenu(0).getItem(2);
+    closeAll = bar.getMenu(0).getItem(4);
     ok(closeAll.getText().equals(Lang.t("oxygen.closeAll")), "close all action");
     visible.addAll(List.of("VariansWitness1","VariansWitness2","VariansWitness3","VariansMosaic","Other"));
   }
@@ -180,7 +180,21 @@ public class Host {
     ok(visible.equals(Set.of("Other")) && ext.sessions.isEmpty() && ext.page==null &&
         ext.ticket>before && ext.reading==null && !ext.closed && !ext.openDefaults &&
         ext.active()==editor,"close all cancels work and preserves editor");
-    ext.activate(file.resolveSibling("project.xml"));
+    ok(new ProjectLinks().automatic(file)==null &&
+        new ProjectLinks().choices(file).contains(file.resolveSibling("project.xml")),
+        "closed association paused across restart");
+    ext.savedProject(false);
+    ok(new ProjectLinks().automatic(file)!=null,"manual resume keeps association");
+  }
+
+  static void restartWithProject() {
+    var ws=ext.workspace;
+    ext.applicationClosing();
+    visible.clear();
+    ext=new OxygenExtension();
+    ext.applicationStarted(ws);
+    for(int i=1;i<=32;i++) vc.customizeView(new ViewInfo("VariansWitness"+i,null,"",null));
+    ext.poll();
   }
 
   static void await() throws Exception {
@@ -244,6 +258,20 @@ public class Host {
       ok(run.withMeasurements("{}").equals("{}"),"unfinished run has no measurements");
       run.file=Probe.prepare(dir);
       run.splitConfig=Probe.segmented(run.file);
+      var master=run.file.resolveSibling("master.xml").toRealPath();
+      var part=run.file.resolveSibling("first.xml").toRealPath();
+      var parts=ProjectLinks.validate(run.splitConfig,part);
+      var links=new ProjectLinks();
+      ok(parts.contains(master) && links.remember(run.splitConfig,parts) &&
+          new ProjectLinks().automatic(part).equals(run.splitConfig) &&
+          new ProjectLinks().automatic(master).equals(run.splitConfig),"project links include nested fragments");
+      ok(ProjectLinks.validate(run.splitConfig,run.file).isEmpty(),"unrelated XML rejected");
+      Path alternate=run.splitConfig.resolveSibling("alternate.xml");
+      ok(links.remember(alternate,Set.of(part)) && new ProjectLinks().automatic(part)==null &&
+          new ProjectLinks().choices(part).size()==2,"ambiguous association waits for choice");
+      ok(links.forget(alternate) && links.pause(run.splitConfig) && new ProjectLinks().automatic(master)==null &&
+          links.remember(run.splitConfig,Set.of(master)) && new ProjectLinks().choices(part).isEmpty() &&
+          links.forget(run.splitConfig) && new ProjectLinks().choices(master).isEmpty(),"paused, changed and forgotten associations");
       run.transitionTo(NativeRun.Phase.MULTI);
       plugin.test=run;
       var editors=new LinkedHashMap<java.net.URI,WSEditor>();
@@ -380,6 +408,10 @@ public class Host {
           });
       SwingUtilities.invokeAndWait(Host::closeAndResume);
       await();
+      SwingUtilities.invokeAndWait(Host::restartWithProject);
+      await();
+      SwingUtilities.invokeAndWait(()->ok(ext.sessions.get(file)!=null &&
+          visible.contains("VariansWitness1"), "automatic resume after restart"));
       var missing=file.resolveSibling("missing-editor-33.xml").toUri().toURL();
       SwingUtilities.invokeAndWait(()->{
         var original=editor;

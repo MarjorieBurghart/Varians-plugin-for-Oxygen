@@ -14,6 +14,10 @@
   <string key="manuscript.image_failed">画像を読み込めませんでした{detail}</string>
   <string key="oxygen.closeAll">Varians のすべてのビューを閉じる</string>
   <string key="oxygen.msg.extended">各テストでは、TEI 断片 2 件、異本 3 点、Author モードでの 5 MiB と 10 MiB のサンプル校訂版を使用します。</string>
+  <string key="oxygen.resume">関連付けたプロジェクトを再開</string>
+  <string key="oxygen.forget">プロジェクトの関連付けを解除…</string>
+  <string key="oxygen.noLink">この文書にはプロジェクトが登録されていません。先に Varians プロジェクトを関連付けてください。</string>
+  <string key="oxygen.storage">設定をこの端末に保存できませんでした。</string>
   <string key="oxygen.active">現在のTEI文書に追従</string>
   <string key="oxygen.link">Variansプロジェクトを関連付け…</string>
   <string key="oxygen.diagnose">プロジェクトを診断…</string>

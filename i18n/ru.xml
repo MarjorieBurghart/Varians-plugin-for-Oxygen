@@ -14,6 +14,10 @@
   <string key="manuscript.image_failed">Не удалось загрузить изображение{detail}</string>
   <string key="oxygen.closeAll">Закрыть все панели Varians</string>
   <string key="oxygen.msg.extended">Каждый тест включает два фрагмента TEI, три текстовых свидетеля и два учебных издания объёмом 5 и 10 МиБ в режиме Author.</string>
+  <string key="oxygen.resume">Возобновить работу со связанным проектом</string>
+  <string key="oxygen.forget">Забыть связь с проектом…</string>
+  <string key="oxygen.noLink">Для этого документа проект не сохранён. Сначала свяжите документ с проектом Varians.</string>
+  <string key="oxygen.storage">Не удалось сохранить этот параметр на компьютере.</string>
   <string key="oxygen.active">Следовать за активным документом TEI</string>
   <string key="oxygen.link">Связать с проектом Varians…</string>
   <string key="oxygen.diagnose">Проверить проект…</string>

@@ -14,6 +14,10 @@
   <string key="manuscript.image_failed">Obrázek se nepodařilo načíst{detail}</string>
   <string key="oxygen.closeAll">Zavřít všechna zobrazení Varians</string>
   <string key="oxygen.msg.extended">Každý test zahrnuje dva fragmenty TEI, tři textové svědky a dvě ukázkové edice o velikosti 5 a 10 MiB v režimu Author.</string>
+  <string key="oxygen.resume">Pokračovat v přidruženém projektu</string>
+  <string key="oxygen.forget">Zapomenout přidružení k projektu…</string>
+  <string key="oxygen.noLink">Pro tento dokument není uložen žádný projekt. Nejprve přidružte projekt Varians.</string>
+  <string key="oxygen.storage">Toto nastavení se nepodařilo uložit v počítači.</string>
   <string key="oxygen.active">Sledovat aktivní dokument TEI</string>
   <string key="oxygen.link">Připojit projekt Varians…</string>
   <string key="oxygen.diagnose">Zkontrolovat projekt…</string>

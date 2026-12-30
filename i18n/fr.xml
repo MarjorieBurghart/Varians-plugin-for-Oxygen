@@ -14,6 +14,10 @@
   <string key="manuscript.image_failed">Image non chargée{detail}</string>
   <string key="oxygen.closeAll">Fermer toutes les vues Varians</string>
   <string key="oxygen.msg.extended">Chaque test inclut deux fragments TEI, trois témoins et deux éditions fictives de 5 et 10 Mio en mode Author.</string>
+  <string key="oxygen.resume">Reprendre le projet associé</string>
+  <string key="oxygen.forget">Oublier l’association au projet…</string>
+  <string key="oxygen.noLink">Aucun projet mémorisé pour ce document. Utilisez « Associer un projet Varians… ».</string>
+  <string key="oxygen.storage">Impossible d’enregistrer cette préférence sur le poste.</string>
   <string key="oxygen.active">Suivre la TEI active</string>
   <string key="oxygen.link">Associer un projet Varians…</string>
   <string key="oxygen.diagnose">Diagnostiquer un projet…</string>
