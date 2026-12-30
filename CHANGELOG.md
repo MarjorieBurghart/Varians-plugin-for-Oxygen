@@ -1,3 +1,9 @@
+# 0.42.0 — 30 décembre 2026
+
+- Mémorisation des autorisations HTTPS par serveur et port après accord explicite. Révocation dans le menu Varians et retrait des images concernées du cache.
+- Les autorisations supplémentaires de dossiers locaux restent temporaires.
+- Contrôles sur quatre processus Java, dont deux serveurs HTTPS locaux et une redirection refusée, sur le JAR public sous Linux et Windows. Essai interactif en environnement Oxygen en attente.
+
 # 0.41.0 — 30 décembre 2026
 
 - Mémorisation locale des projets associés et reprise automatique pour les fichiers maîtres et les fragments connus.

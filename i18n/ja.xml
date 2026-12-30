@@ -95,6 +95,12 @@
   <string key="oxygen.msg.index">索引を作成中…</string>
   <string key="oxygen.msg.chooseTEI">追従中のTEIファイルを選択</string>
   <string key="oxygen.msg.paused">追従を一時停止</string>
+  <string key="oxygen.servers">許可済みの HTTPS サーバー…</string>
+  <string key="oxygen.trust">このコンピューターのすべての Varians プロジェクトで、{source} からの画像の読み込みを常に許可しますか？</string>
+  <string key="oxygen.allow">常に許可</string>
+  <string key="oxygen.deny">拒否</string>
+  <string key="oxygen.noServers">許可済みの HTTPS サーバーはありません。</string>
+  <string key="oxygen.revoke">許可を取り消す</string>
   <string key="oxygen.msg.permission">このセッションで {source} の画像を許可しますか？</string>
   <string key="oxygen.msg.denied">アクセスが拒否されました</string>
   <string key="oxygen.msg.sourceSize">Gallicaには元画像の寸法が必要です</string>

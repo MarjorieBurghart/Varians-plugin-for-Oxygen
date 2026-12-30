@@ -95,6 +95,12 @@
   <string key="oxygen.msg.index">Indizierung…</string>
   <string key="oxygen.msg.chooseTEI">Eine verfolgte TEI-Datei auswählen</string>
   <string key="oxygen.msg.paused">Nachführung angehalten</string>
+  <string key="oxygen.servers">Zugelassene HTTPS-Server…</string>
+  <string key="oxygen.trust">Bilder von {source} für alle Ihre Varians-Projekte auf diesem Computer dauerhaft zulassen?</string>
+  <string key="oxygen.allow">Immer zulassen</string>
+  <string key="oxygen.deny">Ablehnen</string>
+  <string key="oxygen.noServers">Keine HTTPS-Server zugelassen.</string>
+  <string key="oxygen.revoke">Berechtigung widerrufen</string>
   <string key="oxygen.msg.permission">Bilder von {source} für diese Sitzung erlauben?</string>
   <string key="oxygen.msg.denied">Zugriff verweigert</string>
   <string key="oxygen.msg.sourceSize">Für Gallica sind Originalmaße erforderlich</string>

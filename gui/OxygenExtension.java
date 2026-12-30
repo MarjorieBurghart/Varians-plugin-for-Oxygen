@@ -58,15 +58,16 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
           Safety.IMAGE_CACHE,
           images,
           uri -> {
+            policy.checkRequest(uri);
             int w = width;
             return Gallica.api(uri)
-                ? Gallica.load(uri, Resources::image)
-                : w == 0 ? Resources.image(uri) : Resources.optimized(uri, w);
+                ? Gallica.load(uri, this::authorizedRead)
+                : w == 0 ? authorizedRead(uri) : Resources.optimized(uri, w, this::authorizedRead);
           });
   volatile boolean economical = true;
   final TileStore thumbnails =
       new TileStore(Safety.TILE_CACHE, images, uri -> Resources.sampled(uri, 520));
-  final TileStore originals = new TileStore(0, images, Resources::image);
+  final TileStore originals = new TileStore(0, images, this::authorizedRead);
   final javax.swing.Timer timer = new javax.swing.Timer(130, e -> poll());
   StandalonePluginWorkspace workspace;
   final Map<String, DockSlot> slots = new LinkedHashMap<>();
@@ -163,6 +164,7 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
                             ? Lang.t("oxygen.msg.clear")
                             : String.join("\n", rows)));
               });
+          action(menu,Lang.t("oxygen.servers"),()->manageServers(bar));
           action(
               menu, Lang.t("oxygen.log"), () -> displayReport(bar, policy.report()));
           action(
@@ -172,8 +174,8 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
                 store.clear();
                 originals.clear();
                 thumbnails.clear();
+                policy.retry();
                 if (file != null) {
-                  policy.retry();
                   dirty();
                   baseline = null;
                 }
@@ -804,6 +806,61 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
     load(url, reply, true);
   }
 
+  BufferedImage authorizedRead(URI uri) throws Exception {
+    return policy.read(uri);
+  }
+
+  private boolean askingServer;
+  private final List<Runnable> waitingImages=new ArrayList<>();
+
+  boolean authorizeServer(URI uri) {
+    askingServer=true;
+    try {
+      return confirmServer(uri);
+    } finally {
+      askingServer=false;
+      waitingImages.forEach(SwingUtilities::invokeLater);
+      waitingImages.clear();
+    }
+  }
+
+  private boolean confirmServer(URI uri) {
+    return policy.remote(uri, () -> {
+      if (java.awt.GraphicsEnvironment.isHeadless()) return false;
+      String[] choices={Lang.t("oxygen.allow"),Lang.t("oxygen.deny")};
+      return JOptionPane.showOptionDialog(null,
+          Lang.t("oxygen.trust").replace("{source}",SessionSafety.origin(uri)),
+          "Varians",JOptionPane.DEFAULT_OPTION,JOptionPane.QUESTION_MESSAGE,
+          null,choices,choices[1])==0;
+    },()->persisted(false));
+  }
+
+  void revokeServer(String server) {
+    boolean saved=policy.revoke(server);
+    store.forget(server);
+    originals.forget(server);
+    thumbnails.forget(server);
+    persisted(saved);
+  }
+
+  void manageServers(JMenuBar bar) {
+    var servers=policy.servers();
+    if (servers.isEmpty()) {
+      JOptionPane.showMessageDialog(bar,Lang.t("oxygen.noServers"));
+      return;
+    }
+    var list=new JList<>(servers.toArray(String[]::new));
+    list.setVisibleRowCount(Math.min(8,servers.size()));
+    list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+    list.setSelectedIndex(0);
+    var scroll=new JScrollPane(list);
+    scroll.setPreferredSize(new java.awt.Dimension(480,Math.min(260,50+servers.size()*24)));
+    String[] choices={Lang.t("oxygen.revoke"),Lang.t("common.close")};
+    if (JOptionPane.showOptionDialog(bar,scroll,Lang.t("oxygen.servers"),
+        JOptionPane.DEFAULT_OPTION,JOptionPane.PLAIN_MESSAGE,null,choices,choices[1])==0 &&
+        list.getSelectedValue()!=null) revokeServer(list.getSelectedValue());
+  }
+
   boolean confirmImages(String source) {
     return !java.awt.GraphicsEnvironment.isHeadless()
         && JOptionPane.showConfirmDialog(
@@ -831,8 +888,14 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
       if (unscaled && !uri.equals(original))
         throw new IOException(Lang.t("oxygen.msg.sourceSize"));
       if ("https".equals(uri.getScheme()) && uri.getHost() != null) {
-        String authority = uri.getAuthority();
-        if (!policy.remote(uri, () -> confirmImages(authority))) {
+        // A modal Swing prompt can dispatch more requests from other panels.
+        if (askingServer) {
+          waitingImages.add(()->{
+            if (!closed && owner==reading) loadSource(url,reply,cell,owner,allowBackup);
+          });
+          return;
+        }
+        if (!authorizeServer(uri)) {
           reply.accept(null, Lang.t("oxygen.msg.denied"));
           return;
         }
@@ -853,6 +916,8 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
               && "file".equals(uri.getScheme())
               && reading.hits.values().stream()
                   .anyMatch(m -> !m.getOrDefault(url, List.of()).isEmpty());
+      URI requestUri=uri;
+      Object grant=policy.token(requestUri);
       (unscaled ? originals : reduce ? thumbnails : store)
           .image(uri)
           .whenComplete(
@@ -860,6 +925,10 @@ public class OxygenExtension implements WorkspaceAccessPluginExtension {
                   SwingUtilities.invokeLater(
                       () -> {
                         if (!closed) {
+                          if (grant!=null && grant!=policy.token(requestUri)) {
+                            reply.accept(null,Lang.t("oxygen.msg.denied"));
+                            return;
+                          }
                           if (error != null && allowBackup && owner!=null && reading==owner) {
                             String alternate=owner.sync.backup(url);
                             if(!alternate.isEmpty()){

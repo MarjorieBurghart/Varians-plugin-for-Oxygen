@@ -1,14 +1,22 @@
-RECETTE SUR POSTE • VARIANS POUR OXYGEN 0.41.0
+RECETTE SUR POSTE • VARIANS POUR OXYGEN 0.42.0
+
+Images IIIF et autres images HTTPS
+
+Lors du premier accès, vérifiez l’adresse affichée. « Toujours autoriser » mémorise le serveur pour tous vos projets Varians sur ce poste, y compris les futures ouvertures automatiques. « Refuser » bloque les demandes pour la session. « Actualiser les ressources » permet de reconsidérer un refus.
+
+Dans Varians → Serveurs HTTPS autorisés…, sélectionnez une adresse puis cliquez sur « Révoquer l’autorisation ». Les prochains chargements de ce serveur sont bloqués. Pour redonner votre accord, utilisez « Actualiser les ressources » et rechargez l’image ou rouvrez le projet. Une image déjà visible peut rester à l’écran. Une requête déjà transmise ne peut pas être rappelée. Si plusieurs instances d’Oxygen sont ouvertes, redémarrez les autres pour y appliquer le changement.
+
+Une autorisation couvre le nom exact du serveur et son port. Le port HTTPS standard 443 est implicite. Chaque sous-domaine, autre port ou serveur de secours demande son propre accord. Pour certaines images de Gallica, l’adresse effective est https://openapi.bnf.fr. Les redirections ne sont pas suivies. La liste enregistre uniquement les adresses de serveurs, sans chemins d’images ni paramètres, dans les préférences Java de l’utilisateur. Le plugin et Varians QA partagent ces préférences pour un même compte. La fermeture des vues et l’oubli d’un projet ne révoquent pas les serveurs. Les permissions de dossiers locaux supplémentaires restent temporaires.
 
 Test interactif avec Varians QA
 
 Dans le profil de test, fermez les documents de travail et enregistrez la disposition. Choisissez Varians → Lancer la recette automatique… → Test local. Aucun lanceur externe ni accès réseau n’est nécessaire. Toutes les options commencent par les contrôles multifichiers et deux éditions fictives de 5 et 10 Mio en mode Author. Le parcours des panneaux suit. Les options de souris et de réseau restent facultatives. La fermeture groupée est désactivée pendant le test.
 
-Le fichier Retour-Varians-Oxygen-0.41.0-….json est enregistré dans un sous-dossier de Varians-Tests. Pour le copier, utilisez Varians → Retrouver un retour local… Le test du gestionnaire d’extensions reste séparé.
+Le fichier Retour-Varians-Oxygen-0.42.0-….json est enregistré dans un sous-dossier de Varians-Tests. Pour le copier, utilisez Varians → Retrouver un retour local… Le test du gestionnaire d’extensions reste séparé.
 
 
 Préparation du test simple sur profil vierge, sans autre Varians
-1. Extraire Varians-Oxygen-0.41.0-recette.zip. Installer Varians QA avec recette/updateSite.xml via Help → Install new add-ons dans Oxygen XML Editor 29 de bureau, sur un poste disposant d’une licence Oxygen. Redémarrer une première fois et vérifier la présence du menu Varians.
+1. Extraire Varians-Oxygen-0.42.0-recette.zip. Installer Varians QA avec recette/updateSite.xml via Help → Install new add-ons dans Oxygen XML Editor 29 de bureau, sur un poste disposant d’une licence Oxygen. Redémarrer une première fois et vérifier la présence du menu Varians.
 2. Enregistrer ses documents et sa disposition, fermer les documents, rattacher les panneaux et quitter Oxygen. Privilégier un profil de test. L’exercice modifie la disposition des vues.
 3. Vérifier la disponibilité de Node.js 20 ou plus récent avec la commande node --version. Sans Node.js, utiliser la commande de test local du menu Varians puis ouvrir le JSON final dans Resultats.html.
 
@@ -22,30 +30,30 @@ Pendant le test
 Garder Oxygen au premier plan. Si nécessaire, fermer l’écran de bienvenue. Ne pas modifier les vues, le zoom ou la configuration des écrans. La demande à usage unique expire après trois minutes. Une session contenant des documents ouverts est refusée. Le test démarre sur une copie de la démonstration incluse. Il ne demande ni images distantes ni déplacement physique de la souris. Les essais HTTPS et glisser-déposer restent disponibles séparément dans le menu.
 
 Résultat
-Le terminal affiche le chemin du dossier personnel Varians-Tests/Auto-… et le bilan. Retour-Varians-Oxygen-0.41.0-….json est le relevé natif à conserver. Il se consulte également dans Resultats.html. Etape-… signale une progression intermédiaire. Bilan.json résume les mesures vérifiées. Code 0 pour un parcours multiécran complet, 2 pour un seul écran, 1 pour un échec. Un retour périmé, simulé, incomplet ou d’une autre version est refusé. Après vingt minutes, le lanceur cesse d’attendre et laisse Oxygen ouvert. En cas d’échec, conserver le dossier et vérifier les messages de démarrage.
+Le terminal affiche le chemin du dossier personnel Varians-Tests/Auto-… et le bilan. Retour-Varians-Oxygen-0.42.0-….json est le relevé natif à conserver. Il se consulte également dans Resultats.html. Etape-… signale une progression intermédiaire. Bilan.json résume les mesures vérifiées. Code 0 pour un parcours multiécran complet, 2 pour un seul écran, 1 pour un échec. Un retour périmé, simulé, incomplet ou d’une autre version est refusé. Après vingt minutes, le lanceur cesse d’attendre et laisse Oxygen ouvert. En cas d’échec, conserver le dossier et vérifier les messages de démarrage.
 
 Ce test n’installe pas le plugin et ne ferme pas Oxygen. Les rapports restent locaux. Pour une analyse ultérieure, placer uniquement le fichier Retour dans un dossier privé sur Syned, hors du dépôt.
 
 Relecture d’un retour antérieur
 Depuis le dossier native, exécuter node Oxygen.cjs --review "chemin du Retour JSON".
-Les rapports locaux 0.24.0, 0.25.0, 0.26.0, 0.27.0, 0.28.0, 0.29.0, 0.30.0, 0.31.0, 0.32.0, 0.33.0, 0.34.0, 0.35.0, 0.36.0, 0.37.0, 0.38.0, 0.39.0, 0.40.0 et 0.41.0 avec leur nom d’origine sont admis. Le fichier est lu sur place. La mention archived indique une relecture. Elle ne prouve pas qu’un nouveau test a eu lieu. Les essais facultatifs avec HTTPS ou pilotage de la souris se consultent dans Resultats.html.
+Les rapports locaux 0.24.0, 0.25.0, 0.26.0, 0.27.0, 0.28.0, 0.29.0, 0.30.0, 0.31.0, 0.32.0, 0.33.0, 0.34.0, 0.35.0, 0.36.0, 0.37.0, 0.38.0, 0.39.0, 0.40.0, 0.41.0 et 0.42.0 avec leur nom d’origine sont admis. Le fichier est lu sur place. La mention archived indique une relecture. Elle ne prouve pas qu’un nouveau test a eu lieu. Les essais facultatifs avec HTTPS ou pilotage de la souris se consultent dans Resultats.html.
 
-PARCOURS XINCLUDE 0.41.0
+PARCOURS XINCLUDE 0.42.0
 Le lanceur ouvre deux fragments inclus dans chapter.xml, lui-même inclus dans master.xml. Il vérifie sept positions en mode Text puis les sept mêmes en mode Author, avec retour au premier fragment dans chaque mode. Le témoin B passe de B1 à B2. A et C restent sur A1 et C1. C possède des identifiants distincts et réutilise une copie de l’image fictive de A.
 Ne pas intervenir pendant le test. En cas d’interruption, vérifier les onglets temporaires. Le parcours classique sur un fichier unique suit ce contrôle. Toutes les options du menu de test incluent cette étape.
 Le lanceur exige pour une nouvelle exécution 14 contrôles, dont sept par mode, deux fragments, deux niveaux et trois témoins dans multiFile. Un seul moniteur laisse le résultat global partiel. Le lecteur HTML vérifie ce champ et indique son absence dans les anciens rapports. Utiliser le lanceur ou node Oxygen.cjs --review suivi du chemin du JSON. Une relecture est identifiée par archived.
 
-CYCLE COMPLET 0.40.0 → 0.41.0 → retrait → Varians QA → retrait
-Cette procédure remplace la préparation pour un test simple. Utiliser un compte de test dédié sans Varians, avec Oxygen XML Editor 29 activé, Node 20+, Python 3.10+ et le jcmd du JDK 21 dans le PATH. Fermer tout Oxygen. Ne pas utiliser de documents de travail. Réunir le ZIP installation 0.40.0 intact et les deux ZIP installation et recette 0.41.0. Vérifier leurs empreintes et extraire les deux ZIP 0.41.0 dans le même dossier vierge. Le dossier contient alors updateSite.xml, native et recette. Dans native, exécuter sous Windows en adaptant les chemins
-py -3 Cycle.py "C:\Tests\Varians-Oxygen-0.40.0-installation.zip" "C:\Applications\Oxygen\oxygen.exe"
+CYCLE COMPLET 0.41.0 → 0.42.0 → retrait → Varians QA → retrait
+Cette procédure remplace la préparation pour un test simple. Utiliser un compte de test dédié sans Varians, avec Oxygen XML Editor 29 activé, Node 20+, Python 3.10+ et le jcmd du JDK 21 dans le PATH. Fermer tout Oxygen. Ne pas utiliser de documents de travail. Réunir le ZIP installation 0.41.0 intact et les deux ZIP installation et recette 0.42.0. Vérifier leurs empreintes et extraire les deux ZIP 0.42.0 dans le même dossier vierge. Le dossier contient alors updateSite.xml, native et recette. Dans native, exécuter sous Windows en adaptant les chemins
+py -3 Cycle.py "C:\Tests\Varians-Oxygen-0.41.0-installation.zip" "C:\Applications\Oxygen\oxygen.exe"
 
-Le script ouvre Oxygen lui-même. Ne pas lancer une autre instance. Une propriété Java aléatoire identifie chaque lancement. En cas de refus du diagnostic par la JVM, le test reste incomplet. Les confirmations du gestionnaire sont manuelles. Utiliser l’adresse locale affichée pour installer, puis la même source pour mettre à jour. Sélectionner uniquement Varians. Quitter entièrement après chaque opération. Si Oxygen redémarre automatiquement, le fermer avant de poursuivre. Ne pas fermer Oxygen pendant le parcours automatique de Varians QA. Après la mise à jour, vérifier le numéro 0.41.0 et l’absence de commande de recette. Après retrait complet du plugin courant, utiliser la seconde adresse locale fournie pour installer Varians QA. Désinstaller aussi ce profil après le parcours. Un seul écran produit un bilan partiel.
+Le script ouvre Oxygen lui-même. Ne pas lancer une autre instance. Une propriété Java aléatoire identifie chaque lancement. En cas de refus du diagnostic par la JVM, le test reste incomplet. Les confirmations du gestionnaire sont manuelles. Utiliser l’adresse locale affichée pour installer, puis la même source pour mettre à jour. Sélectionner uniquement Varians. Quitter entièrement après chaque opération. Si Oxygen redémarre automatiquement, le fermer avant de poursuivre. Ne pas fermer Oxygen pendant le parcours automatique de Varians QA. Après la mise à jour, vérifier le numéro 0.42.0 et l’absence de commande de recette. Après retrait complet du plugin courant, utiliser la seconde adresse locale fournie pour installer Varians QA. Désinstaller aussi ce profil après le parcours. Un seul écran produit un bilan partiel.
 
 Le serveur local éphémère ne livre que le descripteur et le ZIP de la phase active. Après désinstallation, attendre l’ouverture complète et vérifier la liste du gestionnaire. Saisir ABSENT seulement si Varians a disparu. Le script contrôle ensuite deux fois que la classe est absente. Il laisse la dernière fenêtre ouverte.
 
-Le fichier Retour-Varians-Cycle-0.41.0-….json se trouve dans Varians-Tests du dossier personnel. Il est réécrit après chaque étape. Transmettre uniquement ce bilan synthétique, même en cas d’arrêt. Les rapports détaillés restent dans Auto-… . Aucun dépôt automatique. Après interruption, retirer le plugin par le gestionnaire avant de recommencer sur un profil vierge.
+Le fichier Retour-Varians-Cycle-0.42.0-….json se trouve dans Varians-Tests du dossier personnel. Il est réécrit après chaque étape. Transmettre uniquement ce bilan synthétique, même en cas d’arrêt. Les rapports détaillés restent dans Auto-… . Aucun dépôt automatique. Après interruption, retirer le plugin par le gestionnaire avant de recommencer sur un profil vierge.
 
-TEXTES SYNCHRONISÉS À PART — 0.41.0
+TEXTES SYNCHRONISÉS À PART — 0.42.0
 
 Associer le project.xml de l’édition. Le fichier maître et les parties incluses connues au moment de l’association partagent le même projet pendant la session. Si la liste des inclusions change, associer de nouveau le projet. Enregistrer les autres fragments avant un changement d’onglet. Seul le tampon actif remplace sa version sur disque.
 
@@ -69,13 +77,13 @@ Diagnostic
 
 La recette automatique vérifie maintenant deux segments avec changement de pivot A/B. Elle contrôle les trois témoins, les positions de ligne et les liens inverses à chaque étape. Le bilan attendu contient segments égal à 2 et pivots égal à A/B dans multiFile.
 
-La recette 0.41.0 vérifie aussi le choix des images dans chacun des deux fragments. Les références graphiques TEI de cette copie de test sont volontairement erronées. A utilise la liste locale du projet, B un chemin fourni par son JSON et C une copie locale IIIF avec un premier canevas vide. Le rapport courant doit inclure imagePolicy avec la valeur true et imageHashes égal à 42. Chaque étape vérifie les empreintes des trois fichiers avant de poursuivre. Un rapport simulé ne valide pas Oxygen sur le poste.
+La recette 0.42.0 vérifie aussi le choix des images dans chacun des deux fragments. Les références graphiques TEI de cette copie de test sont volontairement erronées. A utilise la liste locale du projet, B un chemin fourni par son JSON et C une copie locale IIIF avec un premier canevas vide. Le rapport courant doit inclure imagePolicy avec la valeur true et imageHashes égal à 42. Chaque étape vérifie les empreintes des trois fichiers avant de poursuivre. Un rapport simulé ne valide pas Oxygen sur le poste.
 
 
 Recette de fin de cycle dans Oxygen 29
 
-Réserver un compte de test vierge. Le cycle complet utilise les deux kits publics 0.40.0 et 0.41.0, puis Varians QA 0.41.0 après retrait du plugin courant. Inutile de lancer les anciennes recettes séparément. Les confirmations du gestionnaire d’extensions restent manuelles. Aucun projet de recherche n’est nécessaire.
+Réserver un compte de test vierge. Le cycle complet utilise les deux kits publics 0.41.0 et 0.42.0, puis Varians QA 0.42.0 après retrait du plugin courant. Inutile de lancer les anciennes recettes séparément. Les confirmations du gestionnaire d’extensions restent manuelles. Aucun projet de recherche n’est nécessaire.
 
 Après les 14 étapes sur deux fragments, Varians QA crée deux éditions fictives dans son dossier de test. Il ouvre chacune en mode Author, relève 20 480 puis 40 960 jalons et ferme les exemplaires intacts. Les champs capture5Ms et capture10Ms mesurent une seule capture du texte et des ancres sur le fil de l’interface par fichier de 5 et 10 Mio. Ils excluent le temps d’ouverture et le calcul en arrière-plan. Une mesure supérieure à 100 ms signale un point à examiner. La temporisation adaptative réduit la fréquence des captures sans garantir leur durée.
 
-Le bilan Retour-Varians-Cycle-0.41.0-….json dans Varians-Tests réunit les étapes du gestionnaire, les contrôles de la JVM, les compteurs Text et Author, les 42 vérifications d’images et les deux mesures. Il reste sur le poste. Si le parcours est interrompu, conserver le bilan incomplet. Les fichiers détaillés dans le sous-dossier Auto restent disponibles sur place. Un écran unique peut donner un résultat partiel. Les essais manuels facultatifs de souris et de réseau sont distincts.
+Le bilan Retour-Varians-Cycle-0.42.0-….json dans Varians-Tests réunit les étapes du gestionnaire, les contrôles de la JVM, les compteurs Text et Author, les 42 vérifications d’images et les deux mesures. Il reste sur le poste. Si le parcours est interrompu, conserver le bilan incomplet. Les fichiers détaillés dans le sous-dossier Auto restent disponibles sur place. Un écran unique peut donner un résultat partiel. Les essais manuels facultatifs de souris et de réseau sont distincts.

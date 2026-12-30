@@ -83,6 +83,7 @@ jobs:
           gh release download v${PREVIOUS} --pattern Varians-Oxygen-${PREVIOUS}-installation.zip --dir "$RUNNER_TEMP"
           python3 tests/lifecycle.py dist "$RUNNER_TEMP/catalog" "$RUNNER_TEMP/Varians-Oxygen-${PREVIOUS}-installation.zip" "$RUNNER_TEMP/sdk"
           python3 tests/probe32.py dist "$RUNNER_TEMP/sdk"
+          python3 tests/servers42.py dist
           python3 tests/cycle32.py dist "$RUNNER_TEMP/Varians-Oxygen-${PREVIOUS}-installation.zip"
           (cd "$RUNNER_TEMP/catalog" && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@v4
@@ -125,6 +126,7 @@ jobs:
           (cd sdk && sha256sum -c ../sdk.sha256)
           (cd dist && sha256sum -c SHA256SUMS)
           python tests/probe32.py dist sdk
+          python tests/servers42.py dist
   release:
     env:
       VERSION: ${{ needs.verify.outputs.version }}

@@ -36,6 +36,15 @@ final class TileStore {
     size = 0;
   }
 
+  synchronized void forget(String server) {
+    loading.keySet().removeIf(uri -> server.equals(SessionSafety.origin(uri)));
+    cache.entrySet().removeIf(entry -> {
+      if (!server.equals(SessionSafety.origin(entry.getKey()))) return false;
+      size-=weight(entry.getValue());
+      return true;
+    });
+  }
+
   /** Share an in-flight image request between panels displaying the same URI. */
   synchronized CompletableFuture<BufferedImage> image(URI uri) {
     var decodedImage = cache.get(uri);
