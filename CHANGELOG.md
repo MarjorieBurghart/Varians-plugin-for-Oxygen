@@ -1,3 +1,10 @@
+# 0.40.0 — 30 décembre 2026
+
+- Fermeture de toutes les vues Varians sans fermer les documents. Masquage au démarrage et reprise à la demande.
+- Varians QA. Les tests interactifs incluent les 14 étapes multifichiers, les 42 contrôles d’images et deux captures Author sur 5 et 10 Mio.
+- Relecture des rapports interactifs avec HTTPS et glisser-déposer. Les contrôles automatisés restent strictement locaux.
+- Validation sur poste de la nouvelle version en attente.
+
 # 0.39.0 — 29 décembre 2026
 
 - C5. Diagnostics de lecture, de synchronisation et de mémoire dans les sept langues du plugin.

@@ -12,6 +12,8 @@
   <string key="workspace.horizontal">Orizzontale</string>
   <string key="workspace.vertical">Verticale</string>
   <string key="manuscript.image_failed">Impossibile caricare l’immagine{detail}</string>
+  <string key="oxygen.closeAll">Chiudi tutte le viste di Varians</string>
+  <string key="oxygen.msg.extended">Ogni test comprende due frammenti TEI, tre testimoni e due edizioni di esempio da 5 e 10 MiB in modalità Author.</string>
   <string key="oxygen.active">Segui il documento TEI attivo</string>
   <string key="oxygen.link">Associa un progetto Varians…</string>
   <string key="oxygen.diagnose">Verifica un progetto…</string>

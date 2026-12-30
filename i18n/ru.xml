@@ -12,6 +12,8 @@
   <string key="workspace.horizontal">Горизонтально</string>
   <string key="workspace.vertical">Вертикально</string>
   <string key="manuscript.image_failed">Не удалось загрузить изображение{detail}</string>
+  <string key="oxygen.closeAll">Закрыть все панели Varians</string>
+  <string key="oxygen.msg.extended">Каждый тест включает два фрагмента TEI, три текстовых свидетеля и два учебных издания объёмом 5 и 10 МиБ в режиме Author.</string>
   <string key="oxygen.active">Следовать за активным документом TEI</string>
   <string key="oxygen.link">Связать с проектом Varians…</string>
   <string key="oxygen.diagnose">Проверить проект…</string>

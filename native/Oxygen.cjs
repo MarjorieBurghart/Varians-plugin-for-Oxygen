@@ -3,22 +3,19 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {randomBytes}=require('node:crypto'),{spawn}=require('node:child_process');
-const version='0.39.0';
+const version='0.40.0';
 function verify(raw, name, started, expected=version) {
   const v=JSON.parse(raw);
-  if(!['0.24.0','0.25.0','0.26.0','0.27.0','0.28.0','0.29.0','0.30.0','0.31.0','0.32.0','0.33.0','0.34.0','0.35.0','0.36.0','0.37.0','0.38.0',version].includes(expected) || v.version!==expected || v.stage!=='final' || v.dragRequested!==false || v.httpsRequested!==false
+  if(!['0.24.0','0.25.0','0.26.0','0.27.0','0.28.0','0.29.0','0.30.0','0.31.0','0.32.0','0.33.0','0.34.0','0.35.0','0.36.0','0.37.0','0.38.0','0.39.0',version].includes(expected) || v.version!==expected || v.stage!=='final' || (started>0 && (v.dragRequested!==false || v.httpsRequested!==false))
       || /SIMULATION/i.test(v.test) || !/^Oxygen 29(?:\D|$)/m.test(v.test)
       || name!=='Retour-Varians-Oxygen-'+expected+'-'+v.id+'.json'
       || !(Date.parse(v.saved)>=started && Date.parse(v.saved)<=Date.now()+5000))
     throw Error('Rapport ancien, simulé, incomplet ou incompatible.');
-  const multi=expected===version && v.multiFile;
-  if(expected===version && (started>0 || multi!=null) &&
-     (multi?.fragments!==2 || multi?.witnesses!==3 || multi?.checks!==14 || multi?.text!==7 || multi?.author!==7 || multi?.depth!==2 || multi?.segments!==2 || multi?.pivots!=='A/B' || multi?.imagePolicy!==true || multi?.imageHashes!==42
-       || ![multi?.capture5Ms,multi?.capture10Ms].every(n=>Number.isSafeInteger(n)&&n>=0)))
-    throw Error('Contrôle XInclude absent ou incomplet.');
+  const multi=v.multiFile;
+  if(expected===version && started>0 && !multi)throw Error('Contrôle XInclude absent ou incomplet.');
   const result=bundle(raw);
-  if(multi) result.summary+='\nXInclude · 2 segments A/B · 2 niveaux · 3 témoins · Text 7/7 · Author 7/7 · 5 Mio '+multi.capture5Ms+' ms · 10 Mio '+multi.capture10Ms+' ms';
-  else if(expected===version) result.summary+='\nXInclude non attesté';
+  if((v.dragRequested && !result.gestureOK)||(v.httpsRequested && !result.httpsOK))
+    throw Error('Contrôle optionnel absent ou incomplet.');
   if(!result.rows.length)throw Error(result.summary);
   return {multiFile:multi||null,status:v.screens.length>1?'OK':'PARTIEL',summary:result.summary,rows:result.rows};
 }
@@ -45,7 +42,7 @@ async function run(exe) {
       if(files.includes('failure.txt')) throw Error(fs.readFileSync(path.join(dir,'failure.txt'),'utf8'));
       if(files.includes('request.txt') && Date.now()-started>180000)
         throw Error('Pas de réponse du plugin. Vérifier la version, les autres instances et le démarrage.');
-      const name=files.find(n=>/^Retour-Varians-Oxygen-0\.39\.0-\d+\.json$/.test(n));
+      const name=files.find(n=>/^Retour-Varians-Oxygen-0\.40\.0-\d+\.json$/.test(n));
       if(name){
         const p=path.join(dir,name);
         if(fs.statSync(p).size>1000000)throw Error('Rapport trop volumineux.');
@@ -65,7 +62,7 @@ function review(file) {
   if(!stat.isFile() || stat.size>1000000) throw Error('Invalid report file');
   const raw=fs.readFileSync(file,'utf8');
   const report=JSON.parse(raw);
-  if(!['0.24.0','0.25.0','0.26.0','0.27.0','0.28.0','0.29.0','0.30.0','0.31.0','0.32.0','0.33.0','0.34.0','0.35.0','0.36.0','0.37.0','0.38.0',version].includes(report.version))throw Error('Unsupported report');
+  if(!['0.24.0','0.25.0','0.26.0','0.27.0','0.28.0','0.29.0','0.30.0','0.31.0','0.32.0','0.33.0','0.34.0','0.35.0','0.36.0','0.37.0','0.38.0','0.39.0',version].includes(report.version))throw Error('Unsupported report');
   return {...verify(raw,path.basename(file),0,report.version),version:report.version,archived:true};
 }
 module.exports={verify,review};
@@ -80,7 +77,7 @@ if(require.main===module) main().catch(e=>{console.error(e.message);process.exit
 // Shared reader follows
 
 function group(names){
- const ids=names.map(name=>name.match(/^(?:(?:Test-Oxygen|Geste-Oxygen|Test-HTTPS)-0\.39\.0-(\d+)\.txt|Mesures-Oxygen-0\.39\.0-(\d+)\.csv)$/));
+ const ids=names.map(name=>name.match(/^(?:(?:Test-Oxygen|Geste-Oxygen|Test-HTTPS)-0\.40\.0-(\d+)\.txt|Mesures-Oxygen-0\.40\.0-(\d+)\.csv)$/));
  if(!ids.length||ids.some(x=>!x)||new Set(ids.map(x=>x[1]||x[2])).size!==1)throw Error('Choisir uniquement les relevés d’une même exécution.');
 }
 function controlLog(text,n){
@@ -105,7 +102,7 @@ function controlLog(text,n){
 }
 function bundle(data){
  const v=JSON.parse(data);
- if(!v||!['0.16.0','0.17.0','0.18.0','0.19.0','0.20.0','0.21.0','0.22.0','0.23.0','0.24.0','0.25.0','0.26.0','0.27.0','0.28.0','0.29.0','0.30.0','0.31.0','0.32.0','0.33.0','0.34.0','0.35.0','0.36.0','0.37.0','0.38.0','0.39.0'].includes(v.version)||typeof v.id!=='string'||!/^\d+$/.test(v.id)||
+ if(!v||!['0.16.0','0.17.0','0.18.0','0.19.0','0.20.0','0.21.0','0.22.0','0.23.0','0.24.0','0.25.0','0.26.0','0.27.0','0.28.0','0.29.0','0.30.0','0.31.0','0.32.0','0.33.0','0.34.0','0.35.0','0.36.0','0.37.0','0.38.0','0.39.0','0.40.0'].includes(v.version)||typeof v.id!=='string'||!/^\d+$/.test(v.id)||
    ['test','csv','gesture','https'].some(k=>typeof v[k]!=='string')||
    typeof v.dragRequested!=='boolean'||typeof v.httpsRequested!=='boolean'||
    (!v.dragRequested&&v.gesture)||(!v.httpsRequested&&v.https))throw Error('Retour JSON incohérent.');
@@ -121,17 +118,25 @@ function bundle(data){
    return {rows:[],summary:label+(last?'Dernier contrôle consigné · '+last+'\n':'')+'RELEVÉ PARTIEL · aucune validation\n'+why+'\n'+v.saved+' · '+progress+'/32 vues · '+v.screens.length+' écran(s)\n'+Math.max(0,v.csv.trim().split('\n').length-1)+' rendus simultanés consignés.'};
   }
  }
+ const multi=v.multiFile;
+ if(multi!=null && (multi.fragments!==2 || multi.witnesses!==3 || multi.checks!==14 ||
+    multi.text!==7 || multi.author!==7 || multi.depth!==2 || multi.segments!==2 ||
+    multi.pivots!=='A/B' || multi.imagePolicy!==true || multi.imageHashes!==42 ||
+    ![multi.capture5Ms,multi.capture10Ms].every(n=>Number.isSafeInteger(n)&&n>=0)))
+   throw Error('Contrôle XInclude absent ou incomplet.');
  const r=analyse(v.test,v.csv,v.https,v.gesture,old?null:v.screens,v.version);
- if(['0.20.0','0.21.0','0.22.0','0.23.0','0.24.0','0.25.0','0.26.0','0.27.0','0.28.0','0.29.0','0.30.0','0.31.0','0.32.0','0.33.0','0.34.0','0.35.0','0.36.0','0.37.0','0.38.0','0.39.0'].includes(v.version))r.summary+='\n'+controlLog(v.controls,v.screens.length);
+ if(['0.20.0','0.21.0','0.22.0','0.23.0','0.24.0','0.25.0','0.26.0','0.27.0','0.28.0','0.29.0','0.30.0','0.31.0','0.32.0','0.33.0','0.34.0','0.35.0','0.36.0','0.37.0','0.38.0','0.39.0','0.40.0'].includes(v.version))r.summary+='\n'+controlLog(v.controls,v.screens.length);
  else r.summary+='\nVersion antérieure · nouveaux contrôles de zoom et de rattachement indisponibles.';
  if(old)r.summary+='\nAncien format · limites des écrans non consignées.';
  else r.summary+='\n'+v.screens.map(([x,y,w,h,sx,sy],i)=>'Écran '+(i+1)+' · '+w+' × '+h+' à ('+x+', '+y+') · échelle '+sx+' × '+sy).join('\n');
  if(v.dragRequested&&!v.gesture)r.summary+='\nGeste demandé et absent.';
  if(v.httpsRequested&&!v.https)r.summary+='\nHTTPS demandé et absent.';
+ if(multi) r.summary+='\nXInclude · 2 segments A/B · 2 niveaux · 3 témoins · Text 7/7 · Author 7/7 · images 42/42 · 5 Mio '+multi.capture5Ms+' ms · 10 Mio '+multi.capture10Ms+' ms';
+ else if(['0.39.0','0.40.0'].includes(v.version)) r.summary+='\nXInclude non attesté';
  r.summary=label+r.summary;
  return r;
 }
-function analyse(text,csv,https,gesture,screens=null,version='0.39.0'){
+function analyse(text,csv,https,gesture,screens=null,version='0.40.0'){
  const require=(v,m)=>{if(!v)throw Error(m)};
  const lines=s=>s.trim().replace(/^\uFEFF/,'').split(/\r?\n/);
  const t=lines(text),m=t[2]?.match(/^Oxygen (.+) \| écrans ([1-9]\d*)$/);
@@ -178,6 +183,7 @@ function analyse(text,csv,https,gesture,screens=null,version='0.39.0'){
   if(n>1)times.push(diff);
   times.forEach((v,i)=>{v.sort((a,b)=>a-b);rows.push(["Varians · "+mode,i===n?'Écart':String(i+1),fmt((v[4]+v[5])/2),fmt(v[9])])});
  }
+ let gestureOK=false;
  if(gesture){
   const g=lines(gesture);
   const a=g[1]?.match(/^sortie (robot|guidé)$/),b=g.at(-2)?.match(/^retour (robot|guidé)$/);
@@ -196,6 +202,7 @@ function analyse(text,csv,https,gesture,screens=null,version='0.39.0'){
    }
   }
   if(valid){
+   gestureOK=true;
    messages.push('Vue Oxygen 1 · sortie '+a[1]+' · retour '+b[1]+' · '+(20*n)+' rendus séquentiels.');
    rows.push(...extra);
   }else messages.push('Geste incomplet ou incohérent. Vérifier Geste-Oxygen et l’ancrage.');
@@ -207,5 +214,5 @@ function analyse(text,csv,https,gesture,screens=null,version='0.39.0'){
     let a=h[i+1].split(' ');return a.length===3&&a[0]==='OK'&&a[1]===name&&/^[1-9]\d{2,}x[1-9]\d{2,}$/.test(a[2])
   })?'HTTPS 3/3.':'HTTPS à contrôler dans Test-HTTPS.';
  }
- return {rows,summary:messages.concat(net).join('\n')};
+ return {rows,gestureOK,httpsOK:net==='HTTPS 3/3.',summary:messages.concat(net).join('\n')};
 }
